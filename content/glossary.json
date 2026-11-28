@@ -1,0 +1,128 @@
+[
+  {
+    "term": "system design",
+    "aliases": [],
+    "definition": "The practice of choosing and connecting servers, data stores, and network paths so software stays fast, safe, and easy to change as it grows.",
+    "definedIn": "what-is-system-design"
+  },
+  {
+    "term": "architecture",
+    "aliases": ["architectural"],
+    "definition": "The high-level layout of a system's parts, where data lives, and how those parts talk to each other.",
+    "definedIn": "what-is-system-design"
+  },
+  {
+    "term": "fault",
+    "aliases": ["faults"],
+    "definition": "One part of a system breaking or behaving outside its spec, such as a single server crashing.",
+    "definedIn": "what-is-system-design"
+  },
+  {
+    "term": "failure",
+    "aliases": ["failures"],
+    "definition": "The whole system stopping its service to users.",
+    "definedIn": "what-is-system-design"
+  },
+  {
+    "term": "reliability",
+    "aliases": ["reliable"],
+    "definition": "A system's ability to keep working correctly even when parts go wrong.",
+    "definedIn": "what-is-system-design"
+  },
+  {
+    "term": "scalability",
+    "aliases": ["scalable"],
+    "definition": "A system's ability to handle growing load without breaking down.",
+    "definedIn": "what-is-system-design"
+  },
+  {
+    "term": "maintainability",
+    "aliases": ["maintainable"],
+    "definition": "How easy it is for engineers to run, understand, and change a system over time.",
+    "definedIn": "what-is-system-design"
+  },
+  {
+    "term": "functional requirement",
+    "aliases": ["functional requirements"],
+    "definition": "A feature or action the system must perform for its users.",
+    "definedIn": "requirements-and-trade-offs"
+  },
+  {
+    "term": "non-functional requirement",
+    "aliases": ["non-functional requirements", "NFR", "NFRs"],
+    "definition": "A quality target or constraint on how well the system runs, such as speed, uptime, data safety, or budget.",
+    "definedIn": "requirements-and-trade-offs"
+  },
+  {
+    "term": "trade-off",
+    "aliases": ["trade-offs"],
+    "definition": "A deliberate choice where improving one property makes another property harder, slower, or more expensive.",
+    "definedIn": "requirements-and-trade-offs"
+  },
+  {
+    "term": "bottleneck",
+    "aliases": ["bottlenecks"],
+    "definition": "The single slowest or most loaded component that caps the whole system's speed.",
+    "definedIn": "requirements-and-trade-offs"
+  },
+  {
+    "term": "latency",
+    "aliases": [],
+    "definition": "The total time from when a client sends a request until the full response arrives, measured in milliseconds or seconds.",
+    "definedIn": "latency-and-throughput"
+  },
+  {
+    "term": "throughput",
+    "aliases": [],
+    "definition": "The rate of work a system completes over time, such as requests per second or megabytes per second.",
+    "definedIn": "latency-and-throughput"
+  },
+  {
+    "term": "concurrency",
+    "aliases": [],
+    "definition": "The number of requests a system is actively processing at the exact same moment.",
+    "definedIn": "latency-and-throughput"
+  },
+  {
+    "term": "percentile",
+    "aliases": ["percentiles", "p50", "p95", "p99", "p99.9"],
+    "definition": "The value below which a given percentage of measurements fall, such as p99 meaning 99% of requests are faster.",
+    "definedIn": "latency-and-throughput"
+  },
+  {
+    "term": "tail latency",
+    "aliases": [],
+    "definition": "The slowest slice of requests at the high end of the latency distribution, such as p95, p99, or p99.9.",
+    "definedIn": "latency-and-throughput"
+  },
+  {
+    "term": "availability",
+    "aliases": [],
+    "definition": "The share of time or valid user requests for which a system responds successfully.",
+    "definedIn": "availability-and-slos"
+  },
+  {
+    "term": "SLI",
+    "aliases": ["SLIs", "Service Level Indicator"],
+    "definition": "A concrete, measured metric of user-facing behavior, such as request success rate or response speed.",
+    "definedIn": "availability-and-slos"
+  },
+  {
+    "term": "SLO",
+    "aliases": ["SLOs", "Service Level Objective"],
+    "definition": "The internal reliability target for an SLI over a rolling window.",
+    "definedIn": "availability-and-slos"
+  },
+  {
+    "term": "SLA",
+    "aliases": ["SLAs", "Service Level Agreement"],
+    "definition": "An external contract with customers stating the penalties or credits if reliability drops below a promised floor.",
+    "definedIn": "availability-and-slos"
+  },
+  {
+    "term": "error budget",
+    "aliases": ["error budgets"],
+    "definition": "The amount of failure an SLO permits (100% minus the SLO), used to balance feature launches with stability work.",
+    "definedIn": "availability-and-slos"
+  }
+]

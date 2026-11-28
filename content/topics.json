@@ -1,74 +1,237 @@
 [
   {
     "id": "foundations",
-    "title": "System Design Foundations",
-    "blurb": "Core requirements, the reliability/scalability/maintainability lens, latency versus throughput, percentiles, and availability targets.",
-    "order": 1
+    "title": "System design fundamentals",
+    "blurb": "What system design is, requirements and trade-offs, latency and throughput, and availability targets.",
+    "order": 1,
+    "track": "foundations",
+    "lessons": [
+      "what-is-system-design",
+      "requirements-and-trade-offs",
+      "latency-and-throughput",
+      "availability-and-slos"
+    ]
   },
   {
-    "id": "estimation-and-capacity",
-    "title": "Estimation & Capacity Planning",
-    "blurb": "Back-of-the-envelope calculations, powers of two, canonical latency numbers, and sizing QPS, bandwidth, and storage.",
-    "order": 2
+    "id": "estimation",
+    "title": "Capacity estimation",
+    "blurb": "Data units, order-of-magnitude latency numbers, and sizing traffic, bandwidth, storage, and memory.",
+    "order": 2,
+    "track": "foundations",
+    "lessons": [
+      "units-and-latency-numbers",
+      "traffic-and-bandwidth-estimation",
+      "storage-and-memory-estimation"
+    ]
   },
   {
-    "id": "networking-and-apis",
-    "title": "Networking & API Design",
-    "blurb": "The network stack (DNS, TCP, UDP, TLS 1.3), REST versus gRPC and GraphQL, pagination, and safe HTTP methods.",
-    "order": 3
+    "id": "networking",
+    "title": "Networking and the web",
+    "blurb": "How requests travel across the internet: IP packets, TCP and UDP, DNS, TLS, and CDNs.",
+    "order": 3,
+    "track": "foundations",
+    "lessons": [
+      "ip-tcp-and-udp",
+      "dns-resolution",
+      "tls-and-https",
+      "content-delivery-networks"
+    ]
   },
   {
-    "id": "scaling-and-traffic",
-    "title": "Scaling & Traffic Management",
-    "blurb": "Horizontal scaling, stateless service tiers, L4 versus L7 load balancing, health checks, and reverse proxies.",
-    "order": 4
+    "id": "apis",
+    "title": "API design",
+    "blurb": "Designing reliable contracts between clients and services with REST, pagination, gRPC, and GraphQL.",
+    "order": 4,
+    "track": "foundations",
+    "lessons": [
+      "rest-and-http",
+      "api-pagination-and-versioning",
+      "rpc-and-grpc",
+      "graphql"
+    ]
   },
   {
-    "id": "storage-and-caching",
-    "title": "Databases & Caching",
-    "blurb": "Relational storage and ACID, NoSQL paradigms, caching strategies, eviction policies, and cache invalidation.",
-    "order": 5
+    "id": "databases",
+    "title": "Databases and storage",
+    "blurb": "Relational databases and ACID, NoSQL families, ACID versus BASE, and picking storage by access patterns.",
+    "order": 5,
+    "track": "foundations",
+    "lessons": [
+      "relational-databases",
+      "nosql-data-models",
+      "acid-vs-base",
+      "choosing-a-database"
+    ]
   },
   {
-    "id": "distributed-data",
-    "title": "Replication & Partitioning",
-    "blurb": "Single-leader, multi-leader, and leaderless replication, quorum math, range versus hash sharding, and consistent hashing.",
-    "order": 6
+    "id": "caching",
+    "title": "Caching",
+    "blurb": "Keep hot data close to users with cache tiers, read/write strategies, TTLs, and stampede protection.",
+    "order": 6,
+    "track": "foundations",
+    "lessons": [
+      "caching-fundamentals",
+      "cache-patterns",
+      "cache-eviction-and-invalidation",
+      "workshop-scaling-the-catalog"
+    ]
   },
   {
-    "id": "consistency-and-tradeoffs",
-    "title": "Consistency Models & Trade-Offs",
-    "blurb": "Linearizability, eventual and causal consistency, the true meaning of the CAP theorem, and PACELC trade-offs.",
-    "order": 7
+    "id": "scaling",
+    "title": "Scaling and load balancing",
+    "blurb": "Add servers safely with stateless services, Layer 4 and Layer 7 load balancers, reverse proxies, and health checks.",
+    "order": 7,
+    "track": "foundations",
+    "lessons": [
+      "scaling-strategies",
+      "stateless-services",
+      "load-balancers",
+      "load-balancing-algorithms",
+      "reverse-proxies-and-health-checks"
+    ]
   },
   {
-    "id": "asynchronous-systems",
-    "title": "Messaging & Traffic Control",
-    "blurb": "Message queues versus partitioned event logs, pub/sub, rate limiting algorithms (token bucket, sliding window), and API gateways.",
-    "order": 8
+    "id": "replication",
+    "title": "Database replication",
+    "blurb": "Copy data across machines for read scale and failover, and handle replication lag and write conflicts.",
+    "order": 8,
+    "track": "distributed-systems",
+    "lessons": [
+      "single-leader-replication",
+      "sync-vs-async-replication",
+      "replication-lag",
+      "multi-leader-and-leaderless"
+    ]
   },
   {
-    "id": "distributed-reliability",
-    "title": "Resilience & Reliable Communication",
-    "blurb": "Exponential backoff with jitter, idempotency keys, circuit breakers, bulkheads, and load shedding.",
-    "order": 9
+    "id": "sharding",
+    "title": "Partitioning and sharding",
+    "blurb": "Split large datasets across shards with range partitioning, hash partitioning, consistent hashing, and virtual nodes.",
+    "order": 9,
+    "track": "distributed-systems",
+    "lessons": [
+      "sharding-and-partitioning",
+      "consistent-hashing",
+      "virtual-nodes-and-rebalancing"
+    ]
   },
   {
-    "id": "distributed-coordination",
-    "title": "Transactions & Consensus",
-    "blurb": "Two-phase commit (2PC), saga pattern, transactional outbox, Raft leader election, and distributed coordination with etcd/ZooKeeper.",
-    "order": 10
+    "id": "consistency",
+    "title": "Consistency models and trade-offs",
+    "blurb": "Linearizability, eventual and causal consistency, the true meaning of CAP, and PACELC trade-offs.",
+    "order": 10,
+    "track": "distributed-systems",
+    "lessons": [
+      "linearizability",
+      "eventual-and-causal-consistency",
+      "cap-theorem",
+      "pacelc-theorem"
+    ]
   },
   {
-    "id": "operations-and-security",
-    "title": "Observability, Resilience & Security",
-    "blurb": "Metrics, distributed tracing, designing for failure, disaster recovery (RTO/RPO), authentication, and defense in depth.",
-    "order": 11
+    "id": "messaging",
+    "title": "Messaging and event streaming",
+    "blurb": "Decouple services with message queues, pub/sub, partitioned event logs, consumer groups, and deduplication.",
+    "order": 11,
+    "track": "distributed-systems",
+    "lessons": [
+      "queues-and-event-logs",
+      "publish-subscribe",
+      "partitioned-logs",
+      "delivery-semantics"
+    ]
   },
   {
-    "id": "system-architecture",
-    "title": "Architecture & System Synthesis",
-    "blurb": "Monoliths versus microservices, service boundaries, and the step-by-step framework for designing systems end-to-end.",
-    "order": 12
+    "id": "traffic-control",
+    "title": "Rate limiting and API gateways",
+    "blurb": "Protect services from bursts and abuse with rate limiting algorithms, distributed counters, and API gateways.",
+    "order": 12,
+    "track": "distributed-systems",
+    "lessons": [
+      "rate-limiting",
+      "rate-limiting-algorithms",
+      "distributed-rate-limiting",
+      "api-gateways"
+    ]
+  },
+  {
+    "id": "reliable-communication",
+    "title": "Reliable communication",
+    "blurb": "Handle flaky networks safely with timeouts, exponential backoff and jitter, and idempotency keys.",
+    "order": 13,
+    "track": "distributed-systems",
+    "lessons": [
+      "timeouts-and-network-uncertainty",
+      "retries-and-jitter",
+      "idempotency-keys",
+      "workshop-reliable-checkout"
+    ]
+  },
+  {
+    "id": "coordination",
+    "title": "Distributed transactions and consensus",
+    "blurb": "Coordinate multi-service state and leader election with 2PC, sagas, the transactional outbox, Raft, and leases.",
+    "order": 14,
+    "track": "architecture-and-scale",
+    "lessons": [
+      "two-phase-commit",
+      "saga-pattern",
+      "transactional-outbox",
+      "consensus-and-raft",
+      "distributed-locks-and-leases"
+    ]
+  },
+  {
+    "id": "resilience",
+    "title": "Resilience and failure design",
+    "blurb": "Contain partial failures with failure domains, circuit breakers, bulkheads, disaster recovery, and game days.",
+    "order": 15,
+    "track": "architecture-and-scale",
+    "lessons": [
+      "failure-domains-and-spofs",
+      "circuit-breakers",
+      "bulkheads-and-load-shedding",
+      "disaster-recovery",
+      "chaos-engineering"
+    ]
+  },
+  {
+    "id": "observability",
+    "title": "Observability",
+    "blurb": "Understand what production is doing with metrics, structured logs, RED and USE dashboards, and distributed traces.",
+    "order": 16,
+    "track": "architecture-and-scale",
+    "lessons": [
+      "observability-fundamentals",
+      "service-metrics",
+      "distributed-tracing"
+    ]
+  },
+  {
+    "id": "security",
+    "title": "Security essentials",
+    "blurb": "Protect users and data with defense in depth, authentication and OAuth 2.0, encryption, and secret rotation.",
+    "order": 17,
+    "track": "architecture-and-scale",
+    "lessons": [
+      "defense-in-depth",
+      "auth-and-oauth",
+      "encryption",
+      "secret-management"
+    ]
+  },
+  {
+    "id": "architecture",
+    "title": "System architecture and end-to-end design",
+    "blurb": "Choose monoliths or microservices, draw service boundaries, and design complete systems end to end.",
+    "order": 18,
+    "track": "architecture-and-scale",
+    "lessons": [
+      "monoliths-and-microservices",
+      "service-boundaries",
+      "system-design-process",
+      "workshop-url-shortener",
+      "workshop-rate-limiter"
+    ]
   }
 ]

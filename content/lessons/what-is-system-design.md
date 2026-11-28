@@ -1,66 +1,149 @@
 ---
 slug: what-is-system-design
-title: "What Is System Design?"
+title: "What system design is"
 topic: foundations
 kind: concept
-summary: "System design defines component architecture to meet functional and non-functional goals at scale."
-tags: [fundamentals, architecture, scalability]
-related: [functional-vs-non-functional-requirements, reliability-scalability-maintainability, the-nature-of-trade-offs]
+summary: "What system design covers, how a fault differs from a failure, and the three qualities every growing system balances."
+goal: "Explain what system design is, tell a fault apart from a failure, and apply reliability, scalability, and maintainability."
+requires: []
+aliases: [reliability-scalability-maintainability]
+tags: [fundamentals, architecture, reliability, scalability, maintainability]
+related: [requirements-and-trade-offs, latency-and-throughput, availability-and-slos]
 ---
-> **In one line:** System design is the engineering discipline of structuring hardware, services, and data stores into a cohesive architecture that satisfies requirements at scale.
+## Why you need it
 
-## The idea
-Every software project starts small: an application running on a developer's laptop with a local database. In that environment, network latency is effectively zero, hardware resources are isolated, and concurrent load is virtually absent. But production systems must operate reliably across unreliable networks, handle millions of concurrent users, and process terabytes of data without data corruption or outages.
+> **Key idea:** System design decides how **servers, networks, and data stores** work together so an
+> app survives real traffic and real failures.
 
-System design answers the question: how do we decompose an application into interconnected parts—web servers, application logic, caching layers, databases, and message queues—so that the entire system functions as a coherent, resilient whole? Rather than writing individual algorithms or classes, a system designer decides where state lives, how components communicate, where bottlenecks will emerge, and how the system will handle failures.
+An independent bookstore called **BookShelf** launches its first online store. On day one, the
+whole site runs on one server next to one database. Twenty readers browse at the same time, and
+every page loads in a blink.
 
-A system is rarely static. As traffic increases by orders of magnitude, architectures that worked flawlessly at ten requests per second collapse under ten thousand requests per second. Designing a system is fundamentally an exercise in anticipating growth and building modular seams where scale and fault tolerance can be injected without rewriting the application from scratch.
+A month later, a famous author links to BookShelf during a book launch. Five thousand readers arrive
+in the same minute. Pages hang, checkouts time out, and the database runs out of memory.
 
-## See it
-Consider a modern three-tier web application architecture. User traffic enters through an edge layer, passes through reverse proxies and stateless application servers, and accesses separated cache and database tiers:
+Cleaning up a single function will not save an overloaded machine. You now have a **system design**
+problem.
 
-```flow
-client: Web & Mobile Clients | HTTPS requests @neutral
-edge: Edge CDN & DNS | Anycast routing @blue
-lb: Load Balancers | Layer 7 routing @blue
-app: Application Servers | Stateless containers @primary
-cache: Redis Cache | Memory store @green
-db: Primary Database | Relational storage @amber
-client -> edge: DNS lookup & TLS
-edge -> lb: Forward request
-lb -> app: Distribute load
-app -> cache: Read cache
-app -> db: Write transaction
+> **System design:** the practice of choosing and connecting servers, data stores, and network paths
+> so software stays fast, safe, and easy to change as it grows.
+
+> **Architecture:** the high-level layout of a system's parts, where data lives, and how those parts
+> talk to each other.
+
+## From one box to a system
+
+> **Key idea:** Every growing app starts simple and **splits work across parts** only as pressure
+> builds.
+
+On day one, one request to BookShelf crosses just three pieces. Step through how a reader loads a
+book page:
+
+```sequence
+@steps
+actor reader: Reader | web browser
+actor web: Web server | runs BookShelf code @primary
+actor db: Database | stores books and orders @blue
+reader -> web: Requests /books/42
+= The reader clicks a book title, and the browser sends a request over the internet.
+web -> db: Reads book #42
+= The web server queries the database for the book's title, price, and stock count.
+db --> web: Returns book row
+= The database finds the row on disk or in memory and sends it back.
+web --> reader: Sends HTML page
+= The web server builds the page and returns it to the reader's browser.
 ```
 
-```yaml
-# High-level architecture tier configuration
-tiers:
-  edge:
-    type: cdn
-    provider: anycast
-  gateway:
-    instances: 3
-    type: reverse-proxy
-    health_check: /healthz
-  application:
-    autoscaling:
-      min_replicas: 4
-      max_replicas: 32
-      target_cpu_utilization: 70
-  storage:
-    primary: postgresql
-    cache: redis-cluster
-```
+That single-server setup is easy to build and run. It also has clear limits:
 
-> **Note:** Notice that compute and storage are strictly decoupled. When traffic surges, application containers scale out dynamically without altering database topologies.
+- If the one server crashes, the whole bookstore goes dark.
+- If the database slows down under heavy reading, checkout stops too.
+- If all readers live across an ocean from the server, every click feels slow.
 
-## Go deeper
-The classic mental model from Martin Kleppmann's *Designing Data-Intensive Applications* separates applications into data systems. Modern systems are composed of specialized sub-systems: relational databases for ACID transactions, search indexes for text retrieval, caches for hot data, and stream processors for asynchronous events. The system designer's challenge is stitching these heterogeneous tools together while maintaining operational simplicity.
-## Watch out
-- Do not jump into microservices, sharding, or complex distributed topologies before understanding actual traffic volumes and requirements.
-- Never treat system design as choosing "the best" technology; every tool introduces specific operational costs and failure modes.
-## Remember
-- System design organizes services, networks, and data stores into a resilient architecture.
-- Decoupling compute from state is the primary foundation for horizontal scalability.
-- Systems must be designed for evolution, starting simple and introducing complexity only when justified.
+As BookShelf grows through this course, you will split those jobs into focused parts: separate web
+servers, a fast memory layer for popular books, extra database copies, and background workers for
+order emails.
+
+## Three qualities of good systems
+
+> **Key idea:** Good systems balance **reliability**, **scalability**, and **maintainability**.
+
+In *Designing Data-Intensive Applications*, Martin Kleppmann frames every data system around three
+core qualities.
+
+### Reliability
+
+> **Reliability:** a system keeps working right even when parts go wrong.
+
+Things go wrong in every real system. Hard drives die, network cables get cut, bugs slip past
+tests, and engineers push bad settings.
+
+> **Fault:** one part of a system breaking or behaving outside its spec, such as a single server
+> crashing.
+
+> **Failure:** the whole system stopping its service to users.
+
+A single BookShelf web server crashing is a **fault**. Customers seeing a broken checkout page is a
+**failure**. Reliable systems use backups and automatic health checks so faults stay hidden from
+users.
+
+Human mistakes cause more production outages than broken hardware. Reliable teams cut that risk
+with automated tests, safe staging copies, and quick rollbacks.
+
+### Scalability
+
+> **Scalability:** a system's ability to handle growing load without breaking down.
+
+> **You might think:** A system is either "scalable" or "not scalable."
+>
+> **Actually:** Scalability always means scaling for a **specific kind of growth**. A design built
+> for ten times more catalog reads looks very different from one built for ten times more orders.
+
+To talk clearly about growth, name the exact numbers that rise: active readers, searches per
+second, or total orders stored.
+
+### Maintainability
+
+> **Maintainability:** how easy it is for engineers to run, understand, and change a system over
+> time.
+
+Most of a system's lifetime cost happens after launch, not during the first month. Maintainability
+has three sides:
+
+| Quality | Plain question to ask | BookShelf example |
+|---|---|---|
+| **Operability** | Can the team keep it healthy day to day? | Clear logs, easy restarts, safe deploys |
+| **Simplicity** | Can a new engineer understand it? | Clean boundaries instead of tangled shortcuts |
+| **Evolvability** | Can we add new features later? | Adding gift cards without rewriting checkout |
+
+## How this course is organised
+
+> **Key idea:** You build **BookShelf** step by step across three tracks, adding complexity only
+> when a real problem demands it.
+
+- **Foundations (Chapters 1–7):** requirements, rough sizing math, the web and APIs, databases,
+  caching, and running multiple servers.
+- **Distributed data and communication (Chapters 8–13):** copying and splitting data across
+  machines, consistency rules, queues, traffic limits, and safe retries.
+- **Resilience, consensus and architecture (Chapters 14–18):** cross-service workflows, consensus,
+  surviving outages, monitoring, security, and full end-to-end designs.
+
+## Common mistakes
+
+- **Building for ten million users on day one.** Adding extra databases and dozens of services for
+  a twenty-user app wastes months and adds new ways to break. Start simple and leave clean seams to
+  grow.
+- **Confusing a fault with a failure.** You cannot stop hardware from breaking. Your job is to stop
+  a single broken machine from taking down the whole store.
+- **Ignoring human error.** Hardware fails less often than bad deployments or typos in config
+  files. Always design safe rollbacks and clear error messages.
+
+## Recap
+
+- System design connects servers, networks, and data stores so an app handles growth and faults.
+- A **fault** is one broken part; a **failure** is users losing the service.
+- Good systems balance **reliability**, **scalability**, and **maintainability**.
+- Scalability is never a yes-or-no label; always name the exact load that is growing.
+
+**You now know what system design is for.** Next, lesson 1.2 separates what a system must do from
+how well it must do it, and shows why every design choice is a bargain.

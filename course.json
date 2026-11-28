@@ -3,7 +3,54 @@
   "id": "system-design",
   "name": "System Design Learn",
   "subject": "System Design",
-  "description": "Learn system design in five-minute bites: scalability, storage, caching, replication, partitioning, consistency, messaging, consensus, and reliability.",
+  "format": "guided",
+  "tracks": [
+    {
+      "id": "foundations",
+      "title": "Foundations",
+      "blurb": "From one server to a fast, scalable web architecture.",
+      "level": "beginner"
+    },
+    {
+      "id": "distributed-systems",
+      "title": "Distributed data and communication",
+      "blurb": "Replication, sharding, consistency, queues, and reliable service calls.",
+      "level": "intermediate"
+    },
+    {
+      "id": "architecture-and-scale",
+      "title": "Resilience, consensus and architecture",
+      "blurb": "Failure tolerance, consensus, observability, security, and end-to-end design.",
+      "level": "advanced"
+    }
+  ],
+  "kinds": [
+    {
+      "id": "concept",
+      "label": "Concept",
+      "hint": "How a building block works and the trade-offs behind it",
+      "tone": "violet"
+    },
+    {
+      "id": "task",
+      "label": "How-to",
+      "hint": "Apply a technique, calculation, or pattern step by step",
+      "tone": "emerald"
+    },
+    {
+      "id": "build",
+      "label": "Workshop",
+      "hint": "Design a full system end to end and check your choices",
+      "tone": "orange"
+    },
+    {
+      "id": "troubleshoot",
+      "label": "Fix it",
+      "hint": "A production failure, its root cause, and the fix",
+      "tone": "blue"
+    }
+  ],
+  "description": "Learn system design step by step: clear lessons in a sensible order, quizzes, and progress tracking.",
   "brand": {
     "color": "#0d9488",
     "scale": {
@@ -31,41 +78,35 @@
     ]
   },
   "home": {
-    "badge": "Source-verified distributed systems fundamentals",
-    "headline": [
-      "Design scalable, resilient distributed systems in ",
-      "five-minute bites",
-      "."
-    ],
+    "badge": "A clear path from one server to distributed systems",
     "searchExamples": [
       "CAP theorem",
-      "Consistent hashing",
-      "Raft"
+      "consistent hashing",
+      "circuit breaker"
     ],
     "featuredLesson": "what-is-system-design",
     "featuredCode": {
       "lang": "sql",
-      "code": "CREATE TABLE outbox_events (\n  id UUID PRIMARY KEY,\n  aggregate_type VARCHAR(64) NOT NULL,\n  aggregate_id VARCHAR(64) NOT NULL,\n  type VARCHAR(64) NOT NULL,\n  payload JSONB NOT NULL,\n  created_at TIMESTAMPTZ DEFAULT NOW()\n);"
+      "code": "CREATE TABLE orders (\n  id UUID PRIMARY KEY,\n  user_id UUID NOT NULL,\n  idempotency_key TEXT NOT NULL UNIQUE,\n  total_cents INT NOT NULL,\n  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()\n);"
     },
     "quizPreview": {
-      "topic": "consistency-and-tradeoffs",
-      "prompt": "What does the C in the CAP theorem stand for?",
+      "topic": "Foundations",
+      "prompt": "A service promises 99.9% availability over a year. About how much downtime does that allow?",
       "options": [
-        "Linearizability (recency guarantee for reads and writes)",
-        "Application data constraints (as in ACID transactions)",
-        "Cascade prevention across services"
+        "3.65 days",
+        "8.77 hours",
+        "52.6 minutes"
       ],
-      "selected": 0
+      "selected": 1
     }
   },
   "codeLanguages": [
-    "bash",
-    "json",
-    "yaml",
     "sql",
     "http",
+    "json",
+    "bash",
+    "yaml",
     "javascript",
-    "typescript",
     "lua"
   ]
 }

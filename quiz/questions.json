@@ -1953,5 +1953,236 @@
       "f4"
     ],
     "explanation": "Safe failover detects the crash, elects the freshest follower by quorum, fences the old leader to prevent split-brain, and redirects writes."
+  },
+  {
+    "id": "sharding-01",
+    "topic": "sharding",
+    "lesson": "sharding-and-partitioning",
+    "type": "single-choice",
+    "prompt": "BookShelf shards a high-write `order_events` table solely by `created_at` date range across 12 monthly shards. What happens during a busy flash sale?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Writes spread equally across all 12 shards"
+      },
+      {
+        "id": "b",
+        "text": "100% of live writes hit the single current-month shard (a write hot spot) while 11 older shards sit idle"
+      },
+      {
+        "id": "c",
+        "text": "Range queries by date stop working"
+      },
+      {
+        "id": "d",
+        "text": "PostgreSQL automatically hashes timestamps across all shards"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Monotonically increasing range keys like timestamps route every new write to the newest boundary shard, creating a severe write hot spot."
+  },
+  {
+    "id": "sharding-02",
+    "topic": "sharding",
+    "lesson": "sharding-and-partitioning",
+    "type": "single-choice",
+    "prompt": "BookShelf shards `orders` by hashing `user_id`, and an admin runs `SELECT * FROM orders WHERE status = 'pending'` without a `user_id`. What must the router do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Query only Shard 0"
+      },
+      {
+        "id": "b",
+        "text": "Skip the database and read from DNS"
+      },
+      {
+        "id": "c",
+        "text": "Run a scatter-gather query across every shard in parallel and merge the results"
+      },
+      {
+        "id": "d",
+        "text": "Convert the hash key back into a date range"
+      }
+    ],
+    "answer": "c",
+    "explanation": "Without the shard key, the router does not know which shard holds matching rows and must broadcast to all shards (scatter-gather)."
+  },
+  {
+    "id": "sharding-03",
+    "topic": "sharding",
+    "lesson": "sharding-and-partitioning",
+    "type": "single-choice",
+    "prompt": "How does a compound primary key like `PRIMARY KEY (user_id, created_at)` in Cassandra combine hash and range benefits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It hashes `user_id` to spread writes evenly across shards while sorting `created_at` locally on that shard for fast per-user date scans"
+      },
+      {
+        "id": "b",
+        "text": "It puts all users on Shard 1"
+      },
+      {
+        "id": "c",
+        "text": "It eliminates the need for replication"
+      },
+      {
+        "id": "d",
+        "text": "It lets cross-shard SQL JOINs run without network calls"
+      }
+    ],
+    "answer": "a",
+    "explanation": "The partition key (`user_id`) distributes load across nodes, and the clustering column (`created_at`) keeps each user's rows sorted inside one shard."
+  },
+  {
+    "id": "sharding-04",
+    "topic": "sharding",
+    "lesson": "consistent-hashing",
+    "type": "single-choice",
+    "prompt": "BookShelf scales a 4-node cache cluster to 5 nodes. Roughly what fraction of keys move under naive `hash(key) mod N` versus consistent hashing?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 20% under both methods"
+      },
+      {
+        "id": "b",
+        "text": "About 80% under consistent hashing vs 20% under modulo"
+      },
+      {
+        "id": "c",
+        "text": "0% under consistent hashing"
+      },
+      {
+        "id": "d",
+        "text": "About 80% under naive modulo vs about 20% (K/N) under consistent hashing"
+      }
+    ],
+    "answer": "d",
+    "explanation": "Changing the divisor from 4 to 5 alters `hash mod N` for ~80% of keys, whereas consistent hashing relocates only about K/N (~20%) of keys."
+  },
+  {
+    "id": "sharding-05",
+    "topic": "sharding",
+    "lesson": "consistent-hashing",
+    "type": "ordering",
+    "prompt": "Put the steps of looking up a key on a consistent hash ring in order.",
+    "items": [
+      {
+        "id": "c1",
+        "text": "Compute the hash position of the key (e.g. `hash('book:42')`)"
+      },
+      {
+        "id": "c2",
+        "text": "Binary-search the sorted ring positions for the first point ≥ the key's hash"
+      },
+      {
+        "id": "c3",
+        "text": "If the key's hash exceeds the highest point, wrap around to index 0"
+      },
+      {
+        "id": "c4",
+        "text": "Return the physical server owning that ring point"
+      }
+    ],
+    "answer": [
+      "c1",
+      "c2",
+      "c3",
+      "c4"
+    ],
+    "explanation": "Consistent hashing hashes the key, seeks clockwise via binary search (wrapping around at the ring boundary), and returns that point's server."
+  },
+  {
+    "id": "sharding-06",
+    "topic": "sharding",
+    "lesson": "virtual-nodes-and-rebalancing",
+    "type": "multiple-choice",
+    "prompt": "Which three problems do virtual nodes (vnodes) solve on a consistent hash ring?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Skewed, lopsided key distribution when there are few physical nodes"
+      },
+      {
+        "id": "b",
+        "text": "Dumping 100% of a failed server's traffic onto a single clockwise neighbor"
+      },
+      {
+        "id": "c",
+        "text": "Balancing load proportionally across mixed server capacities (e.g. 32-core vs 16-core)"
+      },
+      {
+        "id": "d",
+        "text": "Making cross-shard SQL transactions execute locally on one machine"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Interleaving many virtual tokens per server smooths distribution, allows capacity weighting, and spreads failed-node load across all remaining servers."
+  },
+  {
+    "id": "sharding-07",
+    "topic": "sharding",
+    "lesson": "virtual-nodes-and-rebalancing",
+    "type": "single-choice",
+    "prompt": "What is the actual primary purpose of consistent hashing versus virtual nodes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Consistent hashing minimizes keys moved when nodes join or leave; virtual nodes smooth out load distribution across the ring"
+      },
+      {
+        "id": "b",
+        "text": "Consistent hashing encrypts keys; virtual nodes replicate WAL logs"
+      },
+      {
+        "id": "c",
+        "text": "Both exist solely to enable SQL `BETWEEN` range scans"
+      },
+      {
+        "id": "d",
+        "text": "Virtual nodes eliminate the need for any hash function"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Consistent hashing limits remapping to ~K/N keys; virtual nodes fix the uneven ring slices that occur with small numbers of physical servers."
+  },
+  {
+    "id": "sharding-08",
+    "topic": "sharding",
+    "lesson": "virtual-nodes-and-rebalancing",
+    "type": "match-pair",
+    "prompt": "Match each partitioning technique to its defining trade-off.",
+    "pairs": [
+      {
+        "left": "Range partitioning",
+        "right": "Fast sorted scans, but vulnerable to sequential write hot spots"
+      },
+      {
+        "left": "Naive modulo hashing",
+        "right": "Even writes, but remaps most keys when node count changes"
+      },
+      {
+        "left": "Consistent hashing + vnodes",
+        "right": "Even load and ~K/N key movement when scaling nodes"
+      }
+    ],
+    "explanation": "Range favors scans, naive modulo breaks on resize, and consistent hashing with virtual nodes gives both smooth load and minimal remapping."
+  },
+  {
+    "id": "sharding-09",
+    "topic": "sharding",
+    "lesson": "sharding-and-partitioning",
+    "type": "fill-blank",
+    "prompt": "When a query omits the shard key and the router must broadcast the query to every shard and merge the results, that pattern is called ______-gather. (one word)",
+    "answer": [
+      "scatter"
+    ],
+    "explanation": "Scatter-gather fans a query out across every shard and waits for all shards to reply, amplifying tail latency."
   }
 ]

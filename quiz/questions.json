@@ -3641,5 +3641,239 @@
       "recovery point objective"
     ],
     "explanation": "RPO (Recovery Point Objective) bounds how much recent data you can afford to lose; RTO (Recovery Time Objective) bounds how long downtime can last."
+  },
+  {
+    "id": "observability-01",
+    "topic": "observability",
+    "lesson": "observability-fundamentals",
+    "type": "single-choice",
+    "prompt": "What distinguishes observability from traditional threshold monitoring?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Observability lets engineers interactively investigate unknown unknowns across high-cardinality dimensions without deploying new code first"
+      },
+      {
+        "id": "b",
+        "text": "Observability replaces all alerts so teams no longer need on-call rotations"
+      },
+      {
+        "id": "c",
+        "text": "Observability uses metrics only and deletes logs and traces"
+      },
+      {
+        "id": "d",
+        "text": "Monitoring only works on single-server monoliths"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Monitoring alerts on known failure conditions, whereas observability enables ad-hoc slicing of rich telemetry to diagnose novel, unpredicted failure modes."
+  },
+  {
+    "id": "observability-02",
+    "topic": "observability",
+    "lesson": "observability-fundamentals",
+    "type": "single-choice",
+    "prompt": "Why should every structured JSON log line in BookShelf include `trace_id`?",
+    "options": [
+      {
+        "id": "a",
+        "text": "JSON parsers reject objects without a `trace_id` key"
+      },
+      {
+        "id": "b",
+        "text": "It compresses log storage size by 90%"
+      },
+      {
+        "id": "c",
+        "text": "It lets engineers jump directly from an error log line to the full cross-service distributed trace for that exact request"
+      },
+      {
+        "id": "d",
+        "text": "It encrypts customer PII automatically"
+      }
+    ],
+    "answer": "c",
+    "explanation": "Correlating logs, metrics (via exemplars), and traces with a shared `trace_id` eliminates manual timestamp matching during incidents."
+  },
+  {
+    "id": "observability-03",
+    "topic": "observability",
+    "lesson": "observability-fundamentals",
+    "type": "match-pair",
+    "prompt": "Match each telemetry pillar to its primary strength.",
+    "pairs": [
+      {
+        "left": "Metrics",
+        "right": "Cheap numeric time series ideal for SLO alerting and long-term trend charts"
+      },
+      {
+        "left": "Structured logs",
+        "right": "Rich JSON event records with exact error context and high-cardinality fields"
+      },
+      {
+        "left": "Distributed traces",
+        "right": "Causal request waterfalls exposing which downstream hop added latency"
+      },
+      {
+        "left": "OpenTelemetry Collector",
+        "right": "Vendor-neutral pipeline that batches, scrubs PII, and routes OTLP signals"
+      }
+    ],
+    "explanation": "Each signal serves a distinct diagnostic purpose, and OpenTelemetry provides a single vendor-neutral pipeline for all three."
+  },
+  {
+    "id": "observability-04",
+    "topic": "observability",
+    "lesson": "service-metrics",
+    "type": "single-choice",
+    "prompt": "What happens if an engineer adds `user_id` as a label on a Prometheus HTTP request duration histogram for 2 million BookShelf shoppers?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Prometheus automatically hashes `user_id` into 10 safe buckets"
+      },
+      {
+        "id": "b",
+        "text": "Query latency becomes faster because indexes shrink"
+      },
+      {
+        "id": "c",
+        "text": "Nothing changes — Prometheus treats all labels identically with zero memory cost"
+      },
+      {
+        "id": "d",
+        "text": "Unbounded high cardinality explodes active time series in memory and crashes Prometheus"
+      }
+    ],
+    "answer": "d",
+    "explanation": "Every unique label tuple creates a new time series in Prometheus RAM; keep high-cardinality IDs in logs and traces, never in metric labels."
+  },
+  {
+    "id": "observability-05",
+    "topic": "observability",
+    "lesson": "service-metrics",
+    "type": "single-choice",
+    "prompt": "In the USE method for diagnosing infrastructure resources (such as a PostgreSQL connection pool), what does Saturation measure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Total HTTP requests per second arriving at the load balancer"
+      },
+      {
+        "id": "b",
+        "text": "The degree of extra work the resource cannot service right now — typically queue depth or wait time"
+      },
+      {
+        "id": "c",
+        "text": "The number of 404 Not Found responses returned to browsers"
+      },
+      {
+        "id": "d",
+        "text": "Total disk capacity purchased from the cloud provider"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Utilization measures how busy a resource is (%), while Saturation measures queued/waiting work that signals imminent latency degradation."
+  },
+  {
+    "id": "observability-06",
+    "topic": "observability",
+    "lesson": "service-metrics",
+    "type": "multiple-choice",
+    "prompt": "Which three metrics make up the RED method for request-driven microservices? (Select all that apply — two correct items are listed below.)",
+    "options": [
+      {
+        "id": "a",
+        "text": "Disk utilization percentage"
+      },
+      {
+        "id": "b",
+        "text": "Request Rate and Error rate"
+      },
+      {
+        "id": "c",
+        "text": "Request Duration (latency distribution via histograms)"
+      },
+      {
+        "id": "d",
+        "text": "Number of git commits deployed per week"
+      }
+    ],
+    "answer": [
+      "b",
+      "c"
+    ],
+    "explanation": "RED stands for Rate, Errors, and Duration — measuring user-facing request health on every service."
+  },
+  {
+    "id": "observability-07",
+    "topic": "observability",
+    "lesson": "distributed-tracing",
+    "type": "single-choice",
+    "prompt": "Why does tail-based sampling outperform 1% random head-based sampling during an incident?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Tail-based sampling waits until a trace finishes so it can keep 100% of errored and slow traces while dropping most fast healthy traces"
+      },
+      {
+        "id": "b",
+        "text": "Tail-based sampling requires zero RAM or stateful routing in the Collector"
+      },
+      {
+        "id": "c",
+        "text": "Tail-based sampling eliminates the need to propagate `traceparent` headers"
+      },
+      {
+        "id": "d",
+        "text": "Head-based sampling cannot run on HTTP/2 connections"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Random 1% head-based sampling discards 99% of rare failures before anyone knows they failed, whereas tail-based sampling inspects the completed trace to retain every error and p99 outlier."
+  },
+  {
+    "id": "observability-08",
+    "topic": "observability",
+    "lesson": "distributed-tracing",
+    "type": "ordering",
+    "prompt": "Put the steps of propagating a distributed trace across an asynchronous Kafka boundary in order.",
+    "items": [
+      {
+        "id": "t1",
+        "text": "API Gateway starts the root trace and passes `traceparent` to Checkout API over HTTP"
+      },
+      {
+        "id": "t2",
+        "text": "Checkout API injects the current `traceparent` into the Kafka message headers before producing"
+      },
+      {
+        "id": "t3",
+        "text": "Inventory Consumer reads the Kafka record and extracts `traceparent` from its headers"
+      },
+      {
+        "id": "t4",
+        "text": "Inventory Consumer creates a child span linked to the same `trace_id` and exports it on completion"
+      }
+    ],
+    "answer": [
+      "t1",
+      "t2",
+      "t3",
+      "t4"
+    ],
+    "explanation": "Carrying `traceparent` inside message headers keeps the causal trace intact even when work hops through an async broker."
+  },
+  {
+    "id": "observability-09",
+    "topic": "observability",
+    "lesson": "distributed-tracing",
+    "type": "fill-blank",
+    "prompt": "What is the standard W3C Trace Context HTTP header name (lowercase, one word) used to carry version, trace ID, parent span ID, and flags across services? ______",
+    "answer": [
+      "traceparent"
+    ],
+    "explanation": "The W3C `traceparent` header (`00-<trace-id>-<parent-span-id>-<flags>`) standardizes cross-service trace propagation across languages and vendors."
   }
 ]

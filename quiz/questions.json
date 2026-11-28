@@ -2651,5 +2651,236 @@
       "offset"
     ],
     "explanation": "Every message appended to a Kafka partition receives a monotonically increasing integer offset, which consumers track to read or replay streams."
+  },
+  {
+    "id": "traffic-control-01",
+    "topic": "traffic-control",
+    "lesson": "rate-limiting",
+    "type": "single-choice",
+    "prompt": "Which HTTP status code and response header should BookShelf return when a client exceeds its API quota?",
+    "options": [
+      {
+        "id": "a",
+        "text": "403 Forbidden with `Cache-Control: immutable`"
+      },
+      {
+        "id": "b",
+        "text": "500 Internal Server Error with `Location`"
+      },
+      {
+        "id": "c",
+        "text": "429 Too Many Requests with `Retry-After`"
+      },
+      {
+        "id": "d",
+        "text": "200 OK with an empty JSON object"
+      }
+    ],
+    "answer": "c",
+    "explanation": "HTTP 429 Too Many Requests signals rate limiting cleanly, and `Retry-After` tells well-behaved clients how long to pause before retrying."
+  },
+  {
+    "id": "traffic-control-02",
+    "topic": "traffic-control",
+    "lesson": "rate-limiting",
+    "type": "single-choice",
+    "prompt": "Why should authenticated BookShelf endpoints rate-limit by `user_id` or API key rather than solely by client IP address?",
+    "options": [
+      {
+        "id": "a",
+        "text": "HTTP requests never include a client IP"
+      },
+      {
+        "id": "b",
+        "text": "Hundreds of legitimate users behind a shared office, campus, or mobile carrier NAT share one IP and would get blocked together"
+      },
+      {
+        "id": "c",
+        "text": "IP addresses cannot be stored as Redis keys"
+      },
+      {
+        "id": "d",
+        "text": "Rate limiting by API key disables TLS"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Shared NAT gateways collapse many independent shoppers onto one public IP; keying by user ID or API key isolates quotas fairly."
+  },
+  {
+    "id": "traffic-control-03",
+    "topic": "traffic-control",
+    "lesson": "rate-limiting-algorithms",
+    "type": "single-choice",
+    "prompt": "With a 100 req/min Fixed Window Counter, a bot sends 100 requests at 12:00:59 and 100 more at 12:01:01. What happens?",
+    "options": [
+      {
+        "id": "a",
+        "text": "All 200 requests succeed inside a 2-second span (the boundary burst bug)"
+      },
+      {
+        "id": "b",
+        "text": "The second batch of 100 is rejected immediately"
+      },
+      {
+        "id": "c",
+        "text": "Exactly 50 requests succeed"
+      },
+      {
+        "id": "d",
+        "text": "Redis deletes both counters and returns 500"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Fixed windows reset abruptly on minute boundaries, allowing up to 2× the configured limit to pass across adjacent window edges."
+  },
+  {
+    "id": "traffic-control-04",
+    "topic": "traffic-control",
+    "lesson": "rate-limiting-algorithms",
+    "type": "single-choice",
+    "prompt": "Under a Sliding Window Counter (100 req/min limit), the previous minute had 80 requests, the current minute has 30, and 18 seconds (30%) of the current minute have elapsed. What is the estimated rolling count?",
+    "options": [
+      {
+        "id": "a",
+        "text": "110 (rejected)"
+      },
+      {
+        "id": "b",
+        "text": "54 (allowed)"
+      },
+      {
+        "id": "c",
+        "text": "104 (rejected)"
+      },
+      {
+        "id": "d",
+        "text": "86 (allowed: 80 × 0.70 + 30)"
+      }
+    ],
+    "answer": "d",
+    "explanation": "With 70% of the rolling 60-second window overlapping the previous minute, 80 × 0.70 + 30 = 56 + 30 = 86, which is under the 100 limit."
+  },
+  {
+    "id": "traffic-control-05",
+    "topic": "traffic-control",
+    "lesson": "rate-limiting-algorithms",
+    "type": "match-pair",
+    "prompt": "Match each rate-limiting algorithm to its defining characteristic.",
+    "pairs": [
+      {
+        "left": "Token Bucket",
+        "right": "Allows bursts up to capacity B using lazy refill math in O(1) memory"
+      },
+      {
+        "left": "Leaky Bucket",
+        "right": "Drains a FIFO queue at a strictly constant output rate"
+      },
+      {
+        "left": "Sliding Window Log",
+        "right": "100% exact rolling window, but stores every request timestamp"
+      },
+      {
+        "left": "Sliding Window Counter",
+        "right": "Weighted overlap of current and previous counters in O(1) memory"
+      }
+    ],
+    "explanation": "Each algorithm trades burst tolerance, exactness, and memory footprint differently."
+  },
+  {
+    "id": "traffic-control-06",
+    "topic": "traffic-control",
+    "lesson": "distributed-rate-limiting",
+    "type": "single-choice",
+    "prompt": "Why do distributed rate limiters run their Redis check-and-increment inside a Lua script instead of separate `redis.get` and `redis.incr` calls?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Redis executes a Lua script atomically on one thread in a single round trip, preventing concurrent gateways from racing past the limit"
+      },
+      {
+        "id": "b",
+        "text": "Redis does not support the `INCR` command outside Lua"
+      },
+      {
+        "id": "c",
+        "text": "Lua scripts automatically encrypt HTTP headers"
+      },
+      {
+        "id": "d",
+        "text": "Separate calls always fail with HTTP 429"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Separate GET and INCR commands create a check-then-act race where concurrent gateways read the same count and both let requests through."
+  },
+  {
+    "id": "traffic-control-07",
+    "topic": "traffic-control",
+    "lesson": "distributed-rate-limiting",
+    "type": "single-choice",
+    "prompt": "When should a distributed rate limiter use a fail-open policy instead of fail-closed if Redis temporarily times out?",
+    "options": [
+      {
+        "id": "a",
+        "text": "On password-reset and brute-force login endpoints"
+      },
+      {
+        "id": "b",
+        "text": "On general customer-facing catalog and checkout APIs where a brief Redis blip should not block legitimate revenue"
+      },
+      {
+        "id": "c",
+        "text": "Never — every endpoint must always fail closed"
+      },
+      {
+        "id": "d",
+        "text": "Only when running a single gateway server"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Fail-open prevents a rate-limiter cache hiccup from taking down core revenue APIs, while fail-closed protects high-risk security endpoints."
+  },
+  {
+    "id": "traffic-control-08",
+    "topic": "traffic-control",
+    "lesson": "api-gateways",
+    "type": "multiple-choice",
+    "prompt": "Which three responsibilities belong inside an API gateway (and NOT domain business rules)?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Routing public paths to internal backend services"
+      },
+      {
+        "id": "b",
+        "text": "Verifying JWT signatures and enforcing edge rate limits"
+      },
+      {
+        "id": "c",
+        "text": "Translating public REST/JSON into internal gRPC calls"
+      },
+      {
+        "id": "d",
+        "text": "Calculating seasonal book discount rules and updating inventory tables directly"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "API gateways handle cross-cutting infrastructure concerns; domain logic like discounts and inventory belongs strictly in domain services."
+  },
+  {
+    "id": "traffic-control-09",
+    "topic": "traffic-control",
+    "lesson": "api-gateways",
+    "type": "fill-blank",
+    "prompt": "Deploying thin, separate API gateways tailored for web versus mobile apps is known as the Backend for ______ (BFF) pattern. (one word)",
+    "answer": [
+      "Frontend",
+      "frontend"
+    ],
+    "explanation": "The Backend for Frontend (BFF) pattern avoids a single bloated gateway by letting web and mobile teams tailor their own thin edge aggregation layer."
   }
 ]

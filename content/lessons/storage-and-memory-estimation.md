@@ -115,9 +115,9 @@ comfortably in a `16 GB` memory tier.
 
 - **Counting only raw JSON or text fields.** Primary keys, secondary indexes, and 3× copies often
   triple or quadruple raw storage estimates.
-- **Storing images inside the relational database.** Keeping `300 GB` of book covers inside order
-  tables bloats backups and slows database queries. Store files in object storage and save only the
-  URL in the database.
+- **Storing images inside the order database.** Keeping `300 GB` of book covers inside order
+  tables bloats backups and slows queries. Store files in object storage and save only the URL in
+  the database.
 - **Provisioning RAM with zero headroom.** Memory stores overhead, connection buffers, and spikes.
   Leave at least 2× headroom above your working set estimate.
 

@@ -994,5 +994,240 @@
       "n+1"
     ],
     "explanation": "One query for N parent rows plus N separate queries for child records equals N+1 queries."
+  },
+  {
+    "id": "databases-01",
+    "topic": "databases",
+    "lesson": "relational-databases",
+    "type": "single-choice",
+    "prompt": "BookShelf deducts 1 copy from `books` and inserts a row into `orders` inside one transaction. The server loses power right before `COMMIT`. Which ACID property prevents half-finished data?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Atomicity"
+      },
+      {
+        "id": "b",
+        "text": "Durability"
+      },
+      {
+        "id": "c",
+        "text": "Eventual consistency"
+      },
+      {
+        "id": "d",
+        "text": "Normalization"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Atomicity ensures a transaction executes all-or-nothing; if a crash happens before commit, the database rolls back every partial step."
+  },
+  {
+    "id": "databases-02",
+    "topic": "databases",
+    "lesson": "relational-databases",
+    "type": "single-choice",
+    "prompt": "How does PostgreSQL guarantee that a committed transaction survives an immediate power failure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It keeps all rows strictly in RAM without touching disk"
+      },
+      {
+        "id": "b",
+        "text": "It asks the client browser to resend the order after reboot"
+      },
+      {
+        "id": "c",
+        "text": "It flushes the change to a sequential Write-Ahead Log (WAL) on disk before confirming commit"
+      },
+      {
+        "id": "d",
+        "text": "It converts the table into a GraphQL schema"
+      }
+    ],
+    "answer": "c",
+    "explanation": "The Write-Ahead Log records committed changes sequentially on durable storage so the database can recover cleanly after a power cut."
+  },
+  {
+    "id": "databases-03",
+    "topic": "databases",
+    "lesson": "nosql-data-models",
+    "type": "match-pair",
+    "prompt": "Match each NoSQL family to its best-fit BookShelf workload.",
+    "pairs": [
+      {
+        "left": "Key-value store",
+        "right": "Fast shopping cart and session lookups by exact ID"
+      },
+      {
+        "left": "Document store",
+        "right": "Self-contained catalog records with varying product attributes"
+      },
+      {
+        "left": "Wide-column store",
+        "right": "High-volume append-only clickstream and telemetry logs"
+      },
+      {
+        "left": "Graph database",
+        "right": "Multi-hop reader-to-book-to-author recommendations"
+      }
+    ],
+    "explanation": "Each NoSQL model optimizes a distinct access pattern: exact key lookups, nested documents, massive sequential writes, or deep relationship traversal."
+  },
+  {
+    "id": "databases-04",
+    "topic": "databases",
+    "lesson": "nosql-data-models",
+    "type": "single-choice",
+    "prompt": "In a document database, when should you reference child records by ID instead of embedding them inside the parent document?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Whenever there are only 2 or 3 small tags always read with the parent"
+      },
+      {
+        "id": "b",
+        "text": "Never — document databases prohibit ID references"
+      },
+      {
+        "id": "c",
+        "text": "Only when the parent has fewer than 5 fields"
+      },
+      {
+        "id": "d",
+        "text": "When the child list can grow without bound (such as tens of thousands of reviews on one popular book)"
+      }
+    ],
+    "answer": "d",
+    "explanation": "Embedding unbounded lists bloats document size and slows every read; reference unbounded 1-to-many collections by ID."
+  },
+  {
+    "id": "databases-05",
+    "topic": "databases",
+    "lesson": "acid-vs-base",
+    "type": "multiple-choice",
+    "prompt": "What do the letters in BASE stand for?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Basically Available"
+      },
+      {
+        "id": "b",
+        "text": "Soft state"
+      },
+      {
+        "id": "c",
+        "text": "Eventual consistency"
+      },
+      {
+        "id": "d",
+        "text": "Strict Atomicity"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "BASE stands for Basically Available, Soft state, and Eventual consistency — prioritizing uptime and responsiveness over immediate global locks."
+  },
+  {
+    "id": "databases-06",
+    "topic": "databases",
+    "lesson": "acid-vs-base",
+    "type": "single-choice",
+    "prompt": "Which BookShelf workload is the WORST fit for an eventually consistent BASE store?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Counting how many readers viewed a book page today"
+      },
+      {
+        "id": "b",
+        "text": "Deducting the final copy of a limited-edition book during paid checkout"
+      },
+      {
+        "id": "c",
+        "text": "Displaying newly posted book reviews across regions"
+      },
+      {
+        "id": "d",
+        "text": "Storing anonymous browsing recommendations"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Financial checkouts and strict inventory counts need ACID isolation so two shoppers cannot both buy the exact same last item."
+  },
+  {
+    "id": "databases-07",
+    "topic": "databases",
+    "lesson": "choosing-a-database",
+    "type": "single-choice",
+    "prompt": "BookShelf needs ACID orders plus a few varying attributes per book format (paperback pages vs audiobook runtime). What is the simplest strong design?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Keep PostgreSQL and store the extra varying book fields in an indexed JSONB column"
+      },
+      {
+        "id": "b",
+        "text": "Deploy PostgreSQL, MongoDB, Cassandra, and Neo4j together on day one"
+      },
+      {
+        "id": "c",
+        "text": "Store all orders as plain text files in Redis"
+      },
+      {
+        "id": "d",
+        "text": "Remove all schema checks so any JSON fits"
+      }
+    ],
+    "answer": "a",
+    "explanation": "PostgreSQL's JSONB column handles variable semi-structured attributes without forcing a small team to operate a second primary database."
+  },
+  {
+    "id": "databases-08",
+    "topic": "databases",
+    "lesson": "choosing-a-database",
+    "type": "fill-blank",
+    "prompt": "Using different database engines for different workloads inside one system (such as PostgreSQL for orders and Redis for carts) is called ______ persistence. (one word)",
+    "answer": [
+      "polyglot"
+    ],
+    "explanation": "Polyglot persistence pairs each workload with the storage engine whose guarantees match its needs."
+  },
+  {
+    "id": "databases-09",
+    "topic": "databases",
+    "lesson": "relational-databases",
+    "type": "ordering",
+    "prompt": "Order the four ANSI SQL isolation levels from WEAKEST (least locking) to STRONGEST (most strict).",
+    "items": [
+      {
+        "id": "ru",
+        "text": "Read Uncommitted"
+      },
+      {
+        "id": "rc",
+        "text": "Read Committed"
+      },
+      {
+        "id": "rr",
+        "text": "Repeatable Read"
+      },
+      {
+        "id": "ser",
+        "text": "Serializable"
+      }
+    ],
+    "answer": [
+      "ru",
+      "rc",
+      "rr",
+      "ser"
+    ],
+    "explanation": "SQL isolation scales from Read Uncommitted → Read Committed (PostgreSQL default) → Repeatable Read → Serializable."
   }
 ]

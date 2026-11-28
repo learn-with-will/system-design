@@ -286,5 +286,47 @@
     "aliases": ["N+1 queries"],
     "definition": "A performance bug where fetching N parent records triggers N separate follow-up queries instead of one batched query.",
     "definedIn": "graphql"
+  },
+  {
+    "term": "relational database",
+    "aliases": ["RDBMS"],
+    "definition": "A database (such as PostgreSQL or MySQL) that stores structured data in linked tables and enforces ACID transactions.",
+    "definedIn": "relational-databases"
+  },
+  {
+    "term": "ACID",
+    "aliases": [],
+    "definition": "Atomicity, Consistency, Isolation, and Durability — four guarantees that keep database transactions safe across crashes and concurrency.",
+    "definedIn": "relational-databases"
+  },
+  {
+    "term": "Write-Ahead Log",
+    "aliases": ["WAL"],
+    "definition": "An append-only disk log where a database records committed changes sequentially before updating table files, ensuring durability.",
+    "definedIn": "relational-databases"
+  },
+  {
+    "term": "NoSQL",
+    "aliases": [],
+    "definition": "Non-relational databases organized around key-value, document, wide-column, or graph models rather than fixed relational tables.",
+    "definedIn": "nosql-data-models"
+  },
+  {
+    "term": "BASE",
+    "aliases": [],
+    "definition": "Basically Available, Soft state, Eventual consistency — a distributed data philosophy prioritizing availability over immediate global agreement.",
+    "definedIn": "acid-vs-base"
+  },
+  {
+    "term": "eventual consistency",
+    "aliases": ["eventually consistent"],
+    "definition": "A guarantee that if writes stop, all copies of a record will eventually converge to the same value.",
+    "definedIn": "acid-vs-base"
+  },
+  {
+    "term": "polyglot persistence",
+    "aliases": [],
+    "definition": "Using different database engines for different workloads inside one application so each gets the right guarantees.",
+    "definedIn": "acid-vs-base"
   }
 ]

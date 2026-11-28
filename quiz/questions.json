@@ -100,7 +100,7 @@
     "topic": "foundations",
     "lesson": "requirements-and-trade-offs",
     "type": "single-choice",
-    "prompt": "BookShelf stores a pre-computed `average_rating` on the `books` table so book pages load fast. What trade-off did the team accept?",
+    "prompt": "BookShelf stores a pre-computed average_rating on the books table so book pages load fast. What trade-off did the team accept?",
     "options": [
       {
         "id": "a",
@@ -243,7 +243,7 @@
     "items": [
       {
         "id": "s1",
-        "text": "The reader's browser sends a request for `/books/42` to the web server"
+        "text": "The reader's browser sends a request for /books/42 to the web server"
       },
       {
         "id": "s2",
@@ -705,7 +705,7 @@
     "topic": "networking",
     "lesson": "content-delivery-networks",
     "type": "single-choice",
-    "prompt": "BookShelf caches `app.a8f1c2.css` at the CDN with `Cache-Control: public, max-age=31536000, immutable`. How do readers get an updated stylesheet right after a deploy?",
+    "prompt": "BookShelf caches app.a8f1c2.css at the CDN with Cache-Control: public, max-age=31536000, immutable. How do readers get an updated stylesheet right after a deploy?",
     "options": [
       {
         "id": "a",
@@ -713,7 +713,7 @@
       },
       {
         "id": "b",
-        "text": "The build produces a new filename hash (such as `app.9d4e01.css`) that the HTML references immediately"
+        "text": "The build produces a new filename hash (such as app.9d4e01.css) that the HTML references immediately"
       },
       {
         "id": "c",
@@ -758,11 +758,11 @@
     "topic": "networking",
     "lesson": "content-delivery-networks",
     "type": "fill-blank",
-    "prompt": "What `Cache-Control` directive should you use instead of `public` on personalized endpoints like `/api/v1/account` so a shared CDN never caches one user's data for another? ______ (one word)",
+    "prompt": "What Cache-Control directive should you use instead of public on personalized endpoints like /api/v1/account so a shared CDN never caches one user's data for another? ______ (one word)",
     "answer": [
       "private"
     ],
-    "explanation": "Setting `Cache-Control: private, no-store` prevents shared edge caches from storing and serving one reader's personal response to another."
+    "explanation": "Setting Cache-Control: private, no-store prevents shared edge caches from storing and serving one reader's personal response to another."
   },
   {
     "id": "apis-01",
@@ -823,7 +823,7 @@
     "topic": "apis",
     "lesson": "api-pagination-and-versioning",
     "type": "multiple-choice",
-    "prompt": "Which two problems affect offset pagination (`LIMIT 20 OFFSET 500000`) on large, active tables?",
+    "prompt": "Which two problems affect offset pagination (LIMIT 20 OFFSET 500000) on large, active tables?",
     "options": [
       {
         "id": "a",
@@ -885,7 +885,7 @@
     "topic": "apis",
     "lesson": "api-pagination-and-versioning",
     "type": "single-choice",
-    "prompt": "Why should a keyset cursor sort by `(created_at, id)` instead of `created_at` alone?",
+    "prompt": "Why should a keyset cursor sort by (created_at, id) instead of created_at alone?",
     "options": [
       {
         "id": "a",
@@ -905,7 +905,7 @@
       }
     ],
     "answer": "b",
-    "explanation": "Without a unique tie-breaker like `id`, rows sharing the boundary timestamp can be skipped when seeking with `< created_at`."
+    "explanation": "Without a unique tie-breaker like id, rows sharing the boundary timestamp can be skipped when seeking with < created_at."
   },
   {
     "id": "apis-06",
@@ -959,7 +959,7 @@
       }
     ],
     "answer": "b",
-    "explanation": "DataLoader collects keys requested in one execution tick and fetches them together in a single batched query (such as `WHERE id IN (...)`)."
+    "explanation": "DataLoader collects keys requested in one execution tick and fetches them together in a single batched query (such as WHERE id IN (...))."
   },
   {
     "id": "apis-08",
@@ -1000,7 +1000,7 @@
     "topic": "databases",
     "lesson": "relational-databases",
     "type": "single-choice",
-    "prompt": "BookShelf deducts 1 copy from `books` and inserts a row into `orders` inside one transaction. The server loses power right before `COMMIT`. Which ACID property prevents half-finished data?",
+    "prompt": "BookShelf deducts 1 copy from books and inserts a row into orders inside one transaction. The server loses power right before COMMIT. Which ACID property prevents half-finished data?",
     "options": [
       {
         "id": "a",
@@ -1329,7 +1329,7 @@
       },
       {
         "id": "b",
-        "text": "Update PostgreSQL first, then delete (`DEL`) the Redis key"
+        "text": "Update PostgreSQL first, then delete (DEL) the Redis key"
       },
       {
         "id": "c",
@@ -1382,7 +1382,7 @@
       },
       {
         "id": "b",
-        "text": "Switch eviction policy to `noeviction`"
+        "text": "Switch eviction policy to noeviction"
       },
       {
         "id": "c",
@@ -1401,7 +1401,7 @@
     "topic": "caching",
     "lesson": "cache-eviction-and-invalidation",
     "type": "single-choice",
-    "prompt": "A viral book key expires while 250 requests arrive in 50 ms. How does a Redis mutex lock (`SET lock:book:42 1 NX EX 5`) stop a cache stampede?",
+    "prompt": "A viral book key expires while 250 requests arrive in 50 ms. How does a Redis mutex lock (SET lock:book:42 1 NX EX 5) stop a cache stampede?",
     "options": [
       {
         "id": "a",
@@ -1421,7 +1421,7 @@
       }
     ],
     "answer": "a",
-    "explanation": "Mutex locking collapses 250 simultaneous database queries into 1, while `EX 5` guarantees the lock releases automatically if the winner crashes."
+    "explanation": "Mutex locking collapses 250 simultaneous database queries into 1, while EX 5 guarantees the lock releases automatically if the winner crashes."
   },
   {
     "id": "caching-08",
@@ -1432,7 +1432,7 @@
     "answer": [
       "volatile-lru"
     ],
-    "explanation": "`volatile-lru` limits LRU eviction to keys with a TTL, whereas `allkeys-lru` can evict any key."
+    "explanation": "volatile-lru limits LRU eviction to keys with a TTL, whereas allkeys-lru can evict any key."
   },
   {
     "id": "caching-09",
@@ -1451,11 +1451,11 @@
       },
       {
         "id": "c",
-        "text": "Using cursor pagination with a composite index on `(created_at, id)`"
+        "text": "Using cursor pagination with a composite index on (created_at, id)"
       },
       {
         "id": "d",
-        "text": "Storing all 150 KB cover images as blobs inside the PostgreSQL `books` table"
+        "text": "Storing all 150 KB cover images as blobs inside the PostgreSQL books table"
       }
     ],
     "answer": [
@@ -1728,7 +1728,7 @@
     "topic": "replication",
     "lesson": "single-leader-replication",
     "type": "single-choice",
-    "prompt": "An engineer accidentally runs `DELETE FROM orders;` on BookShelf's primary database. Why do three read replicas NOT save the data?",
+    "prompt": "An engineer accidentally runs DELETE FROM orders; on BookShelf's primary database. Why do three read replicas NOT save the data?",
     "options": [
       {
         "id": "a",
@@ -1782,7 +1782,7 @@
     "topic": "replication",
     "lesson": "sync-vs-async-replication",
     "type": "single-choice",
-    "prompt": "BookShelf runs PostgreSQL with `synchronous_standby_names = 'FIRST 1 (pg_replica_1, pg_replica_2)'`. What happens if `pg_replica_1` crashes?",
+    "prompt": "BookShelf runs PostgreSQL with synchronous_standby_names = 'FIRST 1 (pg_replica_1, pg_replica_2)'. What happens if pg_replica_1 crashes?",
     "options": [
       {
         "id": "a",
@@ -1790,7 +1790,7 @@
       },
       {
         "id": "b",
-        "text": "PostgreSQL deletes `pg_replica_2` automatically"
+        "text": "PostgreSQL deletes pg_replica_2 automatically"
       },
       {
         "id": "c",
@@ -1798,11 +1798,11 @@
       },
       {
         "id": "d",
-        "text": "The leader automatically uses `pg_replica_2` as the synchronous standby so writes stay both durable and available"
+        "text": "The leader automatically uses pg_replica_2 as the synchronous standby so writes stay both durable and available"
       }
     ],
     "answer": "d",
-    "explanation": "Semi-synchronous `FIRST 1` requires confirmation from whichever single listed standby replies first, avoiding single-follower write stalls."
+    "explanation": "Semi-synchronous FIRST 1 requires confirmation from whichever single listed standby replies first, avoiding single-follower write stalls."
   },
   {
     "id": "replication-04",
@@ -1885,7 +1885,7 @@
     "topic": "replication",
     "lesson": "multi-leader-and-leaderless",
     "type": "multiple-choice",
-    "prompt": "In a leaderless cluster with N = 3 replicas, which (W, R) configurations satisfy the quorum overlap rule `W + R > N`?",
+    "prompt": "In a leaderless cluster with N = 3 replicas, which (W, R) configurations satisfy the quorum overlap rule W + R > N?",
     "options": [
       {
         "id": "a",
@@ -1909,7 +1909,7 @@
       "b",
       "c"
     ],
-    "explanation": "With N = 3, `2 + 2 = 4 > 3`, `3 + 1 = 4 > 3`, and `1 + 3 = 4 > 3` all guarantee overlap, whereas `1 + 1 = 2 ≤ 3` does not."
+    "explanation": "With N = 3, 2 + 2 = 4 > 3, 3 + 1 = 4 > 3, and 1 + 3 = 4 > 3 all guarantee overlap, whereas 1 + 1 = 2 ≤ 3 does not."
   },
   {
     "id": "replication-08",
@@ -1959,7 +1959,7 @@
     "topic": "sharding",
     "lesson": "sharding-and-partitioning",
     "type": "single-choice",
-    "prompt": "BookShelf shards a high-write `order_events` table solely by `created_at` date range across 12 monthly shards. What happens during a busy flash sale?",
+    "prompt": "BookShelf shards a high-write order_events table solely by created_at date range across 12 monthly shards. What happens during a busy flash sale?",
     "options": [
       {
         "id": "a",
@@ -1986,7 +1986,7 @@
     "topic": "sharding",
     "lesson": "sharding-and-partitioning",
     "type": "single-choice",
-    "prompt": "BookShelf shards `orders` by hashing `user_id`, and an admin runs `SELECT * FROM orders WHERE status = 'pending'` without a `user_id`. What must the router do?",
+    "prompt": "BookShelf shards orders by hashing user_id, and an admin runs SELECT * FROM orders WHERE status = 'pending' without a user_id. What must the router do?",
     "options": [
       {
         "id": "a",
@@ -2013,11 +2013,11 @@
     "topic": "sharding",
     "lesson": "sharding-and-partitioning",
     "type": "single-choice",
-    "prompt": "How does a compound primary key like `PRIMARY KEY (user_id, created_at)` in Cassandra combine hash and range benefits?",
+    "prompt": "How does a compound primary key like PRIMARY KEY (user_id, created_at) in Cassandra combine hash and range benefits?",
     "options": [
       {
         "id": "a",
-        "text": "It hashes `user_id` to spread writes evenly across shards while sorting `created_at` locally on that shard for fast per-user date scans"
+        "text": "It hashes user_id to spread writes evenly across shards while sorting created_at locally on that shard for fast per-user date scans"
       },
       {
         "id": "b",
@@ -2033,14 +2033,14 @@
       }
     ],
     "answer": "a",
-    "explanation": "The partition key (`user_id`) distributes load across nodes, and the clustering column (`created_at`) keeps each user's rows sorted inside one shard."
+    "explanation": "The partition key (user_id) distributes load across nodes, and the clustering column (created_at) keeps each user's rows sorted inside one shard."
   },
   {
     "id": "sharding-04",
     "topic": "sharding",
     "lesson": "consistent-hashing",
     "type": "single-choice",
-    "prompt": "BookShelf scales a 4-node cache cluster to 5 nodes. Roughly what fraction of keys move under naive `hash(key) mod N` versus consistent hashing?",
+    "prompt": "BookShelf scales a 4-node cache cluster to 5 nodes. Roughly what fraction of keys move under naive hash(key) mod N versus consistent hashing?",
     "options": [
       {
         "id": "a",
@@ -2060,7 +2060,7 @@
       }
     ],
     "answer": "d",
-    "explanation": "Changing the divisor from 4 to 5 alters `hash mod N` for ~80% of keys, whereas consistent hashing relocates only about K/N (~20%) of keys."
+    "explanation": "Changing the divisor from 4 to 5 alters hash mod N for ~80% of keys, whereas consistent hashing relocates only about K/N (~20%) of keys."
   },
   {
     "id": "sharding-05",
@@ -2071,7 +2071,7 @@
     "items": [
       {
         "id": "c1",
-        "text": "Compute the hash position of the key (e.g. `hash('book:42')`)"
+        "text": "Compute the hash position of the key (e.g. hash('book:42'))"
       },
       {
         "id": "c2",
@@ -2142,7 +2142,7 @@
       },
       {
         "id": "c",
-        "text": "Both exist solely to enable SQL `BETWEEN` range scans"
+        "text": "Both exist solely to enable SQL BETWEEN range scans"
       },
       {
         "id": "d",
@@ -2426,7 +2426,7 @@
     "topic": "messaging",
     "lesson": "queues-and-event-logs",
     "type": "single-choice",
-    "prompt": "BookShelf's analytics team discovers a bug in last week's revenue report and wants to reprocess the last 7 days of `OrderPlaced` events. Which broker model supports this natively?",
+    "prompt": "BookShelf's analytics team discovers a bug in last week's revenue report and wants to reprocess the last 7 days of OrderPlaced events. Which broker model supports this natively?",
     "options": [
       {
         "id": "a",
@@ -2442,7 +2442,7 @@
       },
       {
         "id": "d",
-        "text": "A browser cache with `immutable`"
+        "text": "A browser cache with immutable"
       }
     ],
     "answer": "b",
@@ -2480,7 +2480,7 @@
     "topic": "messaging",
     "lesson": "publish-subscribe",
     "type": "multiple-choice",
-    "prompt": "What are three key benefits of publishing `OrderPlaced` to a Pub/Sub topic instead of Checkout calling Inventory, Email, Fraud, and Analytics synchronously?",
+    "prompt": "What are three key benefits of publishing OrderPlaced to a Pub/Sub topic instead of Checkout calling Inventory, Email, Fraud, and Analytics synchronously?",
     "options": [
       {
         "id": "a",
@@ -2511,7 +2511,7 @@
     "topic": "messaging",
     "lesson": "partitioned-logs",
     "type": "single-choice",
-    "prompt": "BookShelf's `orders.placed` topic has 4 partitions. The Warehouse team scales its consumer group from 4 workers to 6 workers to clear a backlog faster. What happens?",
+    "prompt": "BookShelf's orders.placed topic has 4 partitions. The Warehouse team scales its consumer group from 4 workers to 6 workers to clear a backlog faster. What happens?",
     "options": [
       {
         "id": "a",
@@ -2538,7 +2538,7 @@
     "topic": "messaging",
     "lesson": "partitioned-logs",
     "type": "single-choice",
-    "prompt": "Why is `order_id` a far better Kafka partition key than `currency` (e.g. `USD`) for `orders.placed`?",
+    "prompt": "Why is order_id a far better Kafka partition key than currency (e.g. USD) for orders.placed?",
     "options": [
       {
         "id": "a",
@@ -2546,26 +2546,26 @@
       },
       {
         "id": "b",
-        "text": "Using `currency` encrypts the payload"
+        "text": "Using currency encrypts the payload"
       },
       {
         "id": "c",
-        "text": "`currency` triggers automatic offset commits"
+        "text": "currency triggers automatic offset commits"
       },
       {
         "id": "d",
-        "text": "`order_id` has high cardinality (spreading load evenly) while keeping all events for one order strictly ordered in the same partition"
+        "text": "order_id has high cardinality (spreading load evenly) while keeping all events for one order strictly ordered in the same partition"
       }
     ],
     "answer": "d",
-    "explanation": "Low-cardinality keys like `USD` funnel almost all traffic onto one hot partition, whereas `order_id` spreads load uniformly and preserves per-order order."
+    "explanation": "Low-cardinality keys like USD funnel almost all traffic onto one hot partition, whereas order_id spreads load uniformly and preserves per-order order."
   },
   {
     "id": "messaging-06",
     "topic": "messaging",
     "lesson": "partitioned-logs",
     "type": "ordering",
-    "prompt": "Put the safe at-least-once consumer processing loop in order (with `enable.auto.commit=false`).",
+    "prompt": "Put the safe at-least-once consumer processing loop in order (with enable.auto.commit=false).",
     "items": [
       {
         "id": "k1",
@@ -2573,7 +2573,7 @@
       },
       {
         "id": "k2",
-        "text": "Insert `event_id` into `processed_events` and apply the business write in one DB transaction"
+        "text": "Insert event_id into processed_events and apply the business write in one DB transaction"
       },
       {
         "id": "k3",
@@ -2590,7 +2590,7 @@
       "k3",
       "k4"
     ],
-    "explanation": "Committing the Kafka offset only after the database transaction succeeds ensures no event is silently lost on a crash, while `processed_events` handles retries."
+    "explanation": "Committing the Kafka offset only after the database transaction succeeds ensures no event is silently lost on a crash, while processed_events handles retries."
   },
   {
     "id": "messaging-07",
@@ -2661,15 +2661,15 @@
     "options": [
       {
         "id": "a",
-        "text": "403 Forbidden with `Cache-Control: immutable`"
+        "text": "403 Forbidden with Cache-Control: immutable"
       },
       {
         "id": "b",
-        "text": "500 Internal Server Error with `Location`"
+        "text": "500 Internal Server Error with Location"
       },
       {
         "id": "c",
-        "text": "429 Too Many Requests with `Retry-After`"
+        "text": "429 Too Many Requests with Retry-After"
       },
       {
         "id": "d",
@@ -2677,14 +2677,14 @@
       }
     ],
     "answer": "c",
-    "explanation": "HTTP 429 Too Many Requests signals rate limiting cleanly, and `Retry-After` tells well-behaved clients how long to pause before retrying."
+    "explanation": "HTTP 429 Too Many Requests signals rate limiting cleanly, and Retry-After tells well-behaved clients how long to pause before retrying."
   },
   {
     "id": "traffic-control-02",
     "topic": "traffic-control",
     "lesson": "rate-limiting",
     "type": "single-choice",
-    "prompt": "Why should authenticated BookShelf endpoints rate-limit by `user_id` or API key rather than solely by client IP address?",
+    "prompt": "Why should authenticated BookShelf endpoints rate-limit by user_id or API key rather than solely by client IP address?",
     "options": [
       {
         "id": "a",
@@ -2791,7 +2791,7 @@
     "topic": "traffic-control",
     "lesson": "distributed-rate-limiting",
     "type": "single-choice",
-    "prompt": "Why do distributed rate limiters run their Redis check-and-increment inside a Lua script instead of separate `redis.get` and `redis.incr` calls?",
+    "prompt": "Why do distributed rate limiters run their Redis check-and-increment inside a Lua script instead of separate redis.get and redis.incr calls?",
     "options": [
       {
         "id": "a",
@@ -2799,7 +2799,7 @@
       },
       {
         "id": "b",
-        "text": "Redis does not support the `INCR` command outside Lua"
+        "text": "Redis does not support the INCR command outside Lua"
       },
       {
         "id": "c",
@@ -3027,7 +3027,7 @@
     "topic": "reliable-communication",
     "lesson": "idempotency-keys",
     "type": "single-choice",
-    "prompt": "Why must the client — and NOT the server — generate the `Idempotency-Key` UUID before sending `POST /api/v1/orders`?",
+    "prompt": "Why must the client — and NOT the server — generate the Idempotency-Key UUID before sending POST /api/v1/orders?",
     "options": [
       {
         "id": "a",
@@ -3054,19 +3054,19 @@
     "topic": "reliable-communication",
     "lesson": "idempotency-keys",
     "type": "match-pair",
-    "prompt": "Match each `Idempotency-Key` scenario to the correct HTTP response.",
+    "prompt": "Match each Idempotency-Key scenario to the correct HTTP response.",
     "pairs": [
       {
-        "left": "Retry arrives after the original checkout succeeded (`COMPLETED`)",
-        "right": "Replay the original cached `201 Created` response"
+        "left": "Retry arrives after the original checkout succeeded (COMPLETED)",
+        "right": "Replay the original cached 201 Created response"
       },
       {
-        "left": "Duplicate double-click arrives while attempt #1 is still `IN_PROGRESS`",
-        "right": "Return `409 Conflict` so concurrent work does not race"
+        "left": "Duplicate double-click arrives while attempt #1 is still IN_PROGRESS",
+        "right": "Return 409 Conflict so concurrent work does not race"
       },
       {
         "left": "Client reuses an old key with a completely different cart payload",
-        "right": "Return `422 Unprocessable Entity` (payload hash mismatch)"
+        "right": "Return 422 Unprocessable Entity (payload hash mismatch)"
       }
     ],
     "explanation": "Handling completed replays, in-flight conflicts, and mismatched payloads makes idempotency keys production-safe."
@@ -3084,15 +3084,15 @@
       },
       {
         "id": "r2",
-        "text": "Order Service looks up `(user_id, Idempotency-Key)` in PostgreSQL"
+        "text": "Order Service looks up (user_id, Idempotency-Key) in PostgreSQL"
       },
       {
         "id": "r3",
-        "text": "Order Service verifies the request hash matches the stored `COMPLETED` entry"
+        "text": "Order Service verifies the request hash matches the stored COMPLETED entry"
       },
       {
         "id": "r4",
-        "text": "Order Service skips charging again and replays the cached `201 Created` receipt"
+        "text": "Order Service skips charging again and replays the cached 201 Created receipt"
       }
     ],
     "answer": [
@@ -3261,7 +3261,7 @@
     "items": [
       {
         "id": "o1",
-        "text": "Orders Service writes both `orders` and `outbox_events` inside one PostgreSQL transaction"
+        "text": "Orders Service writes both orders and outbox_events inside one PostgreSQL transaction"
       },
       {
         "id": "o2",
@@ -3269,11 +3269,11 @@
       },
       {
         "id": "o3",
-        "text": "Debezium reads the WAL entry and routes the payload to Kafka keyed by `aggregate_id`"
+        "text": "Debezium reads the WAL entry and routes the payload to Kafka keyed by aggregate_id"
       },
       {
         "id": "o4",
-        "text": "Inventory Consumer records `event_id` in `processed_events` and reserves stock in one local transaction"
+        "text": "Inventory Consumer records event_id in processed_events and reserves stock in one local transaction"
       }
     ],
     "answer": [
@@ -3354,7 +3354,7 @@
       },
       {
         "id": "b",
-        "text": "Running a plain `DEL` command on the Redis lock key when Worker A finishes"
+        "text": "Running a plain DEL command on the Redis lock key when Worker A finishes"
       },
       {
         "id": "c",
@@ -3498,7 +3498,7 @@
     "topic": "resilience",
     "lesson": "bulkheads-and-load-shedding",
     "type": "single-choice",
-    "prompt": "Why should a service NEVER apply load shedding to its `/healthz` endpoint?",
+    "prompt": "Why should a service NEVER apply load shedding to its /healthz endpoint?",
     "options": [
       {
         "id": "a",
@@ -3506,7 +3506,7 @@
       },
       {
         "id": "b",
-        "text": "Load balancers ignore 503 status codes on `/healthz`"
+        "text": "Load balancers ignore 503 status codes on /healthz"
       },
       {
         "id": "c",
@@ -3529,7 +3529,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Shedding low-priority `SHEDDABLE` requests early with `503 Service Unavailable` to protect `CRITICAL_PLUS` checkout traffic"
+        "text": "Shedding low-priority SHEDDABLE requests early with 503 Service Unavailable to protect CRITICAL_PLUS checkout traffic"
       },
       {
         "id": "b",
@@ -3555,7 +3555,7 @@
     "topic": "resilience",
     "lesson": "disaster-recovery",
     "type": "single-choice",
-    "prompt": "An engineer accidentally runs `DELETE FROM orders;` without a `WHERE` clause in production. Why does cross-region database replication alone NOT save BookShelf?",
+    "prompt": "An engineer accidentally runs DELETE FROM orders; without a WHERE clause in production. Why does cross-region database replication alone NOT save BookShelf?",
     "options": [
       {
         "id": "a",
@@ -3674,11 +3674,11 @@
     "topic": "observability",
     "lesson": "observability-fundamentals",
     "type": "single-choice",
-    "prompt": "Why should every structured JSON log line in BookShelf include `trace_id`?",
+    "prompt": "Why should every structured JSON log line in BookShelf include trace_id?",
     "options": [
       {
         "id": "a",
-        "text": "JSON parsers reject objects without a `trace_id` key"
+        "text": "JSON parsers reject objects without a trace_id key"
       },
       {
         "id": "b",
@@ -3694,7 +3694,7 @@
       }
     ],
     "answer": "c",
-    "explanation": "Correlating logs, metrics (via exemplars), and traces with a shared `trace_id` eliminates manual timestamp matching during incidents."
+    "explanation": "Correlating logs, metrics (via exemplars), and traces with a shared trace_id eliminates manual timestamp matching during incidents."
   },
   {
     "id": "observability-03",
@@ -3727,11 +3727,11 @@
     "topic": "observability",
     "lesson": "service-metrics",
     "type": "single-choice",
-    "prompt": "What happens if an engineer adds `user_id` as a label on a Prometheus HTTP request duration histogram for 2 million BookShelf shoppers?",
+    "prompt": "What happens if an engineer adds user_id as a label on a Prometheus HTTP request duration histogram for 2 million BookShelf shoppers?",
     "options": [
       {
         "id": "a",
-        "text": "Prometheus automatically hashes `user_id` into 10 safe buckets"
+        "text": "Prometheus automatically hashes user_id into 10 safe buckets"
       },
       {
         "id": "b",
@@ -3823,7 +3823,7 @@
       },
       {
         "id": "c",
-        "text": "Tail-based sampling eliminates the need to propagate `traceparent` headers"
+        "text": "Tail-based sampling eliminates the need to propagate traceparent headers"
       },
       {
         "id": "d",
@@ -3842,19 +3842,19 @@
     "items": [
       {
         "id": "t1",
-        "text": "API Gateway starts the root trace and passes `traceparent` to Checkout API over HTTP"
+        "text": "API Gateway starts the root trace and passes traceparent to Checkout API over HTTP"
       },
       {
         "id": "t2",
-        "text": "Checkout API injects the current `traceparent` into the Kafka message headers before producing"
+        "text": "Checkout API injects the current traceparent into the Kafka message headers before producing"
       },
       {
         "id": "t3",
-        "text": "Inventory Consumer reads the Kafka record and extracts `traceparent` from its headers"
+        "text": "Inventory Consumer reads the Kafka record and extracts traceparent from its headers"
       },
       {
         "id": "t4",
-        "text": "Inventory Consumer creates a child span linked to the same `trace_id` and exports it on completion"
+        "text": "Inventory Consumer creates a child span linked to the same trace_id and exports it on completion"
       }
     ],
     "answer": [
@@ -3863,7 +3863,7 @@
       "t3",
       "t4"
     ],
-    "explanation": "Carrying `traceparent` inside message headers keeps the causal trace intact even when work hops through an async broker."
+    "explanation": "Carrying traceparent inside message headers keeps the causal trace intact even when work hops through an async broker."
   },
   {
     "id": "observability-09",
@@ -3874,14 +3874,14 @@
     "answer": [
       "traceparent"
     ],
-    "explanation": "The W3C `traceparent` header (`00-<trace-id>-<parent-span-id>-<flags>`) standardizes cross-service trace propagation across languages and vendors."
+    "explanation": "The W3C traceparent header (00-<trace-id>-<parent-span-id>-<flags>) standardizes cross-service trace propagation across languages and vendors."
   },
   {
     "id": "security-01",
     "topic": "security",
     "lesson": "defense-in-depth",
     "type": "single-choice",
-    "prompt": "BookShelf uses random UUIDs for order IDs (`GET /api/v1/orders/<uuid>`), but the backend runs `SELECT * FROM orders WHERE id = $1` without checking `customer_id`. Why is this still a critical IDOR vulnerability?",
+    "prompt": "BookShelf uses random UUIDs for order IDs (GET /api/v1/orders/<uuid>), but the backend runs SELECT * FROM orders WHERE id = $1 without checking customer_id. Why is this still a critical IDOR vulnerability?",
     "options": [
       {
         "id": "a",
@@ -3901,7 +3901,7 @@
       }
     ],
     "answer": "c",
-    "explanation": "UUIDs provide obscurity, not authorization — always enforce ownership checks (`WHERE id = $1 AND customer_id = $2`) on the server."
+    "explanation": "UUIDs provide obscurity, not authorization — always enforce ownership checks (WHERE id = $1 AND customer_id = $2) on the server."
   },
   {
     "id": "security-02",
@@ -3951,11 +3951,11 @@
       },
       {
         "id": "d",
-        "text": "Implicit Flow returns access tokens directly in browser URL fragments where they leak, whereas Authorization Code + PKCE exchanges a short-lived code with a `code_verifier` over a direct TLS POST"
+        "text": "Implicit Flow returns access tokens directly in browser URL fragments where they leak, whereas Authorization Code + PKCE exchanges a short-lived code with a code_verifier over a direct TLS POST"
       }
     ],
     "answer": "d",
-    "explanation": "Returning access tokens in URL fragments exposes them via browser history and redirects; PKCE binds the authorization code to the initiating client's secret `code_verifier`."
+    "explanation": "Returning access tokens in URL fragments exposes them via browser history and redirects; PKCE binds the authorization code to the initiating client's secret code_verifier."
   },
   {
     "id": "security-04",
@@ -3966,19 +3966,19 @@
     "items": [
       {
         "id": "a1",
-        "text": "App generates a secret `code_verifier` and computes its SHA-256 `code_challenge`"
+        "text": "App generates a secret code_verifier and computes its SHA-256 code_challenge"
       },
       {
         "id": "a2",
-        "text": "App redirects the user to the Identity Provider with `code_challenge`"
+        "text": "App redirects the user to the Identity Provider with code_challenge"
       },
       {
         "id": "a3",
-        "text": "User authenticates and the Identity Provider redirects back with a short-lived `auth_code`"
+        "text": "User authenticates and the Identity Provider redirects back with a short-lived auth_code"
       },
       {
         "id": "a4",
-        "text": "App sends `auth_code` plus original `code_verifier` to `/token` and receives ID and Access Tokens"
+        "text": "App sends auth_code plus original code_verifier to /token and receives ID and Access Tokens"
       }
     ],
     "answer": [
@@ -3987,7 +3987,7 @@
       "a3",
       "a4"
     ],
-    "explanation": "PKCE proves that the same client that started the authorization request is the one exchanging the authorization code at `/token`."
+    "explanation": "PKCE proves that the same client that started the authorization request is the one exchanging the authorization code at /token."
   },
   {
     "id": "security-05",
@@ -4104,7 +4104,7 @@
     "topic": "security",
     "lesson": "auth-and-oauth",
     "type": "fill-blank",
-    "prompt": "What four-letter OAuth 2.0 extension (RFC 7636) binds an authorization code to a client-generated `code_verifier` and hashed `code_challenge` to prevent code interception? ______",
+    "prompt": "What four-letter OAuth 2.0 extension (RFC 7636) binds an authorization code to a client-generated code_verifier and hashed code_challenge to prevent code interception? ______",
     "answer": [
       "PKCE",
       "pkce"
@@ -4182,7 +4182,7 @@
       },
       {
         "id": "c",
-        "text": "By distributing one shared `common-models` JAR that every service must recompile together"
+        "text": "By distributing one shared common-models JAR that every service must recompile together"
       },
       {
         "id": "d",
@@ -4312,38 +4312,38 @@
     "topic": "architecture",
     "lesson": "workshop-url-shortener",
     "type": "single-choice",
-    "prompt": "In the URL shortener workshop, why is HTTP `302 Found` preferred over `301 Moved Permanently` when accurate click analytics and link revocation matter?",
+    "prompt": "In the URL shortener workshop, why is HTTP 302 Found preferred over 301 Moved Permanently when accurate click analytics and link revocation matter?",
     "options": [
       {
         "id": "a",
-        "text": "Browsers permanently cache `301` redirects and bypass your servers on repeat clicks, breaking analytics and making malicious links hard to revoke"
+        "text": "Browsers permanently cache 301 redirects and bypass your servers on repeat clicks, breaking analytics and making malicious links hard to revoke"
       },
       {
         "id": "b",
-        "text": "HTTP `301` is deprecated in HTTP/2 and rejected by modern browsers"
+        "text": "HTTP 301 is deprecated in HTTP/2 and rejected by modern browsers"
       },
       {
         "id": "c",
-        "text": "HTTP `302` automatically encrypts the destination URL with AES-256"
+        "text": "HTTP 302 automatically encrypts the destination URL with AES-256"
       },
       {
         "id": "d",
-        "text": "CDNs cannot cache `301` responses"
+        "text": "CDNs cannot cache 301 responses"
       }
     ],
     "answer": "a",
-    "explanation": "`302` routes clicks through your edge/redirect tier so you can record analytics asynchronously in Kafka and disable abusive URLs immediately."
+    "explanation": "302 routes clicks through your edge/redirect tier so you can record analytics asynchronously in Kafka and disable abusive URLs immediately."
   },
   {
     "id": "architecture-09",
     "topic": "architecture",
     "lesson": "workshop-rate-limiter",
     "type": "single-choice",
-    "prompt": "Why is a two-bucket Sliding Window Counter Lua script superior to `ZADD key now now` (Sliding Window Log) in a 1M QPS Redis rate limiter?",
+    "prompt": "Why is a two-bucket Sliding Window Counter Lua script superior to ZADD key now now (Sliding Window Log) in a 1M QPS Redis rate limiter?",
     "options": [
       {
         "id": "a",
-        "text": "Redis Lua scripts cannot call `ZADD`"
+        "text": "Redis Lua scripts cannot call ZADD"
       },
       {
         "id": "b",

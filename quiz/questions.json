@@ -4110,5 +4110,267 @@
       "pkce"
     ],
     "explanation": "PKCE (Proof Key for Code Exchange) protects the Authorization Code flow for SPAs, mobile apps, and web apps alike."
+  },
+  {
+    "id": "architecture-01",
+    "topic": "architecture",
+    "lesson": "monoliths-and-microservices",
+    "type": "single-choice",
+    "prompt": "A team splits its app into 10 containers, but all 10 containers read and write the same shared PostgreSQL tables and must be deployed together in lock-step. What did the team build?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A well-encapsulated modular monolith"
+      },
+      {
+        "id": "b",
+        "text": "A distributed monolith combining network/operational overhead with tight deployment coupling"
+      },
+      {
+        "id": "c",
+        "text": "A cell-based architecture"
+      },
+      {
+        "id": "d",
+        "text": "A CQRS read-replica cluster"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Without independent data ownership and independent deployments, splitting processes across containers creates a distributed monolith with the downsides of both worlds."
+  },
+  {
+    "id": "architecture-02",
+    "topic": "architecture",
+    "lesson": "monoliths-and-microservices",
+    "type": "single-choice",
+    "prompt": "Why does Martin Fowler's MonolithFirst advice recommend starting a new product as a modular monolith?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Microservices cannot run on Kubernetes"
+      },
+      {
+        "id": "b",
+        "text": "Monoliths never experience database bottlenecks"
+      },
+      {
+        "id": "c",
+        "text": "Modular monoliths eliminate the need for unit tests"
+      },
+      {
+        "id": "d",
+        "text": "Early domain boundaries are rarely right, and refactoring a wrong boundary inside a modular monolith is vastly cheaper than untangling five microservices and databases"
+      }
+    ],
+    "answer": "d",
+    "explanation": "Starting with clean internal modules lets you iterate fast with local ACID transactions and extract services once domain boundaries and scaling needs are proven."
+  },
+  {
+    "id": "architecture-03",
+    "topic": "architecture",
+    "lesson": "service-boundaries",
+    "type": "single-choice",
+    "prompt": "In BookShelf, Catalog tracks book titles and synopses while Warehouse tracks shelf bins and parcel weight. How should Domain-Driven Design model 'Book'?",
+    "options": [
+      {
+        "id": "a",
+        "text": "As separate bounded contexts (Catalog vs Warehouse), each owning its focused model and linking only by stable ISBN"
+      },
+      {
+        "id": "b",
+        "text": "As one 95-column shared table modified directly by every team"
+      },
+      {
+        "id": "c",
+        "text": "By distributing one shared `common-models` JAR that every service must recompile together"
+      },
+      {
+        "id": "d",
+        "text": "By letting Warehouse drop columns from Catalog's database during shipping runs"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Bounded contexts let each domain own its focused vocabulary and database schema while referencing peers strictly by stable IDs."
+  },
+  {
+    "id": "architecture-04",
+    "topic": "architecture",
+    "lesson": "service-boundaries",
+    "type": "match-pair",
+    "prompt": "Match each architectural pattern or law to what it solves.",
+    "pairs": [
+      {
+        "left": "Anti-Corruption Layer (ACL)",
+        "right": "Translates cryptic legacy or partner schemas at the service edge so they never leak into core domain logic"
+      },
+      {
+        "left": "Strangler Fig pattern",
+        "right": "Gradually routes traffic from a legacy monolith to new services without a risky big-bang rewrite"
+      },
+      {
+        "left": "Inverse Conway Maneuver",
+        "right": "Organizes cross-functional teams around desired bounded contexts so software mirrors healthy ownership"
+      },
+      {
+        "left": "CQRS",
+        "right": "Separates normalized write storage from read-optimized search or projection stores when read/write shapes diverge"
+      }
+    ],
+    "explanation": "These four tools let organizations evolve clean service boundaries incrementally as products and teams scale."
+  },
+  {
+    "id": "architecture-05",
+    "topic": "architecture",
+    "lesson": "system-design-process",
+    "type": "ordering",
+    "prompt": "Put the four stages of the structured system design process in order.",
+    "items": [
+      {
+        "id": "p1",
+        "text": "Clarify functional/non-functional requirements and run back-of-the-envelope QPS and storage math"
+      },
+      {
+        "id": "p2",
+        "text": "Sketch the high-level API, data model, write path, and read path justified by those numbers"
+      },
+      {
+        "id": "p3",
+        "text": "Deep-dive into the 2–3 hardest bottlenecks (hot keys, consistency, idempotency, or sharding)"
+      },
+      {
+        "id": "p4",
+        "text": "Stress-test for SPoFs, cascading failures, and 10× scale, and state deliberate trade-offs"
+      }
+    ],
+    "answer": [
+      "p1",
+      "p2",
+      "p3",
+      "p4"
+    ],
+    "explanation": "Scoping and capacity math ground the high-level design, which reveals the true bottlenecks for deep dives and failure validation."
+  },
+  {
+    "id": "architecture-06",
+    "topic": "architecture",
+    "lesson": "system-design-process",
+    "type": "multiple-choice",
+    "prompt": "Which strategies work well for a hybrid social/author activity feed where most authors have 500 followers but a few celebrity authors have 5 million? (Select all that apply.)",
+    "options": [
+      {
+        "id": "a",
+        "text": "Use fan-out on write (push) for regular authors so reads stay fast O(1)"
+      },
+      {
+        "id": "b",
+        "text": "Synchronously push 5 million Redis writes inside a celebrity author's HTTP POST request"
+      },
+      {
+        "id": "c",
+        "text": "Use fan-out on read (pull-merge) for celebrity authors to avoid massive write storms"
+      },
+      {
+        "id": "d",
+        "text": "Disable caching entirely so every page load joins the entire database"
+      }
+    ],
+    "answer": [
+      "a",
+      "c"
+    ],
+    "explanation": "Hybrid fan-out pushes posts for normal accounts for fast reads while merging celebrity accounts at read time to avoid write amplification."
+  },
+  {
+    "id": "architecture-07",
+    "topic": "architecture",
+    "lesson": "workshop-url-shortener",
+    "type": "single-choice",
+    "prompt": "Why does our URL shortener allocate 1-million-ID ranges from etcd to each write server instead of hashing URLs and truncating to 7 characters?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Base62 encoding only accepts strings, not integers"
+      },
+      {
+        "id": "b",
+        "text": "etcd can generate 100 million redirects per second directly"
+      },
+      {
+        "id": "c",
+        "text": "Each write server generates guaranteed-unique Base62 codes locally in RAM with zero hash-collision check-and-retry round trips"
+      },
+      {
+        "id": "d",
+        "text": "Truncated hashes cannot be stored in PostgreSQL"
+      }
+    ],
+    "answer": "c",
+    "explanation": "Exclusive counter ranges per server eliminate both hash-collision database lookups and central auto-increment sequence bottlenecks."
+  },
+  {
+    "id": "architecture-08",
+    "topic": "architecture",
+    "lesson": "workshop-url-shortener",
+    "type": "single-choice",
+    "prompt": "In the URL shortener workshop, why is HTTP `302 Found` preferred over `301 Moved Permanently` when accurate click analytics and link revocation matter?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Browsers permanently cache `301` redirects and bypass your servers on repeat clicks, breaking analytics and making malicious links hard to revoke"
+      },
+      {
+        "id": "b",
+        "text": "HTTP `301` is deprecated in HTTP/2 and rejected by modern browsers"
+      },
+      {
+        "id": "c",
+        "text": "HTTP `302` automatically encrypts the destination URL with AES-256"
+      },
+      {
+        "id": "d",
+        "text": "CDNs cannot cache `301` responses"
+      }
+    ],
+    "answer": "a",
+    "explanation": "`302` routes clicks through your edge/redirect tier so you can record analytics asynchronously in Kafka and disable abusive URLs immediately."
+  },
+  {
+    "id": "architecture-09",
+    "topic": "architecture",
+    "lesson": "workshop-rate-limiter",
+    "type": "single-choice",
+    "prompt": "Why is a two-bucket Sliding Window Counter Lua script superior to `ZADD key now now` (Sliding Window Log) in a 1M QPS Redis rate limiter?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Redis Lua scripts cannot call `ZADD`"
+      },
+      {
+        "id": "b",
+        "text": "Two integer counters use O(1) memory per key and never collide when two requests arrive in the same millisecond"
+      },
+      {
+        "id": "c",
+        "text": "Sliding Window Counter requires zero network calls to Redis"
+      },
+      {
+        "id": "d",
+        "text": "Sorted sets do not support TTL expiration in Redis"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Storing only the previous and current window counters uses constant O(1) memory per key, avoids millisecond member collisions, and approximates a smooth sliding window atomically."
+  },
+  {
+    "id": "architecture-10",
+    "topic": "architecture",
+    "lesson": "workshop-url-shortener",
+    "type": "fill-blank",
+    "prompt": "Which HTTP redirect status code (3-digit number) tells browsers a short URL redirect is temporary so repeat clicks still hit your service for analytics and revocation? ______",
+    "answer": [
+      "302",
+      "302 Found"
+    ],
+    "explanation": "HTTP 302 (Found) prevents permanent browser caching, preserving accurate click tracking and the ability to disable links."
   }
 ]

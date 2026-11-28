@@ -3379,5 +3379,267 @@
       "fencing tokens"
     ],
     "explanation": "Fencing tokens move mutual exclusion enforcement to the storage layer, where any write carrying a token lower than the last seen value is rejected."
+  },
+  {
+    "id": "resilience-01",
+    "topic": "resilience",
+    "lesson": "failure-domains-and-spofs",
+    "type": "single-choice",
+    "prompt": "BookShelf runs 6 Checkout pods across 3 Availability Zones, yet a single misconfigured feature-flag database takes down all 6 pods at once. What did BookShelf overlook?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The pods needed more CPU cores per instance"
+      },
+      {
+        "id": "b",
+        "text": "A hidden shared Single Point of Failure (SPoF) spanning all three Availability Zones"
+      },
+      {
+        "id": "c",
+        "text": "Using UDP instead of TCP for health checks"
+      },
+      {
+        "id": "d",
+        "text": "Deploying an even number of pods instead of an odd number"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Multi-AZ compute replicas do not eliminate SPoFs if every replica synchronously depends on one uncached shared database or control plane."
+  },
+  {
+    "id": "resilience-02",
+    "topic": "resilience",
+    "lesson": "failure-domains-and-spofs",
+    "type": "single-choice",
+    "prompt": "What is the primary architectural benefit of a cell-based architecture at large scale?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It lets every user share one global primary database without sharding"
+      },
+      {
+        "id": "b",
+        "text": "It eliminates the need for network timeouts and retries"
+      },
+      {
+        "id": "c",
+        "text": "It removes all network hops between regions"
+      },
+      {
+        "id": "d",
+        "text": "It bounds blast radius by partitioning users into independent, self-contained stacks so a bad rollout or failure affects only one slice"
+      }
+    ],
+    "answer": "d",
+    "explanation": "Each cell has its own compute, cache, and storage shard, capping the impact of bad deploys, noisy neighbors, or poison-pill requests to a small percentage of users."
+  },
+  {
+    "id": "resilience-03",
+    "topic": "resilience",
+    "lesson": "circuit-breakers",
+    "type": "single-choice",
+    "prompt": "Which HTTP status codes should normally count as failures that trip a circuit breaker?",
+    "options": [
+      {
+        "id": "a",
+        "text": "5xx server errors, connection refusals, and timeouts — not 4xx client errors"
+      },
+      {
+        "id": "b",
+        "text": "404 Not Found and 400 Bad Request only"
+      },
+      {
+        "id": "c",
+        "text": "Every non-200 status code including 301 redirects and 401 unauthorized"
+      },
+      {
+        "id": "d",
+        "text": "Only 429 Too Many Requests responses"
+      }
+    ],
+    "answer": "a",
+    "explanation": "4xx responses indicate client input errors on a healthy server; tripping on 404s would let bad requests open the breaker for valid shoppers."
+  },
+  {
+    "id": "resilience-04",
+    "topic": "resilience",
+    "lesson": "circuit-breakers",
+    "type": "ordering",
+    "prompt": "Put the lifecycle of a circuit breaker handling a downstream outage and recovery in order.",
+    "items": [
+      {
+        "id": "c1",
+        "text": "Circuit starts in CLOSED state and forwards traffic normally while tracking errors"
+      },
+      {
+        "id": "c2",
+        "text": "Failure rate crosses the threshold and the circuit trips OPEN, returning immediate fallbacks"
+      },
+      {
+        "id": "c3",
+        "text": "Cooldown timer expires and the circuit enters HALF-OPEN to allow limited probe requests"
+      },
+      {
+        "id": "c4",
+        "text": "Probe requests succeed and the circuit returns to CLOSED for full traffic"
+      }
+    ],
+    "answer": [
+      "c1",
+      "c2",
+      "c3",
+      "c4"
+    ],
+    "explanation": "Circuit breakers move Closed → Open (fast-fail) → Half-Open (controlled probes) → Closed once the downstream service proves healthy."
+  },
+  {
+    "id": "resilience-05",
+    "topic": "resilience",
+    "lesson": "bulkheads-and-load-shedding",
+    "type": "single-choice",
+    "prompt": "Why should a service NEVER apply load shedding to its `/healthz` endpoint?",
+    "options": [
+      {
+        "id": "a",
+        "text": "HTTP 503 is invalid on GET requests"
+      },
+      {
+        "id": "b",
+        "text": "Load balancers ignore 503 status codes on `/healthz`"
+      },
+      {
+        "id": "c",
+        "text": "Failing health checks causes the load balancer to eject busy nodes, dumping their traffic onto remaining nodes and collapsing the fleet"
+      },
+      {
+        "id": "d",
+        "text": "Health checks consume more CPU than checkout transactions"
+      }
+    ],
+    "answer": "c",
+    "explanation": "Shedding health probes tricks the load balancer into removing surviving nodes during a traffic spike, amplifying overload onto the remaining fleet."
+  },
+  {
+    "id": "resilience-06",
+    "topic": "resilience",
+    "lesson": "bulkheads-and-load-shedding",
+    "type": "multiple-choice",
+    "prompt": "Which practices help a server avoid overload thrashing during a 3× traffic spike? (Select all that apply.)",
+    "options": [
+      {
+        "id": "a",
+        "text": "Shedding low-priority `SHEDDABLE` requests early with `503 Service Unavailable` to protect `CRITICAL_PLUS` checkout traffic"
+      },
+      {
+        "id": "b",
+        "text": "Using unbounded FIFO queues so no incoming request is ever dropped"
+      },
+      {
+        "id": "c",
+        "text": "Sharing one single connection pool between Checkout and slow Reviews queries"
+      },
+      {
+        "id": "d",
+        "text": "Dropping requests whose client deadline has already expired (e.g., via LIFO or CoDel queues)"
+      }
+    ],
+    "answer": [
+      "a",
+      "d"
+    ],
+    "explanation": "Priority-based load shedding and dropping expired requests preserve goodput; unbounded FIFO queues and shared pools cause overload thrashing and starvation."
+  },
+  {
+    "id": "resilience-07",
+    "topic": "resilience",
+    "lesson": "disaster-recovery",
+    "type": "single-choice",
+    "prompt": "An engineer accidentally runs `DELETE FROM orders;` without a `WHERE` clause in production. Why does cross-region database replication alone NOT save BookShelf?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cross-region replicas cannot accept read traffic after promotion"
+      },
+      {
+        "id": "b",
+        "text": "Replication immediately copies the accidental DELETE to every replica; you need Point-in-Time Recovery (PITR) backups to rewind before the mistake"
+      },
+      {
+        "id": "c",
+        "text": "PostgreSQL refuses to replicate DELETE statements"
+      },
+      {
+        "id": "d",
+        "text": "Replication only works inside one Availability Zone"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Replication protects against hardware and regional outages, not logical corruption or human mistakes — PITR with base backups and archived WAL lets you restore to the exact second before the mistake."
+  },
+  {
+    "id": "resilience-08",
+    "topic": "resilience",
+    "lesson": "disaster-recovery",
+    "type": "match-pair",
+    "prompt": "Match each disaster recovery strategy to its standby footprint.",
+    "pairs": [
+      {
+        "left": "Backup & Restore",
+        "right": "Cross-region snapshots & WAL archives only; lowest cost, longest RTO"
+      },
+      {
+        "left": "Pilot Light",
+        "right": "Core database replicated continuously while app servers stay off until failover"
+      },
+      {
+        "left": "Warm Standby",
+        "right": "Scaled-down live copy of the full stack running in the DR region, ready to scale up"
+      },
+      {
+        "left": "Multi-Site Active-Active",
+        "right": "Full capacity serving live user traffic across multiple regions simultaneously"
+      }
+    ],
+    "explanation": "The four DR tiers trade higher continuous standby cost for progressively lower RTO and RPO."
+  },
+  {
+    "id": "resilience-09",
+    "topic": "resilience",
+    "lesson": "chaos-engineering",
+    "type": "single-choice",
+    "prompt": "Before injecting a fault into production during a chaos experiment, what must you establish first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Turn off all alerts so engineers are not paged during the test"
+      },
+      {
+        "id": "b",
+        "text": "Target 100% of production traffic immediately for realistic results"
+      },
+      {
+        "id": "c",
+        "text": "Run the experiment unannounced at 3 a.m. to test on-call reflexes"
+      },
+      {
+        "id": "d",
+        "text": "Measurable steady-state SLIs, a clear hypothesis, a bounded blast radius, and an automated abort/kill switch"
+      }
+    ],
+    "answer": "d",
+    "explanation": "Disciplined chaos engineering verifies a clear hypothesis against steady-state SLIs with strict blast-radius limits and immediate abort guardrails."
+  },
+  {
+    "id": "resilience-10",
+    "topic": "resilience",
+    "lesson": "disaster-recovery",
+    "type": "fill-blank",
+    "prompt": "The disaster recovery metric that defines the maximum acceptable window of data loss measured backward from an outage is ______. (three-letter acronym)",
+    "answer": [
+      "RPO",
+      "recovery point objective"
+    ],
+    "explanation": "RPO (Recovery Point Objective) bounds how much recent data you can afford to lose; RTO (Recovery Time Objective) bounds how long downtime can last."
   }
 ]

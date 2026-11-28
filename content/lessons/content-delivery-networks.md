@@ -126,5 +126,5 @@ the shield. The other 199 PoPs then fetch from the shield instead of hitting you
   fast caching and instant updates.
 - An **origin shield** collapses misses from hundreds of PoPs into a single origin fetch.
 
-**You have finished Chapter 3.** Next, Chapter 4 designs clean API contracts for BookShelf using
-REST, pagination, gRPC, and GraphQL.
+**You have finished Chapter 3.** Next, Chapter 4 designs clean API contracts for BookShelf so
+browsers, mobile apps, and internal services talk to each other cleanly.

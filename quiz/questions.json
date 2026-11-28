@@ -763,5 +763,236 @@
       "private"
     ],
     "explanation": "Setting `Cache-Control: private, no-store` prevents shared edge caches from storing and serving one reader's personal response to another."
+  },
+  {
+    "id": "apis-01",
+    "topic": "apis",
+    "lesson": "rest-and-http",
+    "type": "single-choice",
+    "prompt": "According to RFC 9110, which HTTP method is both safe and idempotent?",
+    "options": [
+      {
+        "id": "a",
+        "text": "POST"
+      },
+      {
+        "id": "b",
+        "text": "DELETE"
+      },
+      {
+        "id": "c",
+        "text": "PUT"
+      },
+      {
+        "id": "d",
+        "text": "GET"
+      }
+    ],
+    "answer": "d",
+    "explanation": "GET does not alter server state (safe) and repeating it leaves state identical (idempotent). PUT and DELETE are idempotent but not safe; POST is neither."
+  },
+  {
+    "id": "apis-02",
+    "topic": "apis",
+    "lesson": "rest-and-http",
+    "type": "single-choice",
+    "prompt": "A reader tries to access an admin-only refund endpoint while logged in as a regular shopper. Which HTTP status code should BookShelf return?",
+    "options": [
+      {
+        "id": "a",
+        "text": "403 Forbidden"
+      },
+      {
+        "id": "b",
+        "text": "200 OK with an error JSON field"
+      },
+      {
+        "id": "c",
+        "text": "401 Unauthorized"
+      },
+      {
+        "id": "d",
+        "text": "503 Service Unavailable"
+      }
+    ],
+    "answer": "a",
+    "explanation": "401 Unauthorized means the user is not authenticated; 403 Forbidden means the server knows who they are, but they lack permission."
+  },
+  {
+    "id": "apis-03",
+    "topic": "apis",
+    "lesson": "api-pagination-and-versioning",
+    "type": "multiple-choice",
+    "prompt": "Which two problems affect offset pagination (`LIMIT 20 OFFSET 500000`) on large, active tables?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The database must scan and discard hundreds of thousands of rows on deep pages"
+      },
+      {
+        "id": "b",
+        "text": "Concurrent inserts can shift rows and cause duplicate or skipped items between pages"
+      },
+      {
+        "id": "c",
+        "text": "Clients cannot jump directly to page 10"
+      },
+      {
+        "id": "d",
+        "text": "It only works over HTTP/2"
+      }
+    ],
+    "answer": [
+      "a",
+      "b"
+    ],
+    "explanation": "Offset pagination degrades on deep pages and suffers from data drift during concurrent inserts. Random page jumping is actually its one advantage over cursor pagination."
+  },
+  {
+    "id": "apis-04",
+    "topic": "apis",
+    "lesson": "api-pagination-and-versioning",
+    "type": "ordering",
+    "prompt": "Put the steps of the expand-and-contract pattern in order to rename an API field safely.",
+    "items": [
+      {
+        "id": "e1",
+        "text": "Expand: return both the old field and the new field in responses"
+      },
+      {
+        "id": "e2",
+        "text": "Migrate: update web and mobile clients to read the new field"
+      },
+      {
+        "id": "e3",
+        "text": "Verify: confirm via metrics that zero active clients still read the old field"
+      },
+      {
+        "id": "e4",
+        "text": "Contract: remove the deprecated old field from the API"
+      }
+    ],
+    "answer": [
+      "e1",
+      "e2",
+      "e3",
+      "e4"
+    ],
+    "explanation": "Expand-and-contract prevents breaking live mobile clients by overlapping old and new fields until migration is verified."
+  },
+  {
+    "id": "apis-05",
+    "topic": "apis",
+    "lesson": "api-pagination-and-versioning",
+    "type": "single-choice",
+    "prompt": "Why should a keyset cursor sort by `(created_at, id)` instead of `created_at` alone?",
+    "options": [
+      {
+        "id": "a",
+        "text": "SQL forbids sorting on timestamp columns"
+      },
+      {
+        "id": "b",
+        "text": "Two records can share the exact same timestamp, so a unique tie-breaker prevents skipped rows"
+      },
+      {
+        "id": "c",
+        "text": "Base64 encoding requires exactly two fields"
+      },
+      {
+        "id": "d",
+        "text": "It lets clients jump directly to arbitrary page numbers"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Without a unique tie-breaker like `id`, rows sharing the boundary timestamp can be skipped when seeking with `< created_at`."
+  },
+  {
+    "id": "apis-06",
+    "topic": "apis",
+    "lesson": "rpc-and-grpc",
+    "type": "single-choice",
+    "prompt": "Why must you never change the integer tag number of an existing Protocol Buffers field in production?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Tags are only comments and are ignored by the compiler"
+      },
+      {
+        "id": "b",
+        "text": "HTTP/2 rejects field numbers larger than 10"
+      },
+      {
+        "id": "c",
+        "text": "Binary Protobuf messages identify fields by their tag numbers on the wire, so renumbering breaks deployed clients"
+      },
+      {
+        "id": "d",
+        "text": "Changing a tag deletes the database column"
+      }
+    ],
+    "answer": "c",
+    "explanation": "Protobuf encodes compact field numbers rather than field names on the wire; changing a tag causes existing clients to misread bytes."
+  },
+  {
+    "id": "apis-07",
+    "topic": "apis",
+    "lesson": "graphql",
+    "type": "single-choice",
+    "prompt": "BookShelf's GraphQL endpoint fetches 20 books and then executes 20 separate queries to look up each author. Which pattern fixes this N+1 problem?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Switching from HTTPS to plain HTTP"
+      },
+      {
+        "id": "b",
+        "text": "Using DataLoader to batch all 20 author lookups into one database query"
+      },
+      {
+        "id": "c",
+        "text": "Replacing cursor pagination with offset pagination"
+      },
+      {
+        "id": "d",
+        "text": "Removing types from the GraphQL schema"
+      }
+    ],
+    "answer": "b",
+    "explanation": "DataLoader collects keys requested in one execution tick and fetches them together in a single batched query (such as `WHERE id IN (...)`)."
+  },
+  {
+    "id": "apis-08",
+    "topic": "apis",
+    "lesson": "graphql",
+    "type": "match-pair",
+    "prompt": "Match each API style to its best-fit scenario.",
+    "pairs": [
+      {
+        "left": "REST",
+        "right": "Public web API with simple resources and heavy CDN caching"
+      },
+      {
+        "left": "gRPC",
+        "right": "High-throughput internal backend calls and bidirectional streaming"
+      },
+      {
+        "left": "GraphQL",
+        "right": "Complex UI clients requesting varied nested fields in one trip"
+      }
+    ],
+    "explanation": "Each API style shines in a distinct role: REST at the cacheable public edge, gRPC inside the backend, and GraphQL for flexible multi-screen UIs."
+  },
+  {
+    "id": "apis-09",
+    "topic": "apis",
+    "lesson": "graphql",
+    "type": "fill-blank",
+    "prompt": "In GraphQL, when fetching 20 books triggers 20 extra individual queries for their authors, that bug is called the ______ problem. (three characters)",
+    "answer": [
+      "N+1",
+      "n+1"
+    ],
+    "explanation": "One query for N parent rows plus N separate queries for child records equals N+1 queries."
   }
 ]

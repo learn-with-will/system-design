@@ -226,5 +226,65 @@
     "aliases": ["origin"],
     "definition": "Your own application or storage server that holds the canonical source files behind a CDN.",
     "definedIn": "content-delivery-networks"
+  },
+  {
+    "term": "REST API",
+    "aliases": ["Representational State Transfer"],
+    "definition": "An API style that models data as addressable resources at stable URLs manipulated with standard HTTP methods and status codes.",
+    "definedIn": "rest-and-http"
+  },
+  {
+    "term": "safe method",
+    "aliases": ["safe methods"],
+    "definition": "An HTTP method (such as GET) that does not alter server state, so clients can call it repeatedly without side effects.",
+    "definedIn": "rest-and-http"
+  },
+  {
+    "term": "idempotent",
+    "aliases": ["idempotency"],
+    "definition": "An operation where running the same request once or multiple times leaves the server in the exact same final state.",
+    "definedIn": "rest-and-http"
+  },
+  {
+    "term": "pagination",
+    "aliases": [],
+    "definition": "Splitting a large list of records into small, fixed-size slices returned across separate requests.",
+    "definedIn": "api-pagination-and-versioning"
+  },
+  {
+    "term": "cursor pagination",
+    "aliases": ["keyset pagination"],
+    "definition": "Fetching the next page of a sorted list using an opaque bookmark token pointing to the last record's indexed position.",
+    "definedIn": "api-pagination-and-versioning"
+  },
+  {
+    "term": "RPC",
+    "aliases": ["Remote Procedure Call"],
+    "definition": "An API style where calling a remote service looks like calling a regular local function.",
+    "definedIn": "rpc-and-grpc"
+  },
+  {
+    "term": "gRPC",
+    "aliases": [],
+    "definition": "An open-source RPC framework created by Google that pairs binary Protocol Buffers with HTTP/2 transport.",
+    "definedIn": "rpc-and-grpc"
+  },
+  {
+    "term": "Protocol Buffers",
+    "aliases": ["Protobuf"],
+    "definition": "A language-neutral schema format and compact binary wire encoding used by gRPC to generate typed clients and servers.",
+    "definedIn": "rpc-and-grpc"
+  },
+  {
+    "term": "GraphQL",
+    "aliases": [],
+    "definition": "An API query language and runtime where the server exposes a typed schema and clients request the exact nested fields they need.",
+    "definedIn": "graphql"
+  },
+  {
+    "term": "N+1 problem",
+    "aliases": ["N+1 queries"],
+    "definition": "A performance bug where fetching N parent records triggers N separate follow-up queries instead of one batched query.",
+    "definedIn": "graphql"
   }
 ]

@@ -2184,5 +2184,241 @@
       "scatter"
     ],
     "explanation": "Scatter-gather fans a query out across every shard and waits for all shards to reply, amplifying tail latency."
+  },
+  {
+    "id": "consistency-01",
+    "topic": "consistency",
+    "lesson": "linearizability",
+    "type": "single-choice",
+    "prompt": "How does linearizability differ from serializability?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Linearizability is a real-time recency guarantee on single objects; serializability is an isolation guarantee on multi-object transactions"
+      },
+      {
+        "id": "b",
+        "text": "They are exact synonyms"
+      },
+      {
+        "id": "c",
+        "text": "Linearizability applies only to SQL JOINs; serializability applies only to Redis"
+      },
+      {
+        "id": "d",
+        "text": "Serializability requires wall-clock synchronization; linearizability does not"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Linearizability ensures single-object reads see the latest real-time write; serializability ensures concurrent transactions act as if run in some serial order."
+  },
+  {
+    "id": "consistency-02",
+    "topic": "consistency",
+    "lesson": "linearizability",
+    "type": "single-choice",
+    "prompt": "Why does a linearizable read in etcd still coordinate with a quorum (or verified leader lease) instead of reading local disk alone?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Because etcd cannot read local files"
+      },
+      {
+        "id": "b",
+        "text": "To verify the leader has not been partitioned off and replaced, which would cause it to serve stale data"
+      },
+      {
+        "id": "c",
+        "text": "To compress the response with Gzip"
+      },
+      {
+        "id": "d",
+        "text": "To satisfy eventual consistency"
+      }
+    ],
+    "answer": "b",
+    "explanation": "An isolated ex-leader might not know another leader was elected; quorum verification guarantees the read returns the truly latest committed value."
+  },
+  {
+    "id": "consistency-03",
+    "topic": "consistency",
+    "lesson": "eventual-and-causal-consistency",
+    "type": "single-choice",
+    "prompt": "Which consistency model is proven to be the strongest model that can still remain available during a network partition?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Linearizability"
+      },
+      {
+        "id": "b",
+        "text": "Strict serializability"
+      },
+      {
+        "id": "c",
+        "text": "Causal consistency"
+      },
+      {
+        "id": "d",
+        "text": "Two-phase commit"
+      }
+    ],
+    "answer": "c",
+    "explanation": "Causal consistency preserves happens-before cause-and-effect ordering without needing global real-time coordination, so it stays available under partitions."
+  },
+  {
+    "id": "consistency-04",
+    "topic": "consistency",
+    "lesson": "eventual-and-causal-consistency",
+    "type": "match-pair",
+    "prompt": "Match each consistency model to what it guarantees.",
+    "pairs": [
+      {
+        "left": "Linearizability",
+        "right": "Single-copy illusion ordered in global real time"
+      },
+      {
+        "left": "Causal consistency",
+        "right": "Every node sees cause before effect, while unrelated writes may reorder"
+      },
+      {
+        "left": "Read-your-writes",
+        "right": "An individual user immediately observes their own submitted edits"
+      },
+      {
+        "left": "Eventual consistency",
+        "right": "Replicas converge to the same value if new writes stop"
+      }
+    ],
+    "explanation": "Consistency models form a spectrum from real-time global recency down through causal and session guarantees to basic convergence."
+  },
+  {
+    "id": "consistency-05",
+    "topic": "consistency",
+    "lesson": "cap-theorem",
+    "type": "single-choice",
+    "prompt": "In the CAP theorem, what does the letter C specifically mean?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Database foreign-key constraints (the C in ACID)"
+      },
+      {
+        "id": "b",
+        "text": "Compression of network packets"
+      },
+      {
+        "id": "c",
+        "text": "Client-side cookie caching"
+      },
+      {
+        "id": "d",
+        "text": "Linearizability (every read sees the most recent completed write or an error)"
+      }
+    ],
+    "answer": "d",
+    "explanation": "In Gilbert & Lynch's proof, CAP's C means linearizability — completely distinct from ACID's application integrity constraints."
+  },
+  {
+    "id": "consistency-06",
+    "topic": "consistency",
+    "lesson": "cap-theorem",
+    "type": "multiple-choice",
+    "prompt": "Which three statements accurately reflect the CAP theorem (Gilbert & Lynch 2002; Brewer 2012)?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Network partitions cannot be opted out of in distributed systems, so 'CA' is not a realistic runtime choice"
+      },
+      {
+        "id": "b",
+        "text": "When the network is healthy (no partition), a system can offer both consistency and availability"
+      },
+      {
+        "id": "c",
+        "text": "Different services in one company can make different CP vs AP choices"
+      },
+      {
+        "id": "d",
+        "text": "Every distributed system must permanently sacrifice availability even when the network is healthy"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "CAP forces a CP vs AP choice specifically during an active partition; healthy networks allow both C and A, and systems choose per domain."
+  },
+  {
+    "id": "consistency-07",
+    "topic": "consistency",
+    "lesson": "pacelc-theorem",
+    "type": "single-choice",
+    "prompt": "What trade-off does the 'ELC' half of PACELC describe when there is NO network partition?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Latency versus Consistency"
+      },
+      {
+        "id": "b",
+        "text": "Encryption versus Compression"
+      },
+      {
+        "id": "c",
+        "text": "Availability versus Partition tolerance"
+      },
+      {
+        "id": "d",
+        "text": "RAM versus SSD storage"
+      }
+    ],
+    "answer": "a",
+    "explanation": "PACELC says: if Partition, trade Availability vs Consistency; Else (normal healthy operation), trade Latency vs Consistency."
+  },
+  {
+    "id": "consistency-08",
+    "topic": "consistency",
+    "lesson": "pacelc-theorem",
+    "type": "fill-blank",
+    "prompt": "Under PACELC, a database like Apache Cassandra that favors availability during partitions and low latency during normal operation is classified as PA/______. (two letters)",
+    "answer": [
+      "EL",
+      "el"
+    ],
+    "explanation": "PA/EL means Partition → Availability, Else → Latency."
+  },
+  {
+    "id": "consistency-09",
+    "topic": "consistency",
+    "lesson": "linearizability",
+    "type": "ordering",
+    "prompt": "Order these consistency guarantees from STRONGEST (strictest coordination) to WEAKEST (most relaxed).",
+    "items": [
+      {
+        "id": "m1",
+        "text": "Strict serializability (linearizable + serializable)"
+      },
+      {
+        "id": "m2",
+        "text": "Linearizability (single-object real-time recency)"
+      },
+      {
+        "id": "m3",
+        "text": "Causal consistency (cause-and-effect order preserved)"
+      },
+      {
+        "id": "m4",
+        "text": "Eventual consistency (replicas converge when writes stop)"
+      }
+    ],
+    "answer": [
+      "m1",
+      "m2",
+      "m3",
+      "m4"
+    ],
+    "explanation": "Strict serializability is the strongest, followed by linearizability, causal consistency, and eventual consistency."
   }
 ]

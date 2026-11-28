@@ -2420,5 +2420,236 @@
       "m4"
     ],
     "explanation": "Strict serializability is the strongest, followed by linearizability, causal consistency, and eventual consistency."
+  },
+  {
+    "id": "messaging-01",
+    "topic": "messaging",
+    "lesson": "queues-and-event-logs",
+    "type": "single-choice",
+    "prompt": "BookShelf's analytics team discovers a bug in last week's revenue report and wants to reprocess the last 7 days of `OrderPlaced` events. Which broker model supports this natively?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An ephemeral message queue (SQS / RabbitMQ) that deletes messages on ACK"
+      },
+      {
+        "id": "b",
+        "text": "A persistent partitioned event log (Apache Kafka) by resetting the consumer group's offset"
+      },
+      {
+        "id": "c",
+        "text": "A Layer 4 load balancer"
+      },
+      {
+        "id": "d",
+        "text": "A browser cache with `immutable`"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Event logs retain immutable events on disk for their retention window, allowing any consumer group to reset its offset and replay past events."
+  },
+  {
+    "id": "messaging-02",
+    "topic": "messaging",
+    "lesson": "queues-and-event-logs",
+    "type": "single-choice",
+    "prompt": "Why is a classic message queue (like SQS or RabbitMQ) often a better fit than Kafka for independent background jobs with individual retry delays?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Queues support per-message acknowledgment, individual retries, and dead-letter queues without blocking other tasks behind one bad message"
+      },
+      {
+        "id": "b",
+        "text": "Kafka cannot store JSON payloads"
+      },
+      {
+        "id": "c",
+        "text": "Queues retain messages forever for unlimited replay"
+      },
+      {
+        "id": "d",
+        "text": "Queues guarantee true exactly-once network delivery"
+      }
+    ],
+    "answer": "a",
+    "explanation": "In a Kafka partition, blocking to retry one failing record stalls every later record in that partition; task queues track and retry each job independently."
+  },
+  {
+    "id": "messaging-03",
+    "topic": "messaging",
+    "lesson": "publish-subscribe",
+    "type": "multiple-choice",
+    "prompt": "What are three key benefits of publishing `OrderPlaced` to a Pub/Sub topic instead of Checkout calling Inventory, Email, Fraud, and Analytics synchronously?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An Email service outage no longer causes Checkout to fail"
+      },
+      {
+        "id": "b",
+        "text": "New downstream services (like Loyalty Points) can subscribe without changing Checkout's code"
+      },
+      {
+        "id": "c",
+        "text": "The broker buffers traffic spikes until slower subscribers catch up"
+      },
+      {
+        "id": "d",
+        "text": "Subscribers immediately return synchronous password verification responses to Checkout"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Pub/Sub isolates failures, removes publisher coupling, and buffers spikes; synchronous user-facing checks like login still use direct request-response."
+  },
+  {
+    "id": "messaging-04",
+    "topic": "messaging",
+    "lesson": "partitioned-logs",
+    "type": "single-choice",
+    "prompt": "BookShelf's `orders.placed` topic has 4 partitions. The Warehouse team scales its consumer group from 4 workers to 6 workers to clear a backlog faster. What happens?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Throughput immediately jumps by 50%"
+      },
+      {
+        "id": "b",
+        "text": "Kafka splits the 4 partitions automatically into 6 partitions"
+      },
+      {
+        "id": "c",
+        "text": "4 workers read 1 partition each, and the extra 2 workers sit idle because each partition belongs to at most one worker in a group"
+      },
+      {
+        "id": "d",
+        "text": "All 6 workers read Partition 0 simultaneously"
+      }
+    ],
+    "answer": "c",
+    "explanation": "A consumer group's maximum parallelism equals the topic's partition count; extra instances stay idle as hot standbys."
+  },
+  {
+    "id": "messaging-05",
+    "topic": "messaging",
+    "lesson": "partitioned-logs",
+    "type": "single-choice",
+    "prompt": "Why is `order_id` a far better Kafka partition key than `currency` (e.g. `USD`) for `orders.placed`?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Kafka rejects 3-letter strings as keys"
+      },
+      {
+        "id": "b",
+        "text": "Using `currency` encrypts the payload"
+      },
+      {
+        "id": "c",
+        "text": "`currency` triggers automatic offset commits"
+      },
+      {
+        "id": "d",
+        "text": "`order_id` has high cardinality (spreading load evenly) while keeping all events for one order strictly ordered in the same partition"
+      }
+    ],
+    "answer": "d",
+    "explanation": "Low-cardinality keys like `USD` funnel almost all traffic onto one hot partition, whereas `order_id` spreads load uniformly and preserves per-order order."
+  },
+  {
+    "id": "messaging-06",
+    "topic": "messaging",
+    "lesson": "partitioned-logs",
+    "type": "ordering",
+    "prompt": "Put the safe at-least-once consumer processing loop in order (with `enable.auto.commit=false`).",
+    "items": [
+      {
+        "id": "k1",
+        "text": "Poll a batch of events from the assigned Kafka partition"
+      },
+      {
+        "id": "k2",
+        "text": "Insert `event_id` into `processed_events` and apply the business write in one DB transaction"
+      },
+      {
+        "id": "k3",
+        "text": "Confirm the database transaction committed successfully"
+      },
+      {
+        "id": "k4",
+        "text": "Manually commit the new consumer offset back to Kafka"
+      }
+    ],
+    "answer": [
+      "k1",
+      "k2",
+      "k3",
+      "k4"
+    ],
+    "explanation": "Committing the Kafka offset only after the database transaction succeeds ensures no event is silently lost on a crash, while `processed_events` handles retries."
+  },
+  {
+    "id": "messaging-07",
+    "topic": "messaging",
+    "lesson": "delivery-semantics",
+    "type": "single-choice",
+    "prompt": "Which statement about 'exactly-once' in Kafka and distributed messaging is accurate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Kafka's EOS holds within Kafka, but writing to external databases or payment APIs still requires at-least-once delivery plus idempotent deduplication"
+      },
+      {
+        "id": "b",
+        "text": "Enabling TCP guarantees exactly-once message delivery across server crashes"
+      },
+      {
+        "id": "c",
+        "text": "At-most-once delivery prevents both data loss and duplicates"
+      },
+      {
+        "id": "d",
+        "text": "Kafka EOS automatically makes third-party email and Stripe APIs idempotent"
+      }
+    ],
+    "answer": "a",
+    "explanation": "True exactly-once network delivery is impossible across independent systems; end-to-end effectively-once processing always needs idempotent sinks."
+  },
+  {
+    "id": "messaging-08",
+    "topic": "messaging",
+    "lesson": "delivery-semantics",
+    "type": "match-pair",
+    "prompt": "Match each delivery model to its behavior under crashes.",
+    "pairs": [
+      {
+        "left": "At-most-once",
+        "right": "May drop messages on crash, never duplicates"
+      },
+      {
+        "left": "At-least-once",
+        "right": "Never drops messages, may deliver duplicates on retry"
+      },
+      {
+        "left": "Effectively-once processing",
+        "right": "At-least-once delivery paired with atomic consumer deduplication"
+      }
+    ],
+    "explanation": "At-most-once sacrifices durability, at-least-once sacrifices duplicate-freedom, and deduplication gives effectively-once business effects."
+  },
+  {
+    "id": "messaging-09",
+    "topic": "messaging",
+    "lesson": "queues-and-event-logs",
+    "type": "fill-blank",
+    "prompt": "In Apache Kafka, the sequential integer position of each event inside a partition is called its ______. (one word)",
+    "answer": [
+      "offset"
+    ],
+    "explanation": "Every message appended to a Kafka partition receives a monotonically increasing integer offset, which consumers track to read or replay streams."
   }
 ]

@@ -66,7 +66,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Book pages load in under 200 ms at p99 during peak sales"
+        "text": "A shopper can remove an item from their cart"
       },
       {
         "id": "b",
@@ -74,14 +74,14 @@
       },
       {
         "id": "c",
-        "text": "A shopper can remove an item from their cart"
+        "text": "Book pages load in under 200 ms at p99 during peak sales"
       },
       {
         "id": "d",
         "text": "BookShelf emails a receipt after checkout"
       }
     ],
-    "answer": "a",
+    "answer": "c",
     "explanation": "A p99 response-time target describes how well the system must run (non-functional), while the other three describe user-facing features (functional)."
   },
   {
@@ -135,18 +135,18 @@
       },
       {
         "id": "b",
-        "text": "It rises from 100 to 1,000 concurrent requests"
+        "text": "It stays fixed at 100 concurrent requests"
       },
       {
         "id": "c",
-        "text": "It stays fixed at 100 concurrent requests"
+        "text": "It rises from 100 to 1,000 concurrent requests"
       },
       {
         "id": "d",
         "text": "It doubles from 100 to 200 concurrent requests"
       }
     ],
-    "answer": "b",
+    "answer": "c",
     "explanation": "Little's Law says Concurrency = Throughput × Latency. At 1,000 req/s, a 10× jump in latency from 0.1 s to 1.0 s multiplies in-flight requests from 100 to 1,000."
   },
   {
@@ -399,7 +399,7 @@
     "options": [
       {
         "id": "a",
-        "text": "It is heavily read-dominant (2,000:1), so caching and edge delivery will have huge impact"
+        "text": "Average QPS is enough for capacity planning because traffic is steady"
       },
       {
         "id": "b",
@@ -407,14 +407,14 @@
       },
       {
         "id": "c",
-        "text": "Average QPS is enough for capacity planning because traffic is steady"
+        "text": "It is heavily read-dominant (2,000:1), so caching and edge delivery will have huge impact"
       },
       {
         "id": "d",
         "text": "Reads and writes should be averaged together into one combined QPS"
       }
     ],
-    "answer": "a",
+    "answer": "c",
     "explanation": "With 2,000 reads for every write, BookShelf is strongly read-heavy; offloading reads with caching and CDNs relieves almost all pressure."
   },
   {
@@ -511,7 +511,7 @@
     "options": [
       {
         "id": "a",
-        "text": "About 400 MB"
+        "text": "About 4 MB"
       },
       {
         "id": "b",
@@ -523,10 +523,10 @@
       },
       {
         "id": "d",
-        "text": "About 4 MB"
+        "text": "About 400 MB"
       }
     ],
-    "answer": "a",
+    "answer": "d",
     "explanation": "20% of 500,000 books is 100,000 hot books. At 4 KB each, 100,000 × 4 KB = 400,000 KB ≈ 400 MB."
   },
   {
@@ -624,7 +624,7 @@
     "options": [
       {
         "id": "a",
-        "text": "Lower the TTL to 60–300 seconds several days before the cutover"
+        "text": "Delete the A record for 24 hours before adding the new one"
       },
       {
         "id": "b",
@@ -636,10 +636,10 @@
       },
       {
         "id": "d",
-        "text": "Delete the A record for 24 hours before adding the new one"
+        "text": "Lower the TTL to 60–300 seconds several days before the cutover"
       }
     ],
-    "answer": "a",
+    "answer": "d",
     "explanation": "Lowering the TTL ahead of time ensures old 24-hour cached entries expire before migration day so the IP switch propagates within minutes."
   },
   {
@@ -800,7 +800,7 @@
     "options": [
       {
         "id": "a",
-        "text": "403 Forbidden"
+        "text": "503 Service Unavailable"
       },
       {
         "id": "b",
@@ -812,10 +812,10 @@
       },
       {
         "id": "d",
-        "text": "503 Service Unavailable"
+        "text": "403 Forbidden"
       }
     ],
-    "answer": "a",
+    "answer": "d",
     "explanation": "401 Unauthorized means the user is not authenticated; 403 Forbidden means the server knows who they are, but they lack permission."
   },
   {

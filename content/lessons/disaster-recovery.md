@@ -50,10 +50,10 @@ Cloud and enterprise DR designs fall into four well-established tiers trading of
 
 | Strategy | Standby footprint in DR region | Typical RPO | Typical RTO | Relative cost |
 |---|---|---|---|---|
-| **Backup & Restore** | Backups in cross-region object storage only; no running servers | Hours (or minutes with WAL) | Hours | Lowest ($) |
-| **Pilot Light** | Core database replicated continuously; app servers off or scaled to 0 | Seconds to minutes | Tens of minutes | Low-Moderate ($$) |
-| **Warm Standby** | Scaled-down live copy of full stack running in DR region | Seconds | Minutes | Moderate-High ($$$) |
-| **Multi-Site Active-Active** | Full capacity serving live traffic in 2+ regions simultaneously | Near-zero (or zero with sync quorum) | Near-zero (DNS/Anycast reroute) | Highest ($$$$) |
+| **Backup & Restore** | Backups in cross-region object storage only; no running servers | Hours (or minutes with WAL) | Hours | Lowest |
+| **Pilot Light** | Core database replicated continuously; app servers off or scaled to 0 | Seconds to minutes | Tens of minutes | Low-Moderate |
+| **Warm Standby** | Scaled-down live copy of full stack running in DR region | Seconds | Minutes | Moderate-High |
+| **Multi-Site Active-Active** | Full capacity serving live traffic in 2+ regions simultaneously | Near-zero (or zero with sync quorum) | Near-zero (DNS/Anycast reroute) | Highest |
 
 > **You might think:** Cross-region database replication eliminates the need for backups.
 >

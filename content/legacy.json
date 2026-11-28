@@ -1,1 +1,242 @@
-[]
+[
+  {
+    "id": "lesson-01",
+    "slug": "what-is-system-design",
+    "title": "What Is System Design?",
+    "lessons": [
+      "what-is-system-design",
+      "requirements-and-trade-offs"
+    ]
+  },
+  {
+    "id": "lesson-02",
+    "slug": "scalability-availability-and-performance",
+    "title": "Scalability, Availability & Performance",
+    "lessons": [
+      "latency-and-throughput",
+      "availability-and-slos"
+    ]
+  },
+  {
+    "id": "lesson-03",
+    "slug": "back-of-the-envelope-estimation",
+    "title": "Back-of-the-Envelope Estimation",
+    "lessons": [
+      "units-and-latency-numbers",
+      "traffic-and-bandwidth-estimation",
+      "storage-and-memory-estimation"
+    ]
+  },
+  {
+    "id": "lesson-04",
+    "slug": "how-the-internet-works",
+    "title": "How the Internet Works for Designers",
+    "lessons": [
+      "ip-tcp-and-udp",
+      "dns-resolution",
+      "tls-and-https",
+      "content-delivery-networks"
+    ]
+  },
+  {
+    "id": "lesson-05",
+    "slug": "designing-apis",
+    "title": "Designing APIs: REST, RPC & GraphQL",
+    "lessons": [
+      "rest-and-http",
+      "rpc-and-grpc",
+      "graphql",
+      "api-pagination-and-versioning"
+    ]
+  },
+  {
+    "id": "lesson-06",
+    "slug": "sql-vs-nosql",
+    "title": "Storage Foundations: SQL vs NoSQL",
+    "lessons": [
+      "relational-databases",
+      "nosql-data-models",
+      "acid-vs-base",
+      "choosing-a-database"
+    ]
+  },
+  {
+    "id": "lesson-07",
+    "slug": "caching",
+    "title": "Caching",
+    "lessons": [
+      "caching-fundamentals",
+      "cache-patterns",
+      "cache-eviction-and-invalidation"
+    ]
+  },
+  {
+    "id": "lesson-08",
+    "slug": "load-balancing-and-reverse-proxies",
+    "title": "Load Balancing & Reverse Proxies",
+    "lessons": [
+      "load-balancers",
+      "load-balancing-algorithms",
+      "reverse-proxies-and-health-checks"
+    ]
+  },
+  {
+    "id": "lesson-09",
+    "slug": "scaling-out-and-statelessness",
+    "title": "Scaling Out: Statelessness & the Scaling Cube",
+    "lessons": [
+      "scaling-strategies",
+      "stateless-services"
+    ]
+  },
+  {
+    "id": "lesson-10",
+    "slug": "database-replication",
+    "title": "Database Replication",
+    "lessons": [
+      "single-leader-replication",
+      "sync-vs-async-replication",
+      "replication-lag",
+      "multi-leader-and-leaderless"
+    ]
+  },
+  {
+    "id": "lesson-11",
+    "slug": "partitioning-and-sharding",
+    "title": "Partitioning (Sharding)",
+    "lessons": [
+      "sharding-and-partitioning",
+      "consistent-hashing",
+      "virtual-nodes-and-rebalancing"
+    ]
+  },
+  {
+    "id": "lesson-12",
+    "slug": "consistency-models",
+    "title": "Consistency Models",
+    "lessons": [
+      "linearizability",
+      "eventual-and-causal-consistency"
+    ]
+  },
+  {
+    "id": "lesson-13",
+    "slug": "cap-and-pacelc",
+    "title": "The CAP Theorem & PACELC",
+    "lessons": [
+      "cap-theorem",
+      "pacelc-theorem"
+    ]
+  },
+  {
+    "id": "lesson-14",
+    "slug": "messaging-and-event-streaming",
+    "title": "Messaging & Event Streaming",
+    "lessons": [
+      "queues-and-event-logs",
+      "publish-subscribe",
+      "partitioned-logs",
+      "delivery-semantics"
+    ]
+  },
+  {
+    "id": "lesson-15",
+    "slug": "idempotency-retries-and-timeouts",
+    "title": "Reliable Communication: Idempotency, Retries & Timeouts",
+    "lessons": [
+      "timeouts-and-network-uncertainty",
+      "retries-and-jitter",
+      "idempotency-keys"
+    ]
+  },
+  {
+    "id": "lesson-16",
+    "slug": "rate-limiting-and-api-gateways",
+    "title": "Rate Limiting & API Gateways",
+    "lessons": [
+      "rate-limiting",
+      "rate-limiting-algorithms",
+      "distributed-rate-limiting",
+      "api-gateways"
+    ]
+  },
+  {
+    "id": "lesson-17",
+    "slug": "monoliths-vs-microservices",
+    "title": "Monoliths vs Microservices",
+    "lessons": [
+      "monoliths-and-microservices",
+      "service-boundaries"
+    ]
+  },
+  {
+    "id": "lesson-18",
+    "slug": "resilience-patterns",
+    "title": "Resilience Patterns",
+    "lessons": [
+      "failure-domains-and-spofs",
+      "circuit-breakers",
+      "bulkheads-and-load-shedding"
+    ]
+  },
+  {
+    "id": "lesson-19",
+    "slug": "distributed-transactions",
+    "title": "Distributed Transactions: Saga, 2PC & Outbox",
+    "lessons": [
+      "two-phase-commit",
+      "saga-pattern",
+      "transactional-outbox"
+    ]
+  },
+  {
+    "id": "lesson-20",
+    "slug": "consensus-and-coordination",
+    "title": "Consensus & Coordination",
+    "lessons": [
+      "consensus-and-raft",
+      "distributed-locks-and-leases"
+    ]
+  },
+  {
+    "id": "lesson-21",
+    "slug": "designing-for-failure",
+    "title": "Designing for Failure",
+    "lessons": [
+      "failure-domains-and-spofs",
+      "disaster-recovery",
+      "chaos-engineering"
+    ]
+  },
+  {
+    "id": "lesson-22",
+    "slug": "observability",
+    "title": "Observability: Logs, Metrics & Traces",
+    "lessons": [
+      "observability-fundamentals",
+      "service-metrics",
+      "distributed-tracing"
+    ]
+  },
+  {
+    "id": "lesson-23",
+    "slug": "security-essentials",
+    "title": "Security Essentials",
+    "lessons": [
+      "defense-in-depth",
+      "auth-and-oauth",
+      "encryption",
+      "secret-management"
+    ]
+  },
+  {
+    "id": "lesson-24",
+    "slug": "designing-a-system-end-to-end",
+    "title": "Capstone: Designing a System End to End",
+    "lessons": [
+      "system-design-process",
+      "workshop-url-shortener",
+      "workshop-rate-limiter"
+    ]
+  }
+]

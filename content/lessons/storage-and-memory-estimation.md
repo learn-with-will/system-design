@@ -129,4 +129,4 @@ comfortably in a `16 GB` memory tier.
 - Use **storage tiering** (hot, warm, cold) to keep multi-year costs under control.
 
 **You have finished Chapter 2.** Next, Chapter 3 follows a BookShelf request across the internet
-through IP packets, TCP, DNS, TLS, and CDNs.
+from raw network packets and name lookups to encryption and global edge servers.

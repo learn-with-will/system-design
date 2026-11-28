@@ -528,5 +528,240 @@
     ],
     "answer": "a",
     "explanation": "20% of 500,000 books is 100,000 hot books. At 4 KB each, 100,000 × 4 KB = 400,000 KB ≈ 400 MB."
+  },
+  {
+    "id": "networking-01",
+    "topic": "networking",
+    "lesson": "ip-tcp-and-udp",
+    "type": "single-choice",
+    "prompt": "Which delivery guarantee does the IP layer (Layer 3) provide on its own?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Guaranteed in-order delivery with automatic retries"
+      },
+      {
+        "id": "b",
+        "text": "Encrypted end-to-end tunnels"
+      },
+      {
+        "id": "c",
+        "text": "Best-effort packet routing where packets may drop, duplicate, or arrive out of order"
+      },
+      {
+        "id": "d",
+        "text": "Automatic congestion control across routers"
+      }
+    ],
+    "answer": "c",
+    "explanation": "IP provides connectionless, best-effort delivery. Ordering, retries, and congestion control are added above IP by TCP."
+  },
+  {
+    "id": "networking-02",
+    "topic": "networking",
+    "lesson": "ip-tcp-and-udp",
+    "type": "single-choice",
+    "prompt": "Why does HTTP/3 run QUIC over UDP instead of TCP?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Because UDP encrypts traffic automatically without TLS"
+      },
+      {
+        "id": "b",
+        "text": "To eliminate TCP's head-of-line blocking across independent streams while still providing reliability"
+      },
+      {
+        "id": "c",
+        "text": "Because TCP cannot carry JSON or HTML"
+      },
+      {
+        "id": "d",
+        "text": "Because UDP has a larger 60-byte header"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Over TCP, one dropped packet stalls all later bytes in the connection. QUIC runs multiplexed streams over UDP so loss in one stream does not block others."
+  },
+  {
+    "id": "networking-03",
+    "topic": "networking",
+    "lesson": "dns-resolution",
+    "type": "ordering",
+    "prompt": "Put the DNS servers contacted during a cache-miss lookup in order, starting from the browser.",
+    "items": [
+      {
+        "id": "res",
+        "text": "Recursive resolver (e.g. ISP or 1.1.1.1)"
+      },
+      {
+        "id": "root",
+        "text": "Root name server (.)"
+      },
+      {
+        "id": "tld",
+        "text": "Top-Level Domain (TLD) server (e.g. .example)"
+      },
+      {
+        "id": "auth",
+        "text": "Authoritative name server (bookshelf.example)"
+      }
+    ],
+    "answer": [
+      "res",
+      "root",
+      "tld",
+      "auth"
+    ],
+    "explanation": "The browser asks its recursive resolver, which queries Root → TLD → Authoritative to find the final IP record."
+  },
+  {
+    "id": "networking-04",
+    "topic": "networking",
+    "lesson": "dns-resolution",
+    "type": "single-choice",
+    "prompt": "BookShelf plans to move to a new server IP next week, and its current DNS record has an 86,400-second (24-hour) TTL. What should the team do first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Lower the TTL to 60–300 seconds several days before the cutover"
+      },
+      {
+        "id": "b",
+        "text": "Set the TTL to 0 seconds permanently"
+      },
+      {
+        "id": "c",
+        "text": "Swap the IP on migration day and expect all resolvers to update within 1 second"
+      },
+      {
+        "id": "d",
+        "text": "Delete the A record for 24 hours before adding the new one"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Lowering the TTL ahead of time ensures old 24-hour cached entries expire before migration day so the IP switch propagates within minutes."
+  },
+  {
+    "id": "networking-05",
+    "topic": "networking",
+    "lesson": "tls-and-https",
+    "type": "multiple-choice",
+    "prompt": "Which three security guarantees does TLS provide for HTTPS connections?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Confidentiality (encrypting data in transit)"
+      },
+      {
+        "id": "b",
+        "text": "Authentication (verifying server identity via certificates)"
+      },
+      {
+        "id": "c",
+        "text": "Integrity (detecting tampering in flight)"
+      },
+      {
+        "id": "d",
+        "text": "Automatic encryption of database rows on disk"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "TLS protects data in transit with confidentiality, authentication, and integrity; data at rest on disk requires separate encryption."
+  },
+  {
+    "id": "networking-06",
+    "topic": "networking",
+    "lesson": "tls-and-https",
+    "type": "single-choice",
+    "prompt": "What does forward secrecy in TLS 1.3 protect against?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Expired domain registrations"
+      },
+      {
+        "id": "b",
+        "text": "DNS cache poisoning"
+      },
+      {
+        "id": "c",
+        "text": "Packet fragmentation over 1,500-byte MTUs"
+      },
+      {
+        "id": "d",
+        "text": "An attacker decrypting previously recorded traffic if the server's private key is stolen later"
+      }
+    ],
+    "answer": "d",
+    "explanation": "Forward secrecy uses ephemeral session keys per connection, so compromising the server's long-term private key later cannot unlock past recordings."
+  },
+  {
+    "id": "networking-07",
+    "topic": "networking",
+    "lesson": "content-delivery-networks",
+    "type": "single-choice",
+    "prompt": "BookShelf caches `app.a8f1c2.css` at the CDN with `Cache-Control: public, max-age=31536000, immutable`. How do readers get an updated stylesheet right after a deploy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They must wait 365 days until max-age expires"
+      },
+      {
+        "id": "b",
+        "text": "The build produces a new filename hash (such as `app.9d4e01.css`) that the HTML references immediately"
+      },
+      {
+        "id": "c",
+        "text": "Browsers ignore max-age whenever immutable is set"
+      },
+      {
+        "id": "d",
+        "text": "The origin server pushes updates over UDP"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Content-hashed filenames give every new version a brand-new URL, letting you keep 1-year caching while deploying instant updates."
+  },
+  {
+    "id": "networking-08",
+    "topic": "networking",
+    "lesson": "content-delivery-networks",
+    "type": "match-pair",
+    "prompt": "Match each networking concept to its purpose.",
+    "pairs": [
+      {
+        "left": "Anycast",
+        "right": "Routes users to the nearest data center sharing the same IP"
+      },
+      {
+        "left": "Origin shield",
+        "right": "Central cache tier preventing hundreds of edge PoPs from hitting origin at once"
+      },
+      {
+        "left": "TLS 1.3 handshake",
+        "right": "Negotiates encrypted session keys in 1 round trip"
+      },
+      {
+        "left": "MTU",
+        "right": "Largest packet size a network link carries without fragmentation"
+      }
+    ],
+    "explanation": "Each mechanism solves a different networking problem: routing proximity, origin protection, fast encryption setup, and link packet size."
+  },
+  {
+    "id": "networking-09",
+    "topic": "networking",
+    "lesson": "content-delivery-networks",
+    "type": "fill-blank",
+    "prompt": "What `Cache-Control` directive should you use instead of `public` on personalized endpoints like `/api/v1/account` so a shared CDN never caches one user's data for another? ______ (one word)",
+    "answer": [
+      "private"
+    ],
+    "explanation": "Setting `Cache-Control: private, no-store` prevents shared edge caches from storing and serving one reader's personal response to another."
   }
 ]

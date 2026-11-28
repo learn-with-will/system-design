@@ -154,5 +154,77 @@
     "aliases": [],
     "definition": "Placing data on different storage classes by age and access frequency: fast SSDs for hot data and cheap archive storage for cold data.",
     "definedIn": "storage-and-memory-estimation"
+  },
+  {
+    "term": "IP",
+    "aliases": ["Internet Protocol"],
+    "definition": "The Layer 3 networking protocol that addresses hosts and routes independent packets on a best-effort basis.",
+    "definedIn": "ip-tcp-and-udp"
+  },
+  {
+    "term": "MTU",
+    "aliases": ["Maximum Transmission Unit"],
+    "definition": "The maximum packet size a network link accepts in one frame, typically 1,500 bytes on the public internet.",
+    "definedIn": "ip-tcp-and-udp"
+  },
+  {
+    "term": "TCP",
+    "aliases": ["Transmission Control Protocol"],
+    "definition": "A connection-oriented Layer 4 protocol that provides a reliable, ordered byte stream via handshakes, retries, and congestion control.",
+    "definedIn": "ip-tcp-and-udp"
+  },
+  {
+    "term": "UDP",
+    "aliases": ["User Datagram Protocol"],
+    "definition": "A connectionless Layer 4 protocol that sends lightweight datagrams with an 8-byte header and no delivery guarantees.",
+    "definedIn": "ip-tcp-and-udp"
+  },
+  {
+    "term": "head-of-line blocking",
+    "aliases": [],
+    "definition": "A delay where later packets that already arrived must wait until one earlier lost packet is retransmitted.",
+    "definedIn": "ip-tcp-and-udp"
+  },
+  {
+    "term": "DNS",
+    "aliases": ["Domain Name System"],
+    "definition": "A global, hierarchical directory that maps human-readable domain names to IP addresses.",
+    "definedIn": "dns-resolution"
+  },
+  {
+    "term": "TTL",
+    "aliases": ["Time to Live"],
+    "definition": "The number of seconds a cache or resolver may reuse a stored record before fetching a fresh copy.",
+    "definedIn": "dns-resolution"
+  },
+  {
+    "term": "TLS",
+    "aliases": ["Transport Layer Security"],
+    "definition": "The cryptographic protocol powering HTTPS that encrypts traffic, authenticates server identity, and prevents tampering in transit.",
+    "definedIn": "tls-and-https"
+  },
+  {
+    "term": "forward secrecy",
+    "aliases": [],
+    "definition": "A TLS property using ephemeral session keys so stealing a server's private key later cannot decrypt past recorded traffic.",
+    "definedIn": "tls-and-https"
+  },
+  {
+    "term": "content delivery network",
+    "aliases": [],
+    "definition": "A globally distributed network of edge proxy servers that caches assets and terminates connections close to users.",
+    "definedIn": "content-delivery-networks"
+  },
+  {
+    "term": "edge PoP",
+    "aliases": ["PoP", "PoPs", "Point of Presence"],
+    "definition": "A CDN data center located in a major city or internet exchange, close to nearby users.",
+    "definedIn": "content-delivery-networks"
+  },
+  {
+    "term": "origin server",
+    "aliases": ["origin"],
+    "definition": "Your own application or storage server that holds the canonical source files behind a CDN.",
+    "definedIn": "content-delivery-networks"
   }
 ]

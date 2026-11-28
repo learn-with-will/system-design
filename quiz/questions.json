@@ -2882,5 +2882,236 @@
       "frontend"
     ],
     "explanation": "The Backend for Frontend (BFF) pattern avoids a single bloated gateway by letting web and mobile teams tailor their own thin edge aggregation layer."
+  },
+  {
+    "id": "reliable-communication-01",
+    "topic": "reliable-communication",
+    "lesson": "timeouts-and-network-uncertainty",
+    "type": "single-choice",
+    "prompt": "BookShelf's Checkout Service times out after 5 seconds while waiting on the Payment Gateway. What do you know for sure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The customer's card was definitely NOT charged"
+      },
+      {
+        "id": "b",
+        "text": "The customer's card was definitely charged twice"
+      },
+      {
+        "id": "c",
+        "text": "The outcome is UNKNOWN — the request may have failed before reaching the gateway, or succeeded with the reply lost in transit"
+      },
+      {
+        "id": "d",
+        "text": "TCP automatically rolled back the payment"
+      }
+    ],
+    "answer": "c",
+    "explanation": "Per the Two Generals Problem, a timeout yields an Unknown state; you cannot assume the remote action failed without checking or using an idempotency key."
+  },
+  {
+    "id": "reliable-communication-02",
+    "topic": "reliable-communication",
+    "lesson": "timeouts-and-network-uncertainty",
+    "type": "single-choice",
+    "prompt": "A user request enters BookShelf with a 3.0-second deadline. Order Service spends 2.7 seconds before calling Inventory. What does deadline propagation tell Inventory to do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Use only the remaining 0.3 seconds of budget (and abort immediately if expired) instead of starting a fresh 3-second query"
+      },
+      {
+        "id": "b",
+        "text": "Reset the user's browser timer to 30 seconds"
+      },
+      {
+        "id": "c",
+        "text": "Ignore the timeout and run until PostgreSQL finishes"
+      },
+      {
+        "id": "d",
+        "text": "Retry the call five times automatically"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Deadline propagation passes the remaining request time budget downstream so backend services stop wasting CPU and DB locks on abandoned calls."
+  },
+  {
+    "id": "reliable-communication-03",
+    "topic": "reliable-communication",
+    "lesson": "retries-and-jitter",
+    "type": "single-choice",
+    "prompt": "Why is Full Jitter added on top of exponential backoff?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To make every client retry at the exact same millisecond"
+      },
+      {
+        "id": "b",
+        "text": "To spread thousands of failed clients' retries randomly across time instead of slamming the recovering server in synchronized waves"
+      },
+      {
+        "id": "c",
+        "text": "To allow retrying HTTP 400 Bad Request errors"
+      },
+      {
+        "id": "d",
+        "text": "To remove the need for a maximum retry attempt cap"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Without jitter, clients that fail together back off for identical durations (100 ms, 200 ms, 400 ms) and hit the server in synchronized thundering waves."
+  },
+  {
+    "id": "reliable-communication-04",
+    "topic": "reliable-communication",
+    "lesson": "retries-and-jitter",
+    "type": "multiple-choice",
+    "prompt": "Which HTTP status codes are generally safe to retry (with backoff, jitter, and idempotency)?",
+    "options": [
+      {
+        "id": "a",
+        "text": "429 Too Many Requests (honoring Retry-After)"
+      },
+      {
+        "id": "b",
+        "text": "503 Service Unavailable"
+      },
+      {
+        "id": "c",
+        "text": "504 Gateway Timeout"
+      },
+      {
+        "id": "d",
+        "text": "400 Bad Request"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "429, 503, and 504 indicate transient throttling or temporary server trouble, whereas 400 Bad Request is a permanent client input error."
+  },
+  {
+    "id": "reliable-communication-05",
+    "topic": "reliable-communication",
+    "lesson": "retries-and-jitter",
+    "type": "single-choice",
+    "prompt": "Four stacked microservice layers each independently retry failed requests 3 times. How much traffic amplification can a single failing checkout cause at the bottom layer?",
+    "options": [
+      {
+        "id": "a",
+        "text": "4×"
+      },
+      {
+        "id": "b",
+        "text": "12×"
+      },
+      {
+        "id": "c",
+        "text": "3×"
+      },
+      {
+        "id": "d",
+        "text": "81× (3^4)"
+      }
+    ],
+    "answer": "d",
+    "explanation": "Stacked retries multiply across layers (3 × 3 × 3 × 3 = 81×), creating catastrophic retry storms; retry at a single chosen layer instead."
+  },
+  {
+    "id": "reliable-communication-06",
+    "topic": "reliable-communication",
+    "lesson": "idempotency-keys",
+    "type": "single-choice",
+    "prompt": "Why must the client — and NOT the server — generate the `Idempotency-Key` UUID before sending `POST /api/v1/orders`?",
+    "options": [
+      {
+        "id": "a",
+        "text": "If the first response drops in transit, the client would never learn a server-generated key and would trigger a duplicate charge on retry"
+      },
+      {
+        "id": "b",
+        "text": "Servers cannot generate UUIDs"
+      },
+      {
+        "id": "c",
+        "text": "HTTP forbids servers from sending custom headers"
+      },
+      {
+        "id": "d",
+        "text": "PostgreSQL rejects server-created primary keys"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Only a client-generated key stays identical across the original request and every subsequent retry when responses vanish over the network."
+  },
+  {
+    "id": "reliable-communication-07",
+    "topic": "reliable-communication",
+    "lesson": "idempotency-keys",
+    "type": "match-pair",
+    "prompt": "Match each `Idempotency-Key` scenario to the correct HTTP response.",
+    "pairs": [
+      {
+        "left": "Retry arrives after the original checkout succeeded (`COMPLETED`)",
+        "right": "Replay the original cached `201 Created` response"
+      },
+      {
+        "left": "Duplicate double-click arrives while attempt #1 is still `IN_PROGRESS`",
+        "right": "Return `409 Conflict` so concurrent work does not race"
+      },
+      {
+        "left": "Client reuses an old key with a completely different cart payload",
+        "right": "Return `422 Unprocessable Entity` (payload hash mismatch)"
+      }
+    ],
+    "explanation": "Handling completed replays, in-flight conflicts, and mismatched payloads makes idempotency keys production-safe."
+  },
+  {
+    "id": "reliable-communication-08",
+    "topic": "reliable-communication",
+    "lesson": "workshop-reliable-checkout",
+    "type": "ordering",
+    "prompt": "Put the steps of handling a retried BookShelf checkout request in order.",
+    "items": [
+      {
+        "id": "r1",
+        "text": "API Gateway enforces the per-user Redis Lua rate limit"
+      },
+      {
+        "id": "r2",
+        "text": "Order Service looks up `(user_id, Idempotency-Key)` in PostgreSQL"
+      },
+      {
+        "id": "r3",
+        "text": "Order Service verifies the request hash matches the stored `COMPLETED` entry"
+      },
+      {
+        "id": "r4",
+        "text": "Order Service skips charging again and replays the cached `201 Created` receipt"
+      }
+    ],
+    "answer": [
+      "r1",
+      "r2",
+      "r3",
+      "r4"
+    ],
+    "explanation": "Rate limiting guards the edge first; then the idempotency lookup verifies the payload hash and replays the saved receipt without re-running checkout."
+  },
+  {
+    "id": "reliable-communication-09",
+    "topic": "reliable-communication",
+    "lesson": "retries-and-jitter",
+    "type": "fill-blank",
+    "prompt": "Adding randomness to exponential backoff sleep durations so clients do not retry in synchronized waves is called ______. (one word)",
+    "answer": [
+      "jitter"
+    ],
+    "explanation": "Full jitter randomizes sleep durations between 0 and the exponential ceiling, preventing synchronized thundering herds."
   }
 ]

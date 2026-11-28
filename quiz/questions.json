@@ -1464,5 +1464,263 @@
       "c"
     ],
     "explanation": "Offloading cover images to a CDN, absorbing ~95% of metadata reads in Redis, and using indexed cursor pagination cut database load to ~174 QPS."
+  },
+  {
+    "id": "scaling-01",
+    "topic": "scaling",
+    "lesson": "scaling-strategies",
+    "type": "match-pair",
+    "prompt": "Match each axis of the AKF Scale Cube to its scaling approach.",
+    "pairs": [
+      {
+        "left": "X-axis",
+        "right": "Running identical clones of the app behind a load balancer"
+      },
+      {
+        "left": "Y-axis",
+        "right": "Splitting features like Catalog and Checkout into separate services"
+      },
+      {
+        "left": "Z-axis",
+        "right": "Partitioning data by customer ID or region across separate shards"
+      }
+    ],
+    "explanation": "X-axis clones identical processes, Y-axis decomposes by business capability, and Z-axis partitions data across isolated clusters."
+  },
+  {
+    "id": "scaling-02",
+    "topic": "scaling",
+    "lesson": "scaling-strategies",
+    "type": "single-choice",
+    "prompt": "Why do autoscaling rules typically trigger horizontal scale-out around 70% CPU rather than 95%–100% CPU?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cloud servers shut off automatically at 75% CPU"
+      },
+      {
+        "id": "b",
+        "text": "Queuing delays explode near saturation, and new instances need time to boot before traffic spikes further"
+      },
+      {
+        "id": "c",
+        "text": "Vertical scaling is banned above 70% CPU"
+      },
+      {
+        "id": "d",
+        "text": "TCP refuses new connections above 70% CPU"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Scaling around 65%–75% leaves headroom so queuing latency does not spike while replacement servers boot and warm up."
+  },
+  {
+    "id": "scaling-03",
+    "topic": "scaling",
+    "lesson": "stateless-services",
+    "type": "single-choice",
+    "prompt": "Why should you never store sensitive secrets (like a user's password or credit card number) inside a standard signed JWT (JWS)?",
+    "options": [
+      {
+        "id": "a",
+        "text": "JWTs only allow numeric fields"
+      },
+      {
+        "id": "b",
+        "text": "Browsers delete cookies containing JWTs immediately"
+      },
+      {
+        "id": "c",
+        "text": "Standard JWTs are Base64URL-encoded and signed, not encrypted — anyone who sees the token can decode and read its payload"
+      },
+      {
+        "id": "d",
+        "text": "JWTs cannot be verified without querying PostgreSQL"
+      }
+    ],
+    "answer": "c",
+    "explanation": "A standard JWS proves the payload was not tampered with, but its claims are readable plain text once Base64URL-decoded."
+  },
+  {
+    "id": "scaling-04",
+    "topic": "scaling",
+    "lesson": "stateless-services",
+    "type": "single-choice",
+    "prompt": "BookShelf wants fast API auth without calling Redis on every single click, while still being able to revoke a stolen account within minutes. Which pattern fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Store sessions in each server's local JavaScript Map"
+      },
+      {
+        "id": "b",
+        "text": "Issue 1-year stateless JWTs with no refresh mechanism"
+      },
+      {
+        "id": "c",
+        "text": "Require users to re-type their password on every API call"
+      },
+      {
+        "id": "d",
+        "text": "Pair short-lived JWT access tokens (5–15 min) with revocable refresh tokens stored in Redis"
+      }
+    ],
+    "answer": "d",
+    "explanation": "Short-lived JWTs verify locally with zero network overhead, while Redis-backed refresh tokens allow immediate revocation of long-lived sessions."
+  },
+  {
+    "id": "scaling-05",
+    "topic": "scaling",
+    "lesson": "load-balancers",
+    "type": "single-choice",
+    "prompt": "BookShelf runs internal gRPC microservices over HTTP/2 and adds three new backend servers, yet one old server still receives almost all traffic. What is the likely cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A Layer 4 load balancer is pinning the multiplexed HTTP/2 TCP connection to one server instead of balancing individual requests at Layer 7"
+      },
+      {
+        "id": "b",
+        "text": "Protobuf messages can only travel over UDP"
+      },
+      {
+        "id": "c",
+        "text": "gRPC does not support more than one server"
+      },
+      {
+        "id": "d",
+        "text": "TLS 1.3 prevents load balancing"
+      }
+    ],
+    "answer": "a",
+    "explanation": "HTTP/2 multiplexes many RPCs onto one long-lived TCP connection; a Layer 4 balancer routes per TCP connection, so gRPC requires Layer 7 (request-level) balancing."
+  },
+  {
+    "id": "scaling-06",
+    "topic": "scaling",
+    "lesson": "load-balancing-algorithms",
+    "type": "single-choice",
+    "prompt": "BookShelf handles both 5 ms cached book reads and 4-second PDF invoice exports on identical servers. Which load balancing algorithm handles this mix best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Plain Round Robin"
+      },
+      {
+        "id": "b",
+        "text": "Least Connections"
+      },
+      {
+        "id": "c",
+        "text": "IP Hash"
+      },
+      {
+        "id": "d",
+        "text": "FIFO eviction"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Least Connections routes new requests away from servers currently tied up with slow exports, preventing uneven queues."
+  },
+  {
+    "id": "scaling-07",
+    "topic": "scaling",
+    "lesson": "load-balancing-algorithms",
+    "type": "single-choice",
+    "prompt": "Why can IP Hash load balancing create a sudden hotspot during work hours?",
+    "options": [
+      {
+        "id": "a",
+        "text": "IPv4 addresses cannot be hashed"
+      },
+      {
+        "id": "b",
+        "text": "IP Hash always sends every request to Server 1"
+      },
+      {
+        "id": "c",
+        "text": "Thousands of users behind one office NAT gateway or mobile carrier share a single public IP and all hit the same server"
+      },
+      {
+        "id": "d",
+        "text": "IP Hash disables TLS encryption"
+      }
+    ],
+    "answer": "c",
+    "explanation": "Shared NAT gateways collapse thousands of distinct users onto one source IP, causing IP Hash to pile all their traffic onto a single backend node."
+  },
+  {
+    "id": "scaling-08",
+    "topic": "scaling",
+    "lesson": "reverse-proxies-and-health-checks",
+    "type": "multiple-choice",
+    "prompt": "Which three tasks are commonly offloaded to a reverse proxy like NGINX or Envoy in front of BookShelf's app servers?",
+    "options": [
+      {
+        "id": "a",
+        "text": "TLS termination and certificate handling"
+      },
+      {
+        "id": "b",
+        "text": "Gzip or Brotli response compression"
+      },
+      {
+        "id": "c",
+        "text": "Buffering responses for slow mobile clients so app threads free up quickly"
+      },
+      {
+        "id": "d",
+        "text": "Executing ACID multi-table checkout SQL transactions"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Reverse proxies handle edge infrastructure concerns (TLS, compression, slow-client buffering) while databases own ACID transactions."
+  },
+  {
+    "id": "scaling-09",
+    "topic": "scaling",
+    "lesson": "reverse-proxies-and-health-checks",
+    "type": "fill-blank",
+    "prompt": "Stopping new traffic to a retiring server while letting its active in-flight requests finish cleanly before shutdown is called connection ______. (one word)",
+    "answer": [
+      "draining"
+    ],
+    "explanation": "Graceful connection draining prevents deployments from abruptly cutting off active checkout or upload requests."
+  },
+  {
+    "id": "scaling-10",
+    "topic": "scaling",
+    "lesson": "reverse-proxies-and-health-checks",
+    "type": "ordering",
+    "prompt": "Put the steps of a zero-downtime rolling deployment for BookShelf v1 → v2 in order.",
+    "items": [
+      {
+        "id": "d1",
+        "text": "Start BookShelf v2 containers and wait for their readiness probes to pass"
+      },
+      {
+        "id": "d2",
+        "text": "Add healthy v2 instances to the load balancer pool"
+      },
+      {
+        "id": "d3",
+        "text": "Stop routing new requests to v1 and drain in-flight requests until they finish"
+      },
+      {
+        "id": "d4",
+        "text": "Shut down the idle v1 containers cleanly"
+      }
+    ],
+    "answer": [
+      "d1",
+      "d2",
+      "d3",
+      "d4"
+    ],
+    "explanation": "Zero-downtime rollouts verify v2 readiness first, shift new traffic to v2, drain v1's active requests, and only then terminate v1."
   }
 ]

@@ -143,5 +143,5 @@ CREATE INDEX idx_books_created_id ON books (created_at DESC, id DESC);
 - Combining PostgreSQL (`JSONB` + composite index), Redis Cache-Aside, TTL jitter, Write-Around
   `DEL`, and mutex locks keeps the design fast, accurate, and simple enough for four engineers.
 
-**You have finished Chapter 6.** Next, Chapter 7 scales the BookShelf API tier itself across
-multiple servers with stateless services, load balancers, reverse proxies, and health checks.
+**You have finished Chapter 6.** Next, Chapter 7 spreads BookShelf's application traffic safely
+across multiple servers with automatic failover and health checks.

@@ -31,7 +31,7 @@ millisecond.
 ```flow
 browser: 1. Browser | 0 ms (on device) @neutral
 cdn: 2. Edge CDN | ~8 ms (nearby PoP) @blue
-proxy: 3. Reverse proxy | NGINX / gateway @blue
+proxy: 3. HTTP proxy | NGINX / gateway @blue
 app: 4. Local app RAM | inside one server @primary
 redis: 5. Shared cache | Redis / Memcached @green
 db: PostgreSQL | source of truth @amber
@@ -46,7 +46,7 @@ redis -> db
 |---|---|---|---|
 | **Browser cache** | Reader's device | `0 ms` (no network) | Cover images, CSS, JS, static pages |
 | **Edge CDN** | Nearest global PoP | `5–15 ms` | Public images and shared catalog pages |
-| **Reverse proxy** | Edge of your data center | `1–5 ms` | Shared HTTP API responses |
+| **HTTP proxy** | Edge of your data center | `1–5 ms` | Shared HTTP API responses |
 | **Local in-process RAM** | Inside each app server | `< 0.1 ms` | Tiny, rarely changing config or feature flags |
 | **Distributed cache** | Shared Redis or Memcached | `0.5–1 ms` | Book metadata, sessions, carts shared by all servers |
 
@@ -90,7 +90,7 @@ volume** at peak load: a `5%` miss rate on `10,000 QPS` still sends `500 QPS` to
 ## Recap
 
 - Caching copies hot data into fast memory to cut latency and relieve database read load.
-- Web apps cache across five tiers: browser, CDN, reverse proxy, local app RAM, and a shared
+- Web apps cache across five tiers: browser, CDN, HTTP proxy, local app RAM, and a shared
   distributed cache like Redis.
 - **Cache hit ratio** (`hits / (hits + misses)`) tracks efficiency, but always size your database
   for peak cache misses too.

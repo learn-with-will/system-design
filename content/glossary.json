@@ -370,5 +370,53 @@
     "aliases": ["thundering herd"],
     "definition": "A surge where many concurrent requests miss on the same expired hot key and hit the backing database simultaneously.",
     "definedIn": "cache-eviction-and-invalidation"
+  },
+  {
+    "term": "vertical scaling",
+    "aliases": ["scale up"],
+    "definition": "Upgrading a single server with more CPU cores, RAM, or faster disks.",
+    "definedIn": "scaling-strategies"
+  },
+  {
+    "term": "horizontal scaling",
+    "aliases": ["scale out"],
+    "definition": "Distributing traffic across multiple smaller servers working together as a pool.",
+    "definedIn": "scaling-strategies"
+  },
+  {
+    "term": "stateless service",
+    "aliases": ["stateless services", "statelessness"],
+    "definition": "A server that retains no user session or mutable files in local memory or disk between requests.",
+    "definedIn": "stateless-services"
+  },
+  {
+    "term": "sticky session",
+    "aliases": ["sticky sessions"],
+    "definition": "Pinning a specific user's requests to the exact same backend server for their entire visit.",
+    "definedIn": "stateless-services"
+  },
+  {
+    "term": "JWT",
+    "aliases": ["JSON Web Token", "JWTs"],
+    "definition": "A compact, cryptographically signed token carried by the client containing claims such as user ID, roles, and expiration.",
+    "definedIn": "stateless-services"
+  },
+  {
+    "term": "load balancer",
+    "aliases": ["load balancers"],
+    "definition": "A network component that accepts client traffic at one entry point and distributes it across healthy backend servers.",
+    "definedIn": "load-balancers"
+  },
+  {
+    "term": "reverse proxy",
+    "aliases": ["reverse proxies"],
+    "definition": "A server sitting in front of backend instances to terminate TLS, compress responses, buffer slow clients, and forward requests.",
+    "definedIn": "reverse-proxies-and-health-checks"
+  },
+  {
+    "term": "connection draining",
+    "aliases": [],
+    "definition": "Stopping new traffic to a retiring server while letting its active in-flight requests finish cleanly before shutdown.",
+    "definedIn": "reverse-proxies-and-health-checks"
   }
 ]

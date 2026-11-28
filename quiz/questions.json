@@ -1722,5 +1722,236 @@
       "d4"
     ],
     "explanation": "Zero-downtime rollouts verify v2 readiness first, shift new traffic to v2, drain v1's active requests, and only then terminate v1."
+  },
+  {
+    "id": "replication-01",
+    "topic": "replication",
+    "lesson": "single-leader-replication",
+    "type": "single-choice",
+    "prompt": "An engineer accidentally runs `DELETE FROM orders;` on BookShelf's primary database. Why do three read replicas NOT save the data?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Read replicas ignore DELETE statements"
+      },
+      {
+        "id": "b",
+        "text": "Followers faithfully replay the leader's WAL stream, deleting the rows on every replica in milliseconds"
+      },
+      {
+        "id": "c",
+        "text": "PostgreSQL deletes replicas first"
+      },
+      {
+        "id": "d",
+        "text": "Single-leader replication only copies INSERT statements"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Replication protects against hardware faults, not human mistakes; you still need isolated point-in-time backups."
+  },
+  {
+    "id": "replication-02",
+    "topic": "replication",
+    "lesson": "single-leader-replication",
+    "type": "single-choice",
+    "prompt": "What is split-brain during database failover?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Splitting a table across two disks on one machine"
+      },
+      {
+        "id": "b",
+        "text": "Running PostgreSQL and Redis in the same data center"
+      },
+      {
+        "id": "c",
+        "text": "Two nodes simultaneously believing they are the active leader and accepting conflicting writes"
+      },
+      {
+        "id": "d",
+        "text": "Compressing a Write-Ahead Log before streaming"
+      }
+    ],
+    "answer": "c",
+    "explanation": "Split-brain occurs when an isolated old leader stays writable after followers promote a new leader, risking irreversible data corruption."
+  },
+  {
+    "id": "replication-03",
+    "topic": "replication",
+    "lesson": "sync-vs-async-replication",
+    "type": "single-choice",
+    "prompt": "BookShelf runs PostgreSQL with `synchronous_standby_names = 'FIRST 1 (pg_replica_1, pg_replica_2)'`. What happens if `pg_replica_1` crashes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "All BookShelf checkouts freeze permanently"
+      },
+      {
+        "id": "b",
+        "text": "PostgreSQL deletes `pg_replica_2` automatically"
+      },
+      {
+        "id": "c",
+        "text": "All committed orders from the last hour are lost"
+      },
+      {
+        "id": "d",
+        "text": "The leader automatically uses `pg_replica_2` as the synchronous standby so writes stay both durable and available"
+      }
+    ],
+    "answer": "d",
+    "explanation": "Semi-synchronous `FIRST 1` requires confirmation from whichever single listed standby replies first, avoiding single-follower write stalls."
+  },
+  {
+    "id": "replication-04",
+    "topic": "replication",
+    "lesson": "sync-vs-async-replication",
+    "type": "single-choice",
+    "prompt": "Why do production teams keep synchronous followers in a nearby zone (~1–2 ms) instead of across an ocean (~150 ms)?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Cross-ocean synchronous waits add ~150 ms to every single write and stall writes during long-haul link blips"
+      },
+      {
+        "id": "b",
+        "text": "WAL bytes cannot cross TCP links over 50 ms"
+      },
+      {
+        "id": "c",
+        "text": "PostgreSQL forbids more than one geographic region"
+      },
+      {
+        "id": "d",
+        "text": "Asynchronous replication is faster only inside one rack"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Synchronous commits block until the standby acknowledges, so cross-ocean distance severely limits write latency and availability."
+  },
+  {
+    "id": "replication-05",
+    "topic": "replication",
+    "lesson": "replication-lag",
+    "type": "match-pair",
+    "prompt": "Match each replication-lag symptom to the consistency guarantee that prevents it.",
+    "pairs": [
+      {
+        "left": "A reader saves their address, reloads, and sees the old address",
+        "right": "Read-your-writes consistency"
+      },
+      {
+        "left": "Refreshing a page makes a new review appear and then vanish",
+        "right": "Monotonic reads"
+      },
+      {
+        "left": "An answer shows up before the question that prompted it",
+        "right": "Consistent prefix reads"
+      }
+    ],
+    "explanation": "Read-your-writes preserves your own edits, monotonic reads prevent backward jumps across replicas, and consistent prefix preserves causal order."
+  },
+  {
+    "id": "replication-06",
+    "topic": "replication",
+    "lesson": "replication-lag",
+    "type": "single-choice",
+    "prompt": "How can BookShelf prevent monotonic read anomalies (seeing a review disappear on refresh) without sending every read to the leader?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Switch to Round Robin across all replicas on every click"
+      },
+      {
+        "id": "b",
+        "text": "Pin each authenticated user's read queries to the same read replica"
+      },
+      {
+        "id": "c",
+        "text": "Disable WAL streaming during peak hours"
+      },
+      {
+        "id": "d",
+        "text": "Use Last Write Wins timestamps on reads"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Because one replica applies WAL entries strictly forward in order, routing a user consistently to the same replica prevents time-travel jumps."
+  },
+  {
+    "id": "replication-07",
+    "topic": "replication",
+    "lesson": "multi-leader-and-leaderless",
+    "type": "multiple-choice",
+    "prompt": "In a leaderless cluster with N = 3 replicas, which (W, R) configurations satisfy the quorum overlap rule `W + R > N`?",
+    "options": [
+      {
+        "id": "a",
+        "text": "W = 2, R = 2"
+      },
+      {
+        "id": "b",
+        "text": "W = 3, R = 1"
+      },
+      {
+        "id": "c",
+        "text": "W = 1, R = 3"
+      },
+      {
+        "id": "d",
+        "text": "W = 1, R = 1"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "With N = 3, `2 + 2 = 4 > 3`, `3 + 1 = 4 > 3`, and `1 + 3 = 4 > 3` all guarantee overlap, whereas `1 + 1 = 2 ≤ 3` does not."
+  },
+  {
+    "id": "replication-08",
+    "topic": "replication",
+    "lesson": "multi-leader-and-leaderless",
+    "type": "fill-blank",
+    "prompt": "When a leaderless client reads version 2 from one replica and stale version 1 from another, writing version 2 back to the stale replica is called read ______. (one word)",
+    "answer": [
+      "repair"
+    ],
+    "explanation": "Read repair opportunistically heals stale replicas during client reads, while background anti-entropy fixes rarely read keys."
+  },
+  {
+    "id": "replication-09",
+    "topic": "replication",
+    "lesson": "single-leader-replication",
+    "type": "ordering",
+    "prompt": "Put the steps of a single-leader database failover in order.",
+    "items": [
+      {
+        "id": "f1",
+        "text": "Health probes detect that the primary leader stopped responding past the timeout"
+      },
+      {
+        "id": "f2",
+        "text": "A majority quorum elects the follower with the most up-to-date WAL"
+      },
+      {
+        "id": "f3",
+        "text": "Fencing ensures the old isolated leader cannot accept stray writes"
+      },
+      {
+        "id": "f4",
+        "text": "Clients and proxies route new write traffic to the promoted leader"
+      }
+    ],
+    "answer": [
+      "f1",
+      "f2",
+      "f3",
+      "f4"
+    ],
+    "explanation": "Safe failover detects the crash, elects the freshest follower by quorum, fences the old leader to prevent split-brain, and redirects writes."
   }
 ]

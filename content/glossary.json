@@ -328,5 +328,47 @@
     "aliases": [],
     "definition": "Using different database engines for different workloads inside one application so each gets the right guarantees.",
     "definedIn": "acid-vs-base"
+  },
+  {
+    "term": "cache hit ratio",
+    "aliases": ["hit ratio"],
+    "definition": "The fraction of cache lookups found in memory: hits divided by total lookups (hits + misses).",
+    "definedIn": "caching-fundamentals"
+  },
+  {
+    "term": "cache-aside",
+    "aliases": [],
+    "definition": "A lazy-loading caching pattern where application code checks the cache first, queries the database on a miss, and populates the cache.",
+    "definedIn": "cache-patterns"
+  },
+  {
+    "term": "write-through",
+    "aliases": [],
+    "definition": "Writing updates synchronously to both the cache and the database before returning success.",
+    "definedIn": "cache-patterns"
+  },
+  {
+    "term": "write-around",
+    "aliases": [],
+    "definition": "Writing directly to the database (and deleting any cached copy) so the cache only fills on future reads.",
+    "definedIn": "cache-patterns"
+  },
+  {
+    "term": "write-back",
+    "aliases": ["write-behind"],
+    "definition": "Writing immediately to fast cache memory and flushing batched updates asynchronously to the database.",
+    "definedIn": "cache-patterns"
+  },
+  {
+    "term": "eviction policy",
+    "aliases": ["eviction policies"],
+    "definition": "The rule a cache uses to choose which keys to drop when memory reaches its configured limit.",
+    "definedIn": "cache-eviction-and-invalidation"
+  },
+  {
+    "term": "cache stampede",
+    "aliases": ["thundering herd"],
+    "definition": "A surge where many concurrent requests miss on the same expired hot key and hit the backing database simultaneously.",
+    "definedIn": "cache-eviction-and-invalidation"
   }
 ]

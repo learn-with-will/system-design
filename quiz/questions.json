@@ -1229,5 +1229,240 @@
       "ser"
     ],
     "explanation": "SQL isolation scales from Read Uncommitted → Read Committed (PostgreSQL default) → Repeatable Read → Serializable."
+  },
+  {
+    "id": "caching-01",
+    "topic": "caching",
+    "lesson": "caching-fundamentals",
+    "type": "single-choice",
+    "prompt": "BookShelf's Redis server reports 9,500,000 cache hits and 500,000 misses at 10,000 peak QPS. What is the hit ratio, and how many QPS still reach PostgreSQL?",
+    "options": [
+      {
+        "id": "a",
+        "text": "95% hit ratio, with 500 QPS still reaching PostgreSQL"
+      },
+      {
+        "id": "b",
+        "text": "95% hit ratio, with 0 QPS reaching PostgreSQL"
+      },
+      {
+        "id": "c",
+        "text": "50% hit ratio, with 5,000 QPS reaching PostgreSQL"
+      },
+      {
+        "id": "d",
+        "text": "99% hit ratio, with 100 QPS reaching PostgreSQL"
+      }
+    ],
+    "answer": "a",
+    "explanation": "9.5M / 10M = 95% hit ratio. The remaining 5% misses still send 5% × 10,000 = 500 QPS to PostgreSQL."
+  },
+  {
+    "id": "caching-02",
+    "topic": "caching",
+    "lesson": "caching-fundamentals",
+    "type": "ordering",
+    "prompt": "Order these caching tiers from CLOSEST to the user (lowest latency) to CLOSEST to the source database.",
+    "items": [
+      {
+        "id": "t1",
+        "text": "Browser cache on the reader's device"
+      },
+      {
+        "id": "t2",
+        "text": "Edge CDN Point of Presence"
+      },
+      {
+        "id": "t3",
+        "text": "Local in-process memory inside an app server"
+      },
+      {
+        "id": "t4",
+        "text": "Shared distributed Redis cluster in the data center"
+      }
+    ],
+    "answer": [
+      "t1",
+      "t2",
+      "t3",
+      "t4"
+    ],
+    "explanation": "Requests check browser cache (0 ms), then nearby CDN PoPs, then app server memory, then shared Redis before falling back to PostgreSQL."
+  },
+  {
+    "id": "caching-03",
+    "topic": "caching",
+    "lesson": "cache-patterns",
+    "type": "single-choice",
+    "prompt": "Why is Write-Back caching dangerous for BookShelf's paid order records?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is slower than writing directly to disk"
+      },
+      {
+        "id": "b",
+        "text": "It only works with GraphQL"
+      },
+      {
+        "id": "c",
+        "text": "If the cache crashes before flushing asynchronously to PostgreSQL, committed orders in RAM are permanently lost"
+      },
+      {
+        "id": "d",
+        "text": "It refuses to evict expired keys"
+      }
+    ],
+    "answer": "c",
+    "explanation": "Write-Back acknowledges writes from volatile memory and flushes later; a crash before the background flush loses customer data."
+  },
+  {
+    "id": "caching-04",
+    "topic": "caching",
+    "lesson": "cache-patterns",
+    "type": "single-choice",
+    "prompt": "When BookShelf updates a book's price under Write-Around, what is the safest sequence of operations?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Delete the Redis key first, then update PostgreSQL"
+      },
+      {
+        "id": "b",
+        "text": "Update PostgreSQL first, then delete (`DEL`) the Redis key"
+      },
+      {
+        "id": "c",
+        "text": "Update Redis only and wait for the TTL to sync PostgreSQL"
+      },
+      {
+        "id": "d",
+        "text": "Skip invalidation and wait 30 days"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Updating PostgreSQL first and then deleting the cache key avoids concurrent readers re-populating Redis with the old price or stale-overwrite races."
+  },
+  {
+    "id": "caching-05",
+    "topic": "caching",
+    "lesson": "cache-patterns",
+    "type": "match-pair",
+    "prompt": "Match each cache pattern to its behavior.",
+    "pairs": [
+      {
+        "left": "Cache-Aside",
+        "right": "App checks cache, queries DB on a miss, then fills cache"
+      },
+      {
+        "left": "Write-Through",
+        "right": "Writes synchronously to both cache and DB before replying"
+      },
+      {
+        "left": "Write-Around",
+        "right": "Writes straight to DB so rarely read items do not pollute cache"
+      },
+      {
+        "left": "Write-Back",
+        "right": "Writes to RAM immediately and batches async flushes to DB"
+      }
+    ],
+    "explanation": "Each pattern balances latency, freshness, cache pollution, and crash safety differently."
+  },
+  {
+    "id": "caching-06",
+    "topic": "caching",
+    "lesson": "cache-eviction-and-invalidation",
+    "type": "single-choice",
+    "prompt": "BookShelf preloads 100,000 books into Redis at midnight with the exact same 1-hour TTL. How should the team prevent a massive database spike at 1:00 a.m.?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Remove TTLs from all keys"
+      },
+      {
+        "id": "b",
+        "text": "Switch eviction policy to `noeviction`"
+      },
+      {
+        "id": "c",
+        "text": "Shorten every TTL to 5 seconds"
+      },
+      {
+        "id": "d",
+        "text": "Add random jitter (such as 0–300 extra seconds) to each key's TTL"
+      }
+    ],
+    "answer": "d",
+    "explanation": "Random TTL jitter spreads key expirations smoothly over time instead of letting all 100,000 keys expire in the same second."
+  },
+  {
+    "id": "caching-07",
+    "topic": "caching",
+    "lesson": "cache-eviction-and-invalidation",
+    "type": "single-choice",
+    "prompt": "A viral book key expires while 250 requests arrive in 50 ms. How does a Redis mutex lock (`SET lock:book:42 1 NX EX 5`) stop a cache stampede?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only the one request that acquires the lock queries PostgreSQL and refills Redis while the other 249 wait briefly and retry Redis"
+      },
+      {
+        "id": "b",
+        "text": "It blocks all 250 requests permanently with HTTP 500"
+      },
+      {
+        "id": "c",
+        "text": "It sends all 250 queries to PostgreSQL in alphabetical order"
+      },
+      {
+        "id": "d",
+        "text": "It disables eviction on Redis permanently"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Mutex locking collapses 250 simultaneous database queries into 1, while `EX 5` guarantees the lock releases automatically if the winner crashes."
+  },
+  {
+    "id": "caching-08",
+    "topic": "caching",
+    "lesson": "cache-eviction-and-invalidation",
+    "type": "fill-blank",
+    "prompt": "Which Redis eviction policy drops the least recently used keys ONLY among keys that have an expiration TTL set (protecting non-expiring keys)? ______ (kebab-case)",
+    "answer": [
+      "volatile-lru"
+    ],
+    "explanation": "`volatile-lru` limits LRU eviction to keys with a TTL, whereas `allkeys-lru` can evict any key."
+  },
+  {
+    "id": "caching-09",
+    "topic": "caching",
+    "lesson": "workshop-scaling-the-catalog",
+    "type": "multiple-choice",
+    "prompt": "In the BookShelf catalog workshop (3,472 peak QPS, 150 KB covers, 4 KB book JSON), which choices keep a single PostgreSQL node comfortable?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Serving 150 KB cover images from object storage behind a CDN"
+      },
+      {
+        "id": "b",
+        "text": "Caching hot book metadata in Redis with Cache-Aside (~95% hit ratio)"
+      },
+      {
+        "id": "c",
+        "text": "Using cursor pagination with a composite index on `(created_at, id)`"
+      },
+      {
+        "id": "d",
+        "text": "Storing all 150 KB cover images as blobs inside the PostgreSQL `books` table"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Offloading cover images to a CDN, absorbing ~95% of metadata reads in Redis, and using indexed cursor pagination cut database load to ~174 QPS."
   }
 ]

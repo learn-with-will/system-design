@@ -124,5 +124,35 @@
     "aliases": ["error budgets"],
     "definition": "The amount of failure an SLO permits (100% minus the SLO), used to balance feature launches with stability work.",
     "definedIn": "availability-and-slos"
+  },
+  {
+    "term": "back-of-the-envelope estimation",
+    "aliases": [],
+    "definition": "A quick, rough calculation using rounded assumptions to check whether a design fits real hardware limits.",
+    "definedIn": "units-and-latency-numbers"
+  },
+  {
+    "term": "bandwidth",
+    "aliases": [],
+    "definition": "The maximum amount of data a network link can move per second, usually measured in Mbps or Gbps.",
+    "definedIn": "units-and-latency-numbers"
+  },
+  {
+    "term": "DAU",
+    "aliases": ["Daily Active Users"],
+    "definition": "The count of distinct users who visit or use a system on a given day.",
+    "definedIn": "traffic-and-bandwidth-estimation"
+  },
+  {
+    "term": "working set",
+    "aliases": [],
+    "definition": "The active slice of data that users read or write frequently during a given period.",
+    "definedIn": "storage-and-memory-estimation"
+  },
+  {
+    "term": "storage tiering",
+    "aliases": [],
+    "definition": "Placing data on different storage classes by age and access frequency: fast SSDs for hot data and cheap archive storage for cold data.",
+    "definedIn": "storage-and-memory-estimation"
   }
 ]

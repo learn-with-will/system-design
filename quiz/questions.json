@@ -292,5 +292,241 @@
     ],
     "answer": "d",
     "explanation": "When every dependency must succeed in series, composite availability is 0.999 × 0.999 × 0.999 ≈ 0.997 (99.7%), which allows roughly 26.3 hours of downtime per year instead of 8.77."
+  },
+  {
+    "id": "estimation-01",
+    "topic": "estimation",
+    "lesson": "units-and-latency-numbers",
+    "type": "single-choice",
+    "prompt": "BookShelf needs to transfer 250 MB/s of book pages at peak load. What is the minimum network bandwidth required in Gbps?",
+    "options": [
+      {
+        "id": "a",
+        "text": "0.25 Gbps"
+      },
+      {
+        "id": "b",
+        "text": "2 Gbps"
+      },
+      {
+        "id": "c",
+        "text": "0.31 Gbps"
+      },
+      {
+        "id": "d",
+        "text": "25 Gbps"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Because 1 byte equals 8 bits, 250 MB/s × 8 = 2,000 Mbps = 2 Gbps of raw payload bandwidth."
+  },
+  {
+    "id": "estimation-02",
+    "topic": "estimation",
+    "lesson": "units-and-latency-numbers",
+    "type": "ordering",
+    "prompt": "Order these operations from FASTEST to SLOWEST by approximate order of magnitude.",
+    "items": [
+      {
+        "id": "ram",
+        "text": "Main memory (RAM) read (~100 ns)"
+      },
+      {
+        "id": "ssd",
+        "text": "SSD random read (~10–100 µs)"
+      },
+      {
+        "id": "dc",
+        "text": "Same data center network round trip (~0.5 ms)"
+      },
+      {
+        "id": "wan",
+        "text": "Cross-ocean network round trip (~150 ms)"
+      }
+    ],
+    "answer": [
+      "ram",
+      "ssd",
+      "dc",
+      "wan"
+    ],
+    "explanation": "RAM (~100 ns) is roughly 1,000× faster than an SSD random read (~10–100 µs), which is faster than a same-datacenter round trip (~0.5 ms), which is far faster than crossing an ocean (~150 ms)."
+  },
+  {
+    "id": "estimation-03",
+    "topic": "estimation",
+    "lesson": "units-and-latency-numbers",
+    "type": "match-pair",
+    "prompt": "Match each power of two to its decimal approximation for mental math.",
+    "pairs": [
+      {
+        "left": "2^10",
+        "right": "About 1 thousand (1 KB)"
+      },
+      {
+        "left": "2^20",
+        "right": "About 1 million (1 MB)"
+      },
+      {
+        "left": "2^30",
+        "right": "About 1 billion (1 GB)"
+      },
+      {
+        "left": "2^40",
+        "right": "About 1 trillion (1 TB)"
+      }
+    ],
+    "explanation": "Every ten powers of two corresponds roughly to three decimal zeros (10^3)."
+  },
+  {
+    "id": "estimation-04",
+    "topic": "estimation",
+    "lesson": "traffic-and-bandwidth-estimation",
+    "type": "fill-blank",
+    "prompt": "How many seconds are in one 24-hour day (often rounded to 100,000 for mental math)? ______ (digits only)",
+    "answer": [
+      "86400",
+      "86,400"
+    ],
+    "explanation": "24 hours × 60 minutes × 60 seconds = 86,400 seconds per day."
+  },
+  {
+    "id": "estimation-05",
+    "topic": "estimation",
+    "lesson": "traffic-and-bandwidth-estimation",
+    "type": "single-choice",
+    "prompt": "BookShelf serves 200 million book-page reads and 100,000 order writes per day. What does this tell you about the architecture?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is heavily read-dominant (2,000:1), so caching and edge delivery will have huge impact"
+      },
+      {
+        "id": "b",
+        "text": "It is write-heavy, so optimizing order inserts is the top priority"
+      },
+      {
+        "id": "c",
+        "text": "Average QPS is enough for capacity planning because traffic is steady"
+      },
+      {
+        "id": "d",
+        "text": "Reads and writes should be averaged together into one combined QPS"
+      }
+    ],
+    "answer": "a",
+    "explanation": "With 2,000 reads for every write, BookShelf is strongly read-heavy; offloading reads with caching and CDNs relieves almost all pressure."
+  },
+  {
+    "id": "estimation-06",
+    "topic": "estimation",
+    "lesson": "traffic-and-bandwidth-estimation",
+    "type": "single-choice",
+    "prompt": "Why do engineers multiply average QPS by 2× to 5× when sizing servers?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To convert bytes into bits"
+      },
+      {
+        "id": "b",
+        "text": "To account for 86,400 seconds in a day"
+      },
+      {
+        "id": "c",
+        "text": "Because real traffic arrives in daily rush hours and event spikes, not evenly across 24 hours"
+      },
+      {
+        "id": "d",
+        "text": "Because every request hits the database twice"
+      }
+    ],
+    "answer": "c",
+    "explanation": "Real traffic follows daily time-zone peaks and promotional surges; sizing only for the 24-hour average guarantees overload during busy hours."
+  },
+  {
+    "id": "estimation-07",
+    "topic": "estimation",
+    "lesson": "storage-and-memory-estimation",
+    "type": "single-choice",
+    "prompt": "BookShelf writes 0.2 GB of indexed order data per day, retains data for 5 years, and keeps 3 redundant copies. About how much total disk space is needed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 73 GB"
+      },
+      {
+        "id": "b",
+        "text": "About 365 GB"
+      },
+      {
+        "id": "c",
+        "text": "About 10 TB"
+      },
+      {
+        "id": "d",
+        "text": "About 1.1 TB"
+      }
+    ],
+    "answer": "d",
+    "explanation": "0.2 GB/day × 365 days × 5 years = 365 GB raw; multiplying by 3 redundant copies gives 1,095 GB (about 1.1 TB)."
+  },
+  {
+    "id": "estimation-08",
+    "topic": "estimation",
+    "lesson": "storage-and-memory-estimation",
+    "type": "multiple-choice",
+    "prompt": "Which factors should you add on top of raw daily payload size when estimating production database disk capacity?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Index and row metadata overhead (typically 20%–50%)"
+      },
+      {
+        "id": "b",
+        "text": "Multi-year data retention period"
+      },
+      {
+        "id": "c",
+        "text": "Redundant copies across machines (typically 3×)"
+      },
+      {
+        "id": "d",
+        "text": "The speed of light in fiber-optic cables"
+      }
+    ],
+    "answer": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Production disk sizing combines raw writes with index/metadata overhead, multi-year retention, and replication copies."
+  },
+  {
+    "id": "estimation-09",
+    "topic": "estimation",
+    "lesson": "storage-and-memory-estimation",
+    "type": "single-choice",
+    "prompt": "BookShelf has 500,000 books (4 KB of metadata each). Using the 80/20 rule, roughly how much RAM holds the hot 20% of the book catalog?",
+    "options": [
+      {
+        "id": "a",
+        "text": "About 400 MB"
+      },
+      {
+        "id": "b",
+        "text": "About 40 GB"
+      },
+      {
+        "id": "c",
+        "text": "About 2 GB"
+      },
+      {
+        "id": "d",
+        "text": "About 4 MB"
+      }
+    ],
+    "answer": "a",
+    "explanation": "20% of 500,000 books is 100,000 hot books. At 4 KB each, 100,000 × 4 KB = 400,000 KB ≈ 400 MB."
   }
 ]

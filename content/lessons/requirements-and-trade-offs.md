@@ -68,14 +68,14 @@ You can instead store a pre-computed `average_rating` and `review_count` directl
 row. Compare the two designs:
 
 ```sql
--- books-query.sql (Before: calculate every time on read)
+/* books-query.sql (Before: calculate on every read) */
 SELECT AVG(rating), COUNT(*)
 FROM reviews
 WHERE book_id = 42;
 ```
 
 ```sql
--- books-summary.sql (After: read a pre-computed summary)
+/* books-summary.sql (After: read a pre-computed summary) */
 SELECT average_rating, review_count
 FROM books
 WHERE id = 42;
@@ -107,8 +107,8 @@ Look at BookShelf's checkout path during a weekend sale:
 web: Web servers | up to 800 req/s @green
 app: Checkout app | up to 600 req/s @green
 db: Primary database | max 120 req/s @red
-web -> app: forwards requests
-app -> db: capped at 120 req/s
+web -> app
+app -> db
 ```
 
 The whole store tops out at 120 checkouts per second because of the database. Doubling the web

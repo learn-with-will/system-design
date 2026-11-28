@@ -171,4 +171,4 @@ configured alerts that page only when users feel real pain.
   fallbacks.
 
 **You have finished Chapter 1.** Next, Chapter 2 teaches back-of-the-envelope capacity estimation
-so you can size traffic, bandwidth, storage, and memory before writing a line of code.
+so you can size traffic, network volume, storage, and memory before writing a line of code.

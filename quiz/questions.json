@@ -3113,5 +3113,271 @@
       "jitter"
     ],
     "explanation": "Full jitter randomizes sleep durations between 0 and the exponential ceiling, preventing synchronized thundering herds."
+  },
+  {
+    "id": "coordination-01",
+    "topic": "coordination",
+    "lesson": "two-phase-commit",
+    "type": "single-choice",
+    "prompt": "Why is Two-Phase Commit (2PC) classified as a blocking protocol?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Participants cannot write to their Write-Ahead Log during Phase 1"
+      },
+      {
+        "id": "b",
+        "text": "Clients are forced to retry PREPARE calls sequentially"
+      },
+      {
+        "id": "c",
+        "text": "If the coordinator crashes after participants vote YES, participants must hold their locks in-doubt until the coordinator recovers"
+      },
+      {
+        "id": "d",
+        "text": "Databases cannot execute local ACID transactions once 2PC is enabled"
+      }
+    ],
+    "answer": "c",
+    "explanation": "Once a participant votes YES, it cannot safely abort or commit unilaterally because another participant may have received the opposite decision from the coordinator."
+  },
+  {
+    "id": "coordination-02",
+    "topic": "coordination",
+    "lesson": "two-phase-commit",
+    "type": "single-choice",
+    "prompt": "Why does Three-Phase Commit (3PC) fail to solve 2PC's blocking flaw in real production networks?",
+    "options": [
+      {
+        "id": "a",
+        "text": "3PC assumes bounded network delays; during a network partition, one side can time out and commit while the other aborts"
+      },
+      {
+        "id": "b",
+        "text": "3PC removes the coordinator WAL entirely"
+      },
+      {
+        "id": "c",
+        "text": "3PC requires every participant to be in the same database process"
+      },
+      {
+        "id": "d",
+        "text": "3PC only works for read-only queries"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Real networks are asynchronous with unbounded delays, so timeout-based unilateral decisions during a partition can split the cluster and break atomicity."
+  },
+  {
+    "id": "coordination-03",
+    "topic": "coordination",
+    "lesson": "saga-pattern",
+    "type": "single-choice",
+    "prompt": "Which ACID property does a multi-service saga give up across the overall workflow?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Durability — local database commits are kept only in RAM"
+      },
+      {
+        "id": "b",
+        "text": "Atomicity — sagas never undo earlier steps on failure"
+      },
+      {
+        "id": "c",
+        "text": "Consistency — services stop enforcing foreign keys"
+      },
+      {
+        "id": "d",
+        "text": "Isolation — intermediate local commits are visible to other requests before the full saga finishes"
+      }
+    ],
+    "answer": "d",
+    "explanation": "Because each local transaction commits right away without holding cross-service locks, other requests can observe intermediate states unless you guard them with semantic locks like PENDING statuses."
+  },
+  {
+    "id": "coordination-04",
+    "topic": "coordination",
+    "lesson": "saga-pattern",
+    "type": "multiple-choice",
+    "prompt": "Which statements are true about compensating transactions in a BookShelf checkout saga? (Select all that apply.)",
+    "options": [
+      {
+        "id": "a",
+        "text": "They are new forward transactions (like issuing a refund or releasing stock) rather than database rollbacks"
+      },
+      {
+        "id": "b",
+        "text": "They erase the original committed row from audit logs as if it never existed"
+      },
+      {
+        "id": "c",
+        "text": "They must be idempotent so duplicate retries do not double-refund or double-restore stock"
+      },
+      {
+        "id": "d",
+        "text": "They require every participating service to support XA prepared transactions"
+      }
+    ],
+    "answer": [
+      "a",
+      "c"
+    ],
+    "explanation": "Compensating transactions semantically undo already-committed steps via new forward records and must be idempotent to survive network retries."
+  },
+  {
+    "id": "coordination-05",
+    "topic": "coordination",
+    "lesson": "transactional-outbox",
+    "type": "single-choice",
+    "prompt": "Why must downstream consumers still deduplicate events even when the producer uses the transactional outbox pattern?",
+    "options": [
+      {
+        "id": "a",
+        "text": "PostgreSQL commits the outbox row before checking constraints on the orders table"
+      },
+      {
+        "id": "b",
+        "text": "The relay delivers at-least-once and can republish an event if it crashes after sending to Kafka but before checkpointing its offset"
+      },
+      {
+        "id": "c",
+        "text": "Debezium randomly duplicates every tenth WAL entry by design"
+      },
+      {
+        "id": "d",
+        "text": "Kafka deletes messages immediately after one consumer reads them"
+      }
+    ],
+    "answer": "b",
+    "explanation": "The transactional outbox eliminates DB-to-broker dual writes, but the separate relay still provides at-least-once delivery, so consumers track processed event IDs."
+  },
+  {
+    "id": "coordination-06",
+    "topic": "coordination",
+    "lesson": "transactional-outbox",
+    "type": "ordering",
+    "prompt": "Put the steps of BookShelf's CDC transactional outbox flow in order.",
+    "items": [
+      {
+        "id": "o1",
+        "text": "Orders Service writes both `orders` and `outbox_events` inside one PostgreSQL transaction"
+      },
+      {
+        "id": "o2",
+        "text": "PostgreSQL flushes the committed transaction to its Write-Ahead Log (WAL)"
+      },
+      {
+        "id": "o3",
+        "text": "Debezium reads the WAL entry and routes the payload to Kafka keyed by `aggregate_id`"
+      },
+      {
+        "id": "o4",
+        "text": "Inventory Consumer records `event_id` in `processed_events` and reserves stock in one local transaction"
+      }
+    ],
+    "answer": [
+      "o1",
+      "o2",
+      "o3",
+      "o4"
+    ],
+    "explanation": "Writing state and event atomically first lets Debezium tail committed WAL entries into Kafka, where the consumer applies them idempotently."
+  },
+  {
+    "id": "coordination-07",
+    "topic": "coordination",
+    "lesson": "consensus-and-raft",
+    "type": "single-choice",
+    "prompt": "Why do production Raft clusters (like etcd) almost always deploy 3 or 5 voting nodes rather than 4?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Raft's protocol forbids an even number of nodes from booting"
+      },
+      {
+        "id": "b",
+        "text": "A 4-node cluster cannot tolerate any failures at all"
+      },
+      {
+        "id": "c",
+        "text": "A 4-node cluster still only tolerates 1 crash (quorum is 3) while costing more and waiting on more nodes than a 3-node cluster"
+      },
+      {
+        "id": "d",
+        "text": "A 4-node cluster uses Paxos instead of Raft"
+      }
+    ],
+    "answer": "c",
+    "explanation": "With N=4, majority quorum is ⌊4/2⌋ + 1 = 3, leaving only 1 failure tolerated — identical fault tolerance to N=3 (quorum 2) at higher cost and latency."
+  },
+  {
+    "id": "coordination-08",
+    "topic": "coordination",
+    "lesson": "consensus-and-raft",
+    "type": "match-pair",
+    "prompt": "Match each Raft and consensus concept to its role.",
+    "pairs": [
+      {
+        "id": "m1",
+        "left": "Randomized election timeout",
+        "right": "Prevents followers from starting elections simultaneously and splitting votes"
+      },
+      {
+        "id": "m2",
+        "left": "Leader Completeness",
+        "right": "Voters reject candidates with stale logs so new leaders hold all committed entries"
+      },
+      {
+        "id": "m3",
+        "left": "Multi-Raft",
+        "right": "Scales writes horizontally by running thousands of small independent Raft groups across shards"
+      },
+      {
+        "id": "m4",
+        "left": "FLP impossibility",
+        "right": "Proves no deterministic protocol guarantees both safety and liveness on an asynchronous network with crashes"
+      }
+    ],
+    "explanation": "Raft guarantees safety via majority quorums and Leader Completeness, achieves liveness with randomized timeouts, and scales out with Multi-Raft."
+  },
+  {
+    "id": "coordination-09",
+    "topic": "coordination",
+    "lesson": "distributed-locks-and-leases",
+    "type": "single-choice",
+    "prompt": "Worker A acquires a 30-second distributed lease, freezes for 40 seconds in a GC pause, and wakes up after Worker B has taken over. What prevents Worker A's stale write from corrupting the database?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The database checks a monotonically increasing fencing token and rejects Worker A's lower token"
+      },
+      {
+        "id": "b",
+        "text": "Running a plain `DEL` command on the Redis lock key when Worker A finishes"
+      },
+      {
+        "id": "c",
+        "text": "Synchronizing all worker clocks with NTP every hour"
+      },
+      {
+        "id": "d",
+        "text": "Using a shorter 5-second lease TTL without changing the database"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Because a worker can pause right before sending a write, only the storage server validating a strictly increasing fencing token can reject zombie writes."
+  },
+  {
+    "id": "coordination-10",
+    "topic": "coordination",
+    "lesson": "distributed-locks-and-leases",
+    "type": "fill-blank",
+    "prompt": "A strictly increasing number issued with every new lease acquisition and verified by the storage server to reject stale writes from paused workers is called a ______ ______. (two words)",
+    "answer": [
+      "fencing token",
+      "fencing tokens"
+    ],
+    "explanation": "Fencing tokens move mutual exclusion enforcement to the storage layer, where any write carrying a token lower than the last seen value is rejected."
   }
 ]

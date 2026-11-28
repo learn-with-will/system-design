@@ -3875,5 +3875,240 @@
       "traceparent"
     ],
     "explanation": "The W3C `traceparent` header (`00-<trace-id>-<parent-span-id>-<flags>`) standardizes cross-service trace propagation across languages and vendors."
+  },
+  {
+    "id": "security-01",
+    "topic": "security",
+    "lesson": "defense-in-depth",
+    "type": "single-choice",
+    "prompt": "BookShelf uses random UUIDs for order IDs (`GET /api/v1/orders/<uuid>`), but the backend runs `SELECT * FROM orders WHERE id = $1` without checking `customer_id`. Why is this still a critical IDOR vulnerability?",
+    "options": [
+      {
+        "id": "a",
+        "text": "PostgreSQL cannot index UUID columns securely"
+      },
+      {
+        "id": "b",
+        "text": "UUIDs are rejected by TLS 1.3"
+      },
+      {
+        "id": "c",
+        "text": "UUIDs only make IDs harder to guess; if any UUID leaks in logs, URLs, or support tickets, the unguarded endpoint still exposes another shopper's order"
+      },
+      {
+        "id": "d",
+        "text": "Only integer IDs can be protected by HTTPS"
+      }
+    ],
+    "answer": "c",
+    "explanation": "UUIDs provide obscurity, not authorization — always enforce ownership checks (`WHERE id = $1 AND customer_id = $2`) on the server."
+  },
+  {
+    "id": "security-02",
+    "topic": "security",
+    "lesson": "defense-in-depth",
+    "type": "single-choice",
+    "prompt": "What is the core rule of a Zero Trust network architecture?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Never trust, always verify — authenticate, authorize, and encrypt every request even inside the private VPC"
+      },
+      {
+        "id": "b",
+        "text": "Place a strong perimeter firewall at the edge and allow unrestricted plaintext traffic inside the cluster"
+      },
+      {
+        "id": "c",
+        "text": "Give all internal microservices a shared PostgreSQL superuser account"
+      },
+      {
+        "id": "d",
+        "text": "Disable TLS between backend services to save CPU"
+      }
+    ],
+    "answer": "a",
+    "explanation": "Zero Trust assumes the perimeter can be breached and requires least-privilege network policies, mTLS, and authentication on every internal hop."
+  },
+  {
+    "id": "security-03",
+    "topic": "security",
+    "lesson": "auth-and-oauth",
+    "type": "single-choice",
+    "prompt": "Why is the OAuth 2.0 Implicit Flow deprecated in favor of Authorization Code Flow with PKCE?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Implicit Flow only works with XML payloads"
+      },
+      {
+        "id": "b",
+        "text": "Implicit Flow cannot run over HTTPS"
+      },
+      {
+        "id": "c",
+        "text": "PKCE eliminates the need for an Identity Provider"
+      },
+      {
+        "id": "d",
+        "text": "Implicit Flow returns access tokens directly in browser URL fragments where they leak, whereas Authorization Code + PKCE exchanges a short-lived code with a `code_verifier` over a direct TLS POST"
+      }
+    ],
+    "answer": "d",
+    "explanation": "Returning access tokens in URL fragments exposes them via browser history and redirects; PKCE binds the authorization code to the initiating client's secret `code_verifier`."
+  },
+  {
+    "id": "security-04",
+    "topic": "security",
+    "lesson": "auth-and-oauth",
+    "type": "ordering",
+    "prompt": "Put the steps of the OAuth 2.0 Authorization Code + PKCE flow in order.",
+    "items": [
+      {
+        "id": "a1",
+        "text": "App generates a secret `code_verifier` and computes its SHA-256 `code_challenge`"
+      },
+      {
+        "id": "a2",
+        "text": "App redirects the user to the Identity Provider with `code_challenge`"
+      },
+      {
+        "id": "a3",
+        "text": "User authenticates and the Identity Provider redirects back with a short-lived `auth_code`"
+      },
+      {
+        "id": "a4",
+        "text": "App sends `auth_code` plus original `code_verifier` to `/token` and receives ID and Access Tokens"
+      }
+    ],
+    "answer": [
+      "a1",
+      "a2",
+      "a3",
+      "a4"
+    ],
+    "explanation": "PKCE proves that the same client that started the authorization request is the one exchanging the authorization code at `/token`."
+  },
+  {
+    "id": "security-05",
+    "topic": "security",
+    "lesson": "auth-and-oauth",
+    "type": "match-pair",
+    "prompt": "Match each identity and access concept to its exact role.",
+    "pairs": [
+      {
+        "left": "HTTP 401 Unauthorized",
+        "right": "Authentication failed — caller identity is missing or invalid"
+      },
+      {
+        "left": "HTTP 403 Forbidden",
+        "right": "Authorization failed — caller is known but lacks permission for this action"
+      },
+      {
+        "left": "OAuth 2.0",
+        "right": "Delegated authorization protocol issuing scoped Access Tokens"
+      },
+      {
+        "left": "OpenID Connect (OIDC)",
+        "right": "Authentication layer on top of OAuth 2.0 adding signed ID Tokens"
+      }
+    ],
+    "explanation": "Separating AuthN (401 / OIDC ID Token) from AuthZ (403 / OAuth 2.0 Access Token) keeps identity contracts clean and secure."
+  },
+  {
+    "id": "security-06",
+    "topic": "security",
+    "lesson": "encryption",
+    "type": "single-choice",
+    "prompt": "In KMS envelope encryption, how is a 200 MB BookShelf backup file encrypted efficiently without sending 200 MB to KMS?",
+    "options": [
+      {
+        "id": "a",
+        "text": "KMS downloads the 200 MB file once per day and emails the ciphertext back"
+      },
+      {
+        "id": "b",
+        "text": "The service encrypts the file locally with a symmetric Data Encryption Key (DEK), wraps only the tiny DEK with the KMS master KEK, and stores the wrapped DEK alongside the ciphertext"
+      },
+      {
+        "id": "c",
+        "text": "The service hashes the file with Argon2id instead of encrypting it"
+      },
+      {
+        "id": "d",
+        "text": "The master KEK is exported from KMS and stored in plaintext next to the backup"
+      }
+    ],
+    "answer": "b",
+    "explanation": "Envelope encryption keeps the master KEK safely inside the KMS HSM while letting fast local AES-256-GCM encrypt large payloads with a per-object DEK."
+  },
+  {
+    "id": "security-07",
+    "topic": "security",
+    "lesson": "encryption",
+    "type": "multiple-choice",
+    "prompt": "Which cryptographic practices are correct for protecting BookShelf data? (Select all that apply.)",
+    "options": [
+      {
+        "id": "a",
+        "text": "Hash user passwords with a salted, memory-hard algorithm like Argon2id"
+      },
+      {
+        "id": "b",
+        "text": "Hash user passwords with unsalted SHA-256 so login checks run as fast as possible"
+      },
+      {
+        "id": "c",
+        "text": "Use authenticated encryption like AES-256-GCM with unique nonces for data at rest"
+      },
+      {
+        "id": "d",
+        "text": "Rely solely on disk encryption to block SQL injection from reading sensitive PII"
+      }
+    ],
+    "answer": [
+      "a",
+      "c"
+    ],
+    "explanation": "Argon2id defeats GPU password cracking, and AES-256-GCM provides confidentiality plus tamper detection; unsalted SHA-256 is easily cracked and disk encryption does not stop SQL injection."
+  },
+  {
+    "id": "security-08",
+    "topic": "security",
+    "lesson": "secret-management",
+    "type": "single-choice",
+    "prompt": "How do you rotate a shared webhook signing secret in production without breaking in-flight requests?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Delete the old key immediately and let failed webhooks retry next week"
+      },
+      {
+        "id": "b",
+        "text": "Store the new key as Base64 inside a public GitHub repository"
+      },
+      {
+        "id": "c",
+        "text": "Disable signature verification for 24 hours during deployment"
+      },
+      {
+        "id": "d",
+        "text": "Use dual-key overlap: accept both v1 and v2 on verifiers first, flip signers to v2, wait out the grace window, then revoke v1"
+      }
+    ],
+    "answer": "d",
+    "explanation": "Dual-key overlap ensures zero dropped requests during rollout before safely retiring the old key."
+  },
+  {
+    "id": "security-09",
+    "topic": "security",
+    "lesson": "auth-and-oauth",
+    "type": "fill-blank",
+    "prompt": "What four-letter OAuth 2.0 extension (RFC 7636) binds an authorization code to a client-generated `code_verifier` and hashed `code_challenge` to prevent code interception? ______",
+    "answer": [
+      "PKCE",
+      "pkce"
+    ],
+    "explanation": "PKCE (Proof Key for Code Exchange) protects the Authorization Code flow for SPAs, mobile apps, and web apps alike."
   }
 ]

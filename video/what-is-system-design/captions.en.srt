@@ -1,0 +1,191 @@
+1
+00:00:00,300 --> 00:00:04,725
+Meet BookShelf, an independent bookstore opening its first online store.
+
+2
+00:00:04,975 --> 00:00:09,550
+On day one, the whole site runs on one server, next to one database.
+
+3
+00:00:10,450 --> 00:00:15,000
+Twenty readers browse at the same time, and every page loads in a blink.
+
+4
+00:00:15,900 --> 00:00:20,125
+A month later, a famous author links to BookShelf during a book launch.
+
+5
+00:00:20,375 --> 00:00:23,350
+Five thousand readers arrive in the same minute.
+
+6
+00:00:24,250 --> 00:00:28,825
+Pages hang, checkouts time out, and the database runs out of memory.
+
+7
+00:00:29,075 --> 00:00:33,225
+Cleaning up a single function will not save an overloaded machine.
+
+8
+00:00:34,125 --> 00:00:36,525
+That is a system design problem.
+
+9
+00:00:36,775 --> 00:00:41,034
+System design means choosing and connecting servers, data stores,
+
+10
+00:00:41,034 --> 00:00:46,275
+and network paths, so software stays fast, safe, and easy to change as it grows.
+
+11
+00:00:47,175 --> 00:00:50,650
+On day one, loading a book page crosses three pieces.
+
+12
+00:00:50,900 --> 00:00:53,975
+The browser asks the web server for book forty-two.
+
+13
+00:00:54,225 --> 00:00:56,449
+The server reads it from the database,
+
+14
+00:00:56,449 --> 00:00:59,200
+gets the row back, and sends the reader a page.
+
+15
+00:01:00,100 --> 00:01:02,375
+It's easy to build, but limited.
+
+16
+00:01:02,625 --> 00:01:05,750
+If the server crashes, the whole store goes dark.
+
+17
+00:01:06,000 --> 00:01:09,225
+If the database slows down, checkout stops too.
+
+18
+00:01:09,475 --> 00:01:13,050
+And for readers across an ocean, every click feels slow.
+
+19
+00:01:13,950 --> 00:01:18,019
+As BookShelf grows, you'll split those jobs into focused parts:
+
+20
+00:01:18,019 --> 00:01:19,376
+separate web servers,
+
+21
+00:01:19,376 --> 00:01:23,316
+a fast memory layer for popular books, extra database copies,
+
+22
+00:01:23,316 --> 00:01:25,900
+and background workers for order emails.
+
+23
+00:01:26,800 --> 00:01:29,484
+In Designing Data-Intensive Applications,
+
+24
+00:01:29,484 --> 00:01:33,739
+Martin Kleppmann frames every data system around three qualities:
+
+25
+00:01:33,739 --> 00:01:36,750
+reliability, scalability, and maintainability.
+
+26
+00:01:37,650 --> 00:01:42,300
+Reliability means a system keeps working right even when parts go wrong.
+
+27
+00:01:42,550 --> 00:01:46,233
+And things always go wrong: drives die, cables get cut,
+
+28
+00:01:46,233 --> 00:01:49,850
+bugs slip past tests, and engineers push bad settings.
+
+29
+00:01:50,750 --> 00:01:54,750
+One web server crashing is a fault: a single part breaking.
+
+30
+00:01:55,000 --> 00:01:59,575
+Customers seeing a broken checkout is a failure: users lose the service.
+
+31
+00:01:59,825 --> 00:02:04,875
+Reliable systems use backups and automatic health checks, so faults stay hidden.
+
+32
+00:02:05,775 --> 00:02:09,500
+Human mistakes cause more outages than broken hardware.
+
+33
+00:02:09,750 --> 00:02:13,170
+Reliable teams cut that risk with automated tests,
+
+34
+00:02:13,170 --> 00:02:15,975
+safe staging copies, and quick rollbacks.
+
+35
+00:02:16,875 --> 00:02:21,500
+Scalability is handling growing load, and it's never a yes-or-no label.
+
+36
+00:02:21,750 --> 00:02:24,851
+A design for ten times more catalog reads looks
+
+37
+00:02:24,851 --> 00:02:28,150
+very different from one for ten times more orders.
+
+38
+00:02:28,400 --> 00:02:30,725
+So name the exact number that grows.
+
+39
+00:02:31,625 --> 00:02:35,473
+Maintainability is how easy a system is to run, understand,
+
+40
+00:02:35,473 --> 00:02:39,125
+and change, because most of its cost comes after launch.
+
+41
+00:02:39,375 --> 00:02:41,350
+Can the team keep it healthy?
+
+42
+00:02:41,600 --> 00:02:43,650
+Can a new engineer follow it?
+
+43
+00:02:43,900 --> 00:02:47,025
+Can you add gift cards without rewriting checkout?
+
+44
+00:02:47,925 --> 00:02:52,150
+A classic mistake: building for ten million users on day one.
+
+45
+00:02:52,400 --> 00:02:56,675
+For a twenty-user app, that wastes months and adds new ways to break.
+
+46
+00:02:56,925 --> 00:02:59,750
+Start simple, and leave clean seams to grow.
+
+47
+00:03:00,650 --> 00:03:03,125
+You now know what system design is for.
+
+48
+00:03:03,375 --> 00:03:09,025
+Next, lesson 1.2 separates what a system must do from how well it must do it.

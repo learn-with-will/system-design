@@ -6,6 +6,8 @@ kind: concept
 summary: "Separate features from operational targets, spot the active bottleneck, and weigh every design decision as a trade-off."
 goal: "Classify functional and non-functional requirements, identify the active bottleneck, and explain design choices as trade-offs."
 requires: [what-is-system-design]
+youtube: a2G85v81FpI
+youtubeLength: "3:10"
 aliases: [functional-vs-non-functional-requirements, the-nature-of-trade-offs]
 tags: [requirements, nfr, trade-offs, bottlenecks]
 related: [what-is-system-design, latency-and-throughput, choosing-a-database]

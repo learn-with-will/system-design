@@ -7,7 +7,7 @@ summary: "What system design covers, how a fault differs from a failure, and the
 goal: "Explain what system design is, tell a fault apart from a failure, and apply reliability, scalability, and maintainability."
 requires: []
 youtube: 68BTlyaYUmA
-youtubeLength: "3:10"
+youtubeLength: "3:09"
 aliases: [reliability-scalability-maintainability]
 tags: [fundamentals, architecture, reliability, scalability, maintainability]
 related: [requirements-and-trade-offs, latency-and-throughput, availability-and-slos]

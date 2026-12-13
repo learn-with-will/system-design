@@ -6,6 +6,8 @@ kind: task
 summary: "Replace slow offset queries with cursor pagination and evolve API contracts safely using URI versioning and expand-and-contract."
 goal: "Compare offset and cursor pagination, write a keyset SQL query, and plan non-breaking API version transitions."
 requires: [rest-and-http]
+youtube: "-ehw_8m_HjI"
+youtubeLength: "3:12"
 aliases: []
 tags: [api, pagination, versioning, sql, cursor]
 related: [rest-and-http, relational-databases, graphql]

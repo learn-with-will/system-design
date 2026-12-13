@@ -6,6 +6,8 @@ kind: task
 summary: "Turn daily active users into average QPS, peak QPS, read-to-write ratios, and network bandwidth with clear assumptions."
 goal: "Estimate average QPS, peak QPS, read-to-write ratio, and network bandwidth from daily user assumptions."
 requires: [units-and-latency-numbers]
+youtube: XC2PF5fMDqo
+youtubeLength: "3:20"
 aliases: [estimating-qps-and-bandwidth]
 tags: [estimation, qps, bandwidth, traffic, capacity]
 related: [units-and-latency-numbers, storage-and-memory-estimation, content-delivery-networks]

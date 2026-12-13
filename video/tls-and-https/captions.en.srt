@@ -1,0 +1,207 @@
+1
+00:00:00,300 --> 00:00:05,150
+A customer at a coffee shop enters their password and credit card on BookShelf.
+
+2
+00:00:05,400 --> 00:00:10,663
+Without TLS, plain HTTP sends those bytes unencrypted across every hop,
+
+3
+00:00:10,663 --> 00:00:13,925
+letting anyone snoop or inject fake content.
+
+4
+00:00:14,825 --> 00:00:20,500
+HTTPS is simply HTTP running inside an encrypted TLS tunnel.
+
+5
+00:00:20,750 --> 00:00:23,828
+Transport Layer Security encrypts connections,
+
+6
+00:00:23,828 --> 00:00:27,775
+verifies server identity, and detects tampering in transit.
+
+7
+00:00:28,675 --> 00:00:31,498
+TLS delivers three guarantees together:
+
+8
+00:00:31,498 --> 00:00:34,900
+confidentiality, authentication, and integrity.
+
+9
+00:00:35,150 --> 00:00:40,572
+Confidentiality encrypts traffic so eavesdroppers see only unreadable ciphertext,
+
+10
+00:00:40,572 --> 00:00:43,450
+never passwords, cookies, or order details.
+
+11
+00:00:44,350 --> 00:00:47,225
+Authentication proves server identity.
+
+12
+00:00:47,475 --> 00:00:52,522
+BookShelf presents a digital certificate signed by a trusted Certificate Authority,
+
+13
+00:00:52,522 --> 00:00:57,325
+and the browser checks it belongs to bookshelf dot example and has not expired.
+
+14
+00:00:58,225 --> 00:01:00,475
+Integrity prevents tampering.
+
+15
+00:01:00,725 --> 00:01:04,107
+Cryptographic message authentication codes detect
+
+16
+00:01:04,107 --> 00:01:07,350
+if anyone modifies even a single bit in flight.
+
+17
+00:01:08,250 --> 00:01:12,212
+Older TLS 1.2 needed two round trips after
+
+18
+00:01:12,212 --> 00:01:16,175
+TCP before sending the first HTTP request.
+
+19
+00:01:16,425 --> 00:01:19,460
+TLS 1.3 halves that to one round trip by
+
+20
+00:01:19,460 --> 00:01:22,875
+sending key shares in its very first message.
+
+21
+00:01:23,775 --> 00:01:26,140
+After TCP connects on port 443,
+
+22
+00:01:26,140 --> 00:01:29,572
+the browser sends Client Hello with supported
+
+23
+00:01:29,572 --> 00:01:32,700
+ciphers and a temporary public key share.
+
+24
+00:01:32,950 --> 00:01:37,975
+The server replies with Server Hello, its key share, its certificate, and Finished.
+
+25
+00:01:38,875 --> 00:01:40,857
+Using ephemeral Diffie-Hellman,
+
+26
+00:01:40,857 --> 00:01:46,100
+both sides derive the same symmetric session key without sending it over the wire.
+
+27
+00:01:46,350 --> 00:01:49,905
+The browser finishes, sends an encrypted checkout request,
+
+28
+00:01:49,905 --> 00:01:52,050
+and receives an encrypted response.
+
+29
+00:01:52,950 --> 00:01:57,974
+Asymmetric math proves identity and agrees on a key over public networks,
+
+30
+00:01:57,974 --> 00:01:59,350
+but it is CPU-heavy.
+
+31
+00:01:59,600 --> 00:02:01,284
+Once the handshake finishes,
+
+32
+00:02:01,284 --> 00:02:05,675
+both sides switch to fast symmetric encryption running at gigabit speeds.
+
+33
+00:02:06,575 --> 00:02:11,800
+TLS 1.3 mandates forward secrecy with one-time session keys.
+
+34
+00:02:12,050 --> 00:02:15,515
+Every session creates and discards a temporary key pair,
+
+35
+00:02:15,515 --> 00:02:18,114
+so stealing the server's private key years
+
+36
+00:02:18,114 --> 00:02:20,775
+later still cannot unlock recorded traffic.
+
+37
+00:02:21,675 --> 00:02:27,075
+You might think HTTPS protects data everywhere, including inside your database.
+
+38
+00:02:27,325 --> 00:02:31,375
+Actually, TLS encrypts only in transit over the wire.
+
+39
+00:02:31,625 --> 00:02:34,700
+Once bytes arrive at BookShelf, they are decrypted.
+
+40
+00:02:34,950 --> 00:02:38,600
+Databases and backups need separate encryption at rest.
+
+41
+00:02:39,500 --> 00:02:41,675
+Avoid two certificate traps.
+
+42
+00:02:41,925 --> 00:02:45,667
+Disabling certificate checks in internal services defeats
+
+43
+00:02:45,667 --> 00:02:49,475
+authentication and lets attackers impersonate your server.
+
+44
+00:02:49,725 --> 00:02:53,935
+Letting certificates expire blocks every browser with a warning page,
+
+45
+00:02:53,935 --> 00:02:56,375
+so automate renewals with Let's Encrypt.
+
+46
+00:02:57,275 --> 00:02:59,825
+Also watch cold connection latency.
+
+47
+00:03:00,075 --> 00:03:05,739
+Combining a fresh TCP handshake and TLS 1.3 adds two full round trips,
+
+48
+00:03:05,739 --> 00:03:12,050
+about 300 milliseconds across an ocean, before the first byte of HTML arrives.
+
+49
+00:03:12,950 --> 00:03:15,925
+Your connection is now addressed and encrypted.
+
+50
+00:03:16,175 --> 00:03:19,154
+Next, lesson 3.4, Content delivery networks,
+
+51
+00:03:19,154 --> 00:03:22,471
+shrinks cross-ocean round trips by placing copies
+
+52
+00:03:22,471 --> 00:03:25,450
+of BookShelf's assets close to every reader.

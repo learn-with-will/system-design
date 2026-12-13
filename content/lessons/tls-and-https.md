@@ -6,6 +6,8 @@ kind: concept
 summary: "How TLS 1.3 encrypts traffic, proves server identity with certificates, and guarantees forward secrecy in one round trip."
 goal: "Explain the three guarantees of TLS, trace the TLS 1.3 handshake, and explain hybrid encryption and forward secrecy."
 requires: [dns-resolution]
+youtube: "--CqRmvCfl4"
+youtubeLength: "3:26"
 aliases: []
 tags: [tls, https, security, networking, cryptography]
 related: [ip-tcp-and-udp, dns-resolution, encryption]

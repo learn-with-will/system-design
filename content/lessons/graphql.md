@@ -6,6 +6,8 @@ kind: concept
 summary: "Let clients request exact nested fields in one call, while handling caching, N+1 queries, and query complexity safely."
 goal: "Explain how GraphQL solves over-fetching and under-fetching, prevent N+1 queries with DataLoader, and choose among REST, gRPC, and GraphQL."
 requires: [rpc-and-grpc]
+youtube: pBttOfEVzd8
+youtubeLength: "3:19"
 aliases: [graphql-principles]
 tags: [graphql, api, dataloader, n-plus-one, schema]
 related: [rest-and-http, api-pagination-and-versioning, rpc-and-grpc]

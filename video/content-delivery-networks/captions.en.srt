@@ -1,0 +1,187 @@
+1
+00:00:00,300 --> 00:00:04,102
+BookShelf's 200 kilobyte cover images consume 11.1
+
+2
+00:00:04,102 --> 00:00:07,675
+gigabits per second from Virginia at peak load.
+
+3
+00:00:07,925 --> 00:00:11,668
+A reader in Tokyo pays 200 milliseconds per round trip,
+
+4
+00:00:11,668 --> 00:00:15,275
+and every cold connection needs multiple round trips.
+
+5
+00:00:16,175 --> 00:00:21,225
+You cannot make light move faster through fiber, but you can place copies in Tokyo.
+
+6
+00:00:21,475 --> 00:00:25,701
+A Content Delivery Network is a global network of proxy servers
+
+7
+00:00:25,701 --> 00:00:29,525
+that caches assets and terminates connections near users.
+
+8
+00:00:30,425 --> 00:00:34,291
+Each CDN data center is an edge Point of Presence,
+
+9
+00:00:34,291 --> 00:00:38,775
+or edge pop, often 5 to 15 milliseconds from nearby users.
+
+10
+00:00:39,025 --> 00:00:44,100
+Your origin server still holds the canonical source files behind the CDN.
+
+11
+00:00:45,000 --> 00:00:48,010
+When a Tokyo reader requests a cover image,
+
+12
+00:00:48,010 --> 00:00:52,700
+Anycast DNS routes them to the Tokyo edge pop, 8 milliseconds away.
+
+13
+00:00:52,950 --> 00:00:55,841
+TCP and TLS finish in 16 milliseconds,
+
+14
+00:00:55,841 --> 00:01:00,025
+and the cached cover returns without touching Virginia.
+
+15
+00:01:00,925 --> 00:01:06,357
+For static assets like cover images, CSS, JavaScript bundles, and fonts,
+
+16
+00:01:06,357 --> 00:01:09,978
+a CDN often absorbs 90 to 98 percent of requests
+
+17
+00:01:09,978 --> 00:01:13,675
+and bandwidth before they ever touch your origin.
+
+18
+00:01:14,575 --> 00:01:19,625
+Next, the reader loads personal account data that cannot live in a public cache.
+
+19
+00:01:19,875 --> 00:01:25,350
+Tokyo forwards the request over a warm, already-open backbone link to Virginia.
+
+20
+00:01:25,600 --> 00:01:30,900
+Dynamic calls finish faster because TLS terminated 8 milliseconds away.
+
+21
+00:01:31,800 --> 00:01:36,150
+CDNs and browsers follow HTTP Cache-Control headers.
+
+22
+00:01:36,400 --> 00:01:38,925
+Public lets shared caches store the file.
+
+23
+00:01:39,175 --> 00:01:41,879
+Max-age for one full year keeps it cached,
+
+24
+00:01:41,879 --> 00:01:46,450
+and immutable tells browsers the URL never changes, skipping re-checks.
+
+25
+00:01:47,350 --> 00:01:51,175
+You might think a one-year cache traps users on an old stylesheet.
+
+26
+00:01:51,425 --> 00:01:54,300
+Actually, put a content hash in the filename.
+
+27
+00:01:54,550 --> 00:01:58,181
+A new deploy points the HTML to a brand-new URL that
+
+28
+00:01:58,181 --> 00:02:02,300
+fetches immediately while older cached files stay harmless.
+
+29
+00:02:03,200 --> 00:02:08,525
+Suppose BookShelf launches a bestseller cover across 200 global edge pops.
+
+30
+00:02:08,775 --> 00:02:11,511
+If every pop misses in the same second,
+
+31
+00:02:11,511 --> 00:02:15,300
+200 simultaneous requests hit your origin in Virginia.
+
+32
+00:02:16,200 --> 00:02:21,000
+An origin shield places one regional cache tier in front of your origin.
+
+33
+00:02:21,250 --> 00:02:23,411
+The first miss fills the shield,
+
+34
+00:02:23,411 --> 00:02:26,247
+and the other 199 edge pops fetch from the
+
+35
+00:02:26,247 --> 00:02:29,150
+shield so your origin serves the file once.
+
+36
+00:02:30,050 --> 00:02:32,100
+Avoid three common mistakes.
+
+37
+00:02:32,350 --> 00:02:36,557
+First, never set Cache-Control public on personalized account routes,
+
+38
+00:02:36,557 --> 00:02:40,825
+or a shared edge pop can leak one reader's private address to another.
+
+39
+00:02:41,075 --> 00:02:44,025
+Use Cache-Control private and no-store instead.
+
+40
+00:02:44,925 --> 00:02:48,125
+Second, caching an unversioned stylesheet for a
+
+41
+00:02:48,125 --> 00:02:51,325
+year forces slow manual purges on every deploy.
+
+42
+00:02:51,575 --> 00:02:55,612
+Third, forgetting an origin shield during a viral launch lets
+
+43
+00:02:55,612 --> 00:02:59,450
+hundreds of expiring pops overwhelm a small origin server.
+
+44
+00:03:00,350 --> 00:03:02,375
+You have finished Chapter 3.
+
+45
+00:03:02,625 --> 00:03:06,300
+Next, Chapter 4 begins with REST and HTTP semantics,
+
+46
+00:03:06,300 --> 00:03:09,268
+designing clean API contracts so browsers,
+
+47
+00:03:09,268 --> 00:03:13,650
+mobile apps, and internal services talk to each other cleanly.

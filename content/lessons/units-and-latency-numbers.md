@@ -6,6 +6,8 @@ kind: concept
 summary: "Use powers of two for quick size math, convert bits to bytes, and compare hardware and network speeds by order of magnitude."
 goal: "Convert data units using powers of two, convert between bits and bytes, and compare memory, disk, and network latencies."
 requires: [latency-and-throughput]
+youtube: rPOxiba5sJY
+youtubeLength: "2:59"
 aliases: [powers-of-two-and-data-units, latency-numbers-every-engineer-should-know]
 tags: [estimation, units, latency, hardware, powers-of-two]
 related: [traffic-and-bandwidth-estimation, storage-and-memory-estimation, caching-fundamentals]

@@ -1,0 +1,199 @@
+1
+00:00:00,300 --> 00:00:04,495
+When a reader opens BookShelf, their request crosses Wi-Fi routers,
+
+2
+00:00:04,495 --> 00:00:07,000
+internet providers, and undersea cables.
+
+3
+00:00:07,250 --> 00:00:10,317
+Every network call is unreliable by default:
+
+4
+00:00:10,317 --> 00:00:14,150
+packets can drop, arrive late, or show up out of order.
+
+5
+00:00:15,050 --> 00:00:19,029
+Unlike old telephone lines with one dedicated wire per call,
+
+6
+00:00:19,029 --> 00:00:21,350
+the internet uses packet switching.
+
+7
+00:00:21,600 --> 00:00:24,975
+The Internet Protocol slices data into IP packets,
+
+8
+00:00:24,975 --> 00:00:29,025
+each carrying source and destination addresses plus payload.
+
+9
+00:00:29,925 --> 00:00:33,575
+IP routes each packet best-effort, with no promises.
+
+10
+00:00:33,825 --> 00:00:36,986
+Packets can arrive out of order on different paths,
+
+11
+00:00:36,986 --> 00:00:41,200
+drop when a busy router overflows, or duplicate when a link retries.
+
+12
+00:00:42,100 --> 00:00:45,154
+Every link has a Maximum Transmission Unit,
+
+13
+00:00:45,154 --> 00:00:48,350
+typically 1,500 bytes on the public internet.
+
+14
+00:00:48,600 --> 00:00:51,842
+An IP version four header takes 20 bytes,
+
+15
+00:00:51,842 --> 00:00:55,875
+leaving 1,480 bytes for transport headers and data.
+
+16
+00:00:56,775 --> 00:01:01,475
+BookShelf's checkout cannot afford a missing price digit or scrambled address.
+
+17
+00:01:01,725 --> 00:01:07,077
+TCP builds a reliable, ordered stream using sequence numbers, acknowledgments,
+
+18
+00:01:07,077 --> 00:01:11,675
+checksums, automatic retries, flow control, and congestion control.
+
+19
+00:01:12,575 --> 00:01:16,575
+Before sending web data, TCP runs a three-way handshake.
+
+20
+00:01:16,825 --> 00:01:19,920
+The browser sends Syn, the server replies Syn-Ack,
+
+21
+00:01:19,920 --> 00:01:22,025
+and the browser confirms with Ack.
+
+22
+00:01:22,275 --> 00:01:25,850
+Then it requests book forty-two and gets two hundred OK.
+
+23
+00:01:26,750 --> 00:01:28,950
+Reliability brings two costs.
+
+24
+00:01:29,200 --> 00:01:30,710
+First, setup latency:
+
+25
+00:01:30,710 --> 00:01:33,802
+a fresh TCP connection costs one full round
+
+26
+00:01:33,802 --> 00:01:36,750
+trip before the server sees your request.
+
+27
+00:01:37,000 --> 00:01:42,050
+Across an ocean, that handshake alone takes about 150 milliseconds.
+
+28
+00:01:42,950 --> 00:01:45,275
+Second is head-of-line blocking.
+
+29
+00:01:45,525 --> 00:01:48,422
+Because TCP delivers bytes strictly in order,
+
+30
+00:01:48,422 --> 00:01:51,449
+one dropped packet stalls later arrived packets
+
+31
+00:01:51,449 --> 00:01:54,475
+in a buffer until the missing packet is resent.
+
+32
+00:01:55,375 --> 00:01:58,925
+UDP skips handshakes, reordering, and retries.
+
+33
+00:01:59,175 --> 00:02:04,500
+It sends independent datagrams with an 8-byte header so packets leave immediately.
+
+34
+00:02:04,750 --> 00:02:07,250
+If a packet drops, it stays lost.
+
+35
+00:02:08,150 --> 00:02:13,850
+TCP uses a 20 to 60 byte header for web pages, databases, and email.
+
+36
+00:02:14,100 --> 00:02:19,775
+UDP's 8-byte header powers DNS lookups, voice and video calls, and live games.
+
+37
+00:02:20,675 --> 00:02:25,375
+You might think TCP is always better because losing data sounds bad.
+
+38
+00:02:25,625 --> 00:02:30,800
+Actually, resending a 200 millisecond old audio slice only adds lag.
+
+39
+00:02:31,050 --> 00:02:35,001
+Modern HTTP three runs Quic over UDP to stay reliable
+
+40
+00:02:35,001 --> 00:02:39,175
+without head-of-line blocking between independent files.
+
+41
+00:02:40,075 --> 00:02:42,200
+Avoid two costly mistakes.
+
+42
+00:02:42,450 --> 00:02:46,025
+Never open a fresh TCP connection per request.
+
+43
+00:02:46,275 --> 00:02:49,125
+Reuse open ones with keep-alive and pools.
+
+44
+00:02:49,375 --> 00:02:54,700
+And never use TCP for live video, or one dropped frame freezes the whole stream.
+
+45
+00:02:55,600 --> 00:02:59,650
+Also avoid blocking all ICMP packets at a firewall.
+
+46
+00:02:59,900 --> 00:03:03,622
+Blocking Fragmentation Needed errors breaks Path MTU
+
+47
+00:03:03,622 --> 00:03:07,200
+Discovery and makes large responses hang silently.
+
+48
+00:03:08,100 --> 00:03:10,650
+You now know how packets cross the wire.
+
+49
+00:03:10,900 --> 00:03:15,387
+Next, lesson 3.2 explains how a browser turns a human domain
+
+50
+00:03:15,387 --> 00:03:19,650
+name like bookshelf dot example into a numerical address.

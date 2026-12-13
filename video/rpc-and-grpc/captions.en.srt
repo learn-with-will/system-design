@@ -1,0 +1,211 @@
+1
+00:00:00,300 --> 00:00:04,820
+As BookShelf grows, Checkout calls Inventory, Inventory calls Warehouse,
+
+2
+00:00:04,820 --> 00:00:08,775
+and Shipping calls Notifications thousands of times per second.
+
+3
+00:00:09,025 --> 00:00:13,204
+Sending repeated plain text JSON keys and maintaining manual
+
+4
+00:00:13,204 --> 00:00:17,175
+client wrappers across languages adds overhead and drift.
+
+5
+00:00:18,075 --> 00:00:22,450
+Text-based JSON over REST fits public web clients well.
+
+6
+00:00:22,700 --> 00:00:27,429
+Inside the backend, G-RPC gives internal services strict contracts,
+
+7
+00:00:27,429 --> 00:00:30,675
+compact binary messages, and native streaming.
+
+8
+00:00:31,575 --> 00:00:33,562
+Remote Procedure Call, or RPC,
+
+9
+00:00:33,562 --> 00:00:36,211
+makes calling a remote service look like
+
+10
+00:00:36,211 --> 00:00:39,125
+calling a regular function in your own code.
+
+11
+00:00:39,375 --> 00:00:42,843
+G-RPC is an open-source framework from Google
+
+12
+00:00:42,843 --> 00:00:45,925
+that pairs Protocol Buffers with HTTP 2.
+
+13
+00:00:46,825 --> 00:00:51,650
+Protocol Buffers is a language-neutral schema and binary wire encoding.
+
+14
+00:00:51,900 --> 00:00:56,303
+Instead of repeating field names like order ID in plain text,
+
+15
+00:00:56,303 --> 00:01:01,500
+it assigns integer tags like 1, 2, and 3 and sends compact binary bytes.
+
+16
+00:01:02,400 --> 00:01:07,050
+A BookShelf dot proto contract defines the Order service in one place.
+
+17
+00:01:07,300 --> 00:01:09,959
+It declares a unary call to fetch an order,
+
+18
+00:01:09,959 --> 00:01:13,050
+a server-streaming call for live shipment updates,
+
+19
+00:01:13,050 --> 00:01:15,400
+and messages with numbered field tags.
+
+20
+00:01:16,300 --> 00:01:19,961
+The Protocol Buffers compiler turns that single source
+
+21
+00:01:19,961 --> 00:01:23,893
+of truth into strongly typed client and server code in Go,
+
+22
+00:01:23,893 --> 00:01:27,350
+Java, Python, C sharp, or TypeScript automatically.
+
+23
+00:01:28,250 --> 00:01:33,475
+Running over HTTP 2 brings built-in multiplexing and header compression.
+
+24
+00:01:33,725 --> 00:01:37,024
+Many parallel calls share one TCP connection,
+
+25
+00:01:37,024 --> 00:01:40,250
+and both sides can stream data continuously.
+
+26
+00:01:41,150 --> 00:01:43,375
+That unlocks four call patterns.
+
+27
+00:01:43,625 --> 00:01:46,450
+Unary is one request and one response.
+
+28
+00:01:46,700 --> 00:01:49,625
+Server streaming pushes live order updates.
+
+29
+00:01:49,875 --> 00:01:54,100
+Client streaming uploads a large catalog batch for one response.
+
+30
+00:01:54,350 --> 00:01:58,875
+Bidirectional streaming lets both sides send messages independently.
+
+31
+00:01:59,775 --> 00:02:03,574
+REST uses readable JSON, runs natively in browsers,
+
+32
+00:02:03,574 --> 00:02:07,000
+and debugs easily with curl and browser tools.
+
+33
+00:02:07,250 --> 00:02:09,826
+G-RPC uses binary Protocol Buffers,
+
+34
+00:02:09,826 --> 00:02:13,432
+requires a dot proto contract and generated code,
+
+35
+00:02:13,432 --> 00:02:17,700
+supports native streaming, and needs G-RPC tools to debug.
+
+36
+00:02:18,600 --> 00:02:22,700
+You might think G-RPC is strictly better and belongs everywhere.
+
+37
+00:02:22,950 --> 00:02:26,750
+Actually, browsers cannot speak raw G-RPC without a proxy,
+
+38
+00:02:26,750 --> 00:02:31,075
+and binary payloads are harder for external developers to inspect.
+
+39
+00:02:31,325 --> 00:02:35,750
+Most teams expose REST publicly and use G-RPC internally.
+
+40
+00:02:36,650 --> 00:02:38,700
+Avoid three common mistakes.
+
+41
+00:02:38,950 --> 00:02:42,050
+First, never renumber an existing field tag.
+
+42
+00:02:42,300 --> 00:02:44,742
+Tags are the binary keys on the wire,
+
+43
+00:02:44,742 --> 00:02:49,625
+so changing order ID from 1 to 4 breaks every deployed client immediately.
+
+44
+00:02:49,875 --> 00:02:52,600
+Mark removed numbers reserved instead.
+
+45
+00:02:53,500 --> 00:02:56,994
+Second, skip G-RPC for public third-party APIs,
+
+46
+00:02:56,994 --> 00:03:02,050
+because partners expect JSON they can test with curl in ten seconds.
+
+47
+00:03:02,300 --> 00:03:04,916
+Third, use Layer 7 load balancing,
+
+48
+00:03:04,916 --> 00:03:09,302
+because HTTP 2 multiplexes calls onto one TCP connection,
+
+49
+00:03:09,302 --> 00:03:14,150
+so a connection-level balancer sends all traffic to one server.
+
+50
+00:03:15,050 --> 00:03:19,675
+You now know how REST and G-RPC divide public and internal traffic.
+
+51
+00:03:19,925 --> 00:03:21,837
+Next, lesson 4.4, GraphQL,
+
+52
+00:03:21,837 --> 00:03:25,220
+covers a third style where clients ask for the
+
+53
+00:03:25,220 --> 00:03:28,750
+exact nested fields they want in one round trip.

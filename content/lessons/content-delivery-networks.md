@@ -6,6 +6,8 @@ kind: concept
 summary: "Serve static files and accelerate dynamic requests from edge locations close to users while shielding your origin servers."
 goal: "Explain how a CDN cuts latency and origin bandwidth using edge PoPs, cache headers, content hashing, and origin shields."
 requires: [tls-and-https]
+youtube: O3t5lxBqAXI
+youtubeLength: "3:14"
 aliases: []
 tags: [cdn, edge, caching, networking, performance]
 related: [dns-resolution, tls-and-https, caching-fundamentals]

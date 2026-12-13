@@ -1,0 +1,203 @@
+1
+00:00:00,300 --> 00:00:05,050
+BookShelf's executives ask: can we make checkout one hundred percent available?
+
+2
+00:00:05,300 --> 00:00:09,175
+Nothing on the internet stays up one hundred percent of the time.
+
+3
+00:00:09,425 --> 00:00:14,800
+Networks drop packets, data centers lose power, and updates occasionally go wrong.
+
+4
+00:00:15,700 --> 00:00:20,075
+Chasing that last fraction costs a fortune and freezes new features.
+
+5
+00:00:20,325 --> 00:00:24,558
+Instead, smart teams pick a realistic target and manage a budget
+
+6
+00:00:24,558 --> 00:00:28,725
+for failure with availability nines and Google's SRE framework.
+
+7
+00:00:29,625 --> 00:00:33,925
+Availability is the share of time, or valid requests, that succeed.
+
+8
+00:00:34,175 --> 00:00:38,000
+In time form, divide uptime by uptime plus downtime.
+
+9
+00:00:38,250 --> 00:00:41,988
+For web services, counting successful requests over valid
+
+10
+00:00:41,988 --> 00:00:45,725
+requests reflects user experience far better than a ping.
+
+11
+00:00:46,625 --> 00:00:51,900
+Every extra nine cuts downtime tenfold and demands a stronger architecture.
+
+12
+00:00:52,150 --> 00:00:55,375
+Two nines allows three point six five days a year.
+
+13
+00:00:55,625 --> 00:00:58,570
+Three nines gives eight point seven seven hours,
+
+14
+00:00:58,570 --> 00:01:03,600
+four nines fifty-two point six minutes, and five nines five point two six minutes.
+
+15
+00:01:04,500 --> 00:01:07,105
+You might think three nines to four nines
+
+16
+00:01:07,105 --> 00:01:09,900
+is a tiny zero point zero nine percent gain.
+
+17
+00:01:10,150 --> 00:01:14,975
+Actually, it cuts yearly downtime tenfold, to fifty-two point six minutes.
+
+18
+00:01:15,225 --> 00:01:19,250
+One ten-minute bad deploy uses almost a fifth of your year.
+
+19
+00:01:20,150 --> 00:01:22,123
+An SLI measures user behavior,
+
+20
+00:01:22,123 --> 00:01:26,925
+like checkout succeeding without errors under three hundred milliseconds.
+
+21
+00:01:27,175 --> 00:01:29,410
+An SLO sets your internal target,
+
+22
+00:01:29,410 --> 00:01:33,000
+like ninety-nine point nine percent over thirty days.
+
+23
+00:01:33,250 --> 00:01:37,550
+An SLA is your customer contract, with penalties or credits.
+
+24
+00:01:38,450 --> 00:01:41,769
+Always set your SLA looser than your internal SLO,
+
+25
+00:01:41,769 --> 00:01:46,150
+like ninety-nine point five percent versus ninety-nine point nine.
+
+26
+00:01:46,400 --> 00:01:51,000
+That buffer lets your team fix trouble before breaking a customer contract.
+
+27
+00:01:51,900 --> 00:01:55,367
+Your error budget is the failure your SLO permits:
+
+28
+00:01:55,367 --> 00:01:57,725
+one hundred percent minus the SLO.
+
+29
+00:01:57,975 --> 00:02:00,040
+At ninety-nine point nine percent,
+
+30
+00:02:00,040 --> 00:02:03,685
+thirty days allow forty-three point two minutes of downtime,
+
+31
+00:02:03,685 --> 00:02:06,175
+or one thousand bad requests per million.
+
+32
+00:02:07,075 --> 00:02:10,525
+The error budget turns reliability into a clear rule.
+
+33
+00:02:10,775 --> 00:02:13,620
+With over half left, ship features normally;
+
+34
+00:02:13,620 --> 00:02:16,400
+below twenty percent, review risky changes.
+
+35
+00:02:16,650 --> 00:02:20,325
+When it hits zero, pause launches and fix reliability.
+
+36
+00:02:21,225 --> 00:02:23,879
+Suppose checkout calls Inventory, Payment,
+
+37
+00:02:23,879 --> 00:02:28,175
+and Order storage in series, each at ninety-nine point nine percent.
+
+38
+00:02:28,425 --> 00:02:29,899
+Multiply them together,
+
+39
+00:02:29,899 --> 00:02:34,258
+and composite availability drops to ninety-nine point seven percent:
+
+40
+00:02:34,258 --> 00:02:35,925
+three times more downtime.
+
+41
+00:02:36,825 --> 00:02:39,679
+To hit ninety-nine point nine percent overall,
+
+42
+00:02:39,679 --> 00:02:43,775
+critical dependencies need higher availability or a fallback path.
+
+43
+00:02:44,025 --> 00:02:46,447
+Never set a one hundred percent SLO:
+
+44
+00:02:46,447 --> 00:02:50,350
+zero budget means one dropped packet blocks every release.
+
+45
+00:02:51,250 --> 00:02:55,075
+Page on error-budget burn rate, not raw CPU spikes.
+
+46
+00:02:55,325 --> 00:03:01,150
+A server at ninety percent CPU serving fast two hundred responses is not an outage.
+
+47
+00:03:01,400 --> 00:03:05,925
+A server at five percent CPU returning five hundred errors is.
+
+48
+00:03:06,825 --> 00:03:08,775
+You have finished Chapter 1.
+
+49
+00:03:09,025 --> 00:03:14,134
+Next, Chapter 2 begins with lesson 2.1, Data units and latency numbers,
+
+50
+00:03:14,134 --> 00:03:17,804
+on back-of-the-envelope estimation to size traffic,
+
+51
+00:03:17,804 --> 00:03:20,250
+storage, and memory before coding.

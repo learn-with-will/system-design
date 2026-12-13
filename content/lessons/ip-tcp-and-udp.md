@@ -6,6 +6,8 @@ kind: concept
 summary: "How the internet breaks data into best-effort IP packets, and how TCP and UDP trade delivery guarantees for speed."
 goal: "Explain best-effort IP packet delivery and choose between reliable TCP streams and lightweight UDP datagrams."
 requires: [units-and-latency-numbers]
+youtube: 4bcofR9k71Q
+youtubeLength: "3:20"
 aliases: [packets-and-the-ip-layer, tcp-vs-udp]
 tags: [networking, ip, tcp, udp, packets]
 related: [dns-resolution, tls-and-https, rest-and-http]

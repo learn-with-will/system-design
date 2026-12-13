@@ -1,0 +1,187 @@
+1
+00:00:00,300 --> 00:00:03,180
+BookShelf's catalog holds 500,000 books,
+
+2
+00:00:03,180 --> 00:00:08,725
+so returning an entire table in one response crashes servers and mobile apps.
+
+3
+00:00:08,975 --> 00:00:11,598
+Meanwhile, older mobile apps stay on phones
+
+4
+00:00:11,598 --> 00:00:14,525
+for months and break overnight if fields change.
+
+5
+00:00:15,425 --> 00:00:20,175
+Pagination splits large lists into fixed-size pages across requests.
+
+6
+00:00:20,425 --> 00:00:24,796
+Offset pagination starts simple with limit 20 and offset 40,
+
+7
+00:00:24,796 --> 00:00:30,625
+but at offset 500,000 the database scans and discards half a million rows first.
+
+8
+00:00:31,525 --> 00:00:34,300
+Active tables also hit data drift.
+
+9
+00:00:34,550 --> 00:00:38,525
+While a reader views page 1, a new review arrives at the top.
+
+10
+00:00:38,775 --> 00:00:43,700
+Every row shifts down by one, so page 2 repeats page 1's last review.
+
+11
+00:00:44,600 --> 00:00:47,973
+Cursor pagination fixes both problems by remembering
+
+12
+00:00:47,973 --> 00:00:51,475
+the last item seen instead of counting from the start.
+
+13
+00:00:51,725 --> 00:00:54,472
+An opaque bookmark points to that record's
+
+14
+00:00:54,472 --> 00:00:57,350
+indexed position for fast, drift-free pages.
+
+15
+00:00:58,250 --> 00:01:00,975
+Each approach trades off one capability.
+
+16
+00:01:01,225 --> 00:01:04,947
+Offset pagination lets readers jump straight to page 42,
+
+17
+00:01:04,947 --> 00:01:08,537
+while cursor pagination trades page jumps for next and
+
+18
+00:01:08,537 --> 00:01:12,525
+previous navigation that stays fast and stable at any depth.
+
+19
+00:01:13,425 --> 00:01:17,425
+You might think sorting by timestamp alone is enough for a cursor.
+
+20
+00:01:17,675 --> 00:01:21,325
+Actually, two reviews can share the exact same timestamp.
+
+21
+00:01:21,575 --> 00:01:26,700
+Always include a unique tie-breaker like the record ID so rows are never skipped.
+
+22
+00:01:27,600 --> 00:01:29,218
+For book 42's reviews,
+
+23
+00:01:29,218 --> 00:01:34,000
+replace the offset scan with a keyset filter on timestamp and ID,
+
+24
+00:01:34,000 --> 00:01:36,575
+returning an opaque base 64 cursor.
+
+25
+00:01:36,825 --> 00:01:41,575
+Page 1 and page 25,000 take the same millisecond lookup.
+
+26
+00:01:42,475 --> 00:01:45,975
+Evolving API contracts requires the same care.
+
+27
+00:01:46,225 --> 00:01:50,050
+Adding a new optional JSON field is usually safe.
+
+28
+00:01:50,300 --> 00:01:53,749
+Removing a field, renaming price cents to amount cents,
+
+29
+00:01:53,749 --> 00:01:57,700
+or changing a number into a string breaks existing mobile apps.
+
+30
+00:01:58,600 --> 00:02:03,230
+When a major redesign is unavoidable, version explicitly in the path,
+
+31
+00:02:03,230 --> 00:02:06,250
+like API version 1 books and version 2 books.
+
+32
+00:02:06,500 --> 00:02:10,725
+Explicit paths are easy to route, log, cache, and deprecate.
+
+33
+00:02:11,625 --> 00:02:16,100
+To avoid unnecessary version bumps, use expand and contract.
+
+34
+00:02:16,350 --> 00:02:20,275
+First expand by adding the new field alongside the old one.
+
+35
+00:02:20,525 --> 00:02:22,975
+Next migrate clients to the new field.
+
+36
+00:02:23,225 --> 00:02:26,750
+Finally contract once zero clients read the old field.
+
+37
+00:02:27,650 --> 00:02:29,925
+Avoid two pagination mistakes.
+
+38
+00:02:30,175 --> 00:02:33,451
+Never expose raw SQL columns in cursor URLs,
+
+39
+00:02:33,451 --> 00:02:36,875
+or clients craft cursors and break on renames.
+
+40
+00:02:37,125 --> 00:02:40,425
+Never allow unbounded limits like one million.
+
+41
+00:02:40,675 --> 00:02:44,275
+Instead, cap limits on the server, such as 100.
+
+42
+00:02:45,175 --> 00:02:48,925
+And never break an existing version 1 response in place.
+
+43
+00:02:49,175 --> 00:02:52,217
+Old mobile app builds stay active for months,
+
+44
+00:02:52,217 --> 00:02:56,475
+so evolve fields with expand and contract or release version 2.
+
+45
+00:02:57,375 --> 00:03:02,000
+Your public HTTP endpoints now handle scale and change cleanly.
+
+46
+00:03:02,250 --> 00:03:06,023
+Next, lesson 4.3, RPC and G-R-P-C, looks at fast,
+
+47
+00:03:06,023 --> 00:03:11,875
+strongly typed binary contracts built for internal service-to-service calls.

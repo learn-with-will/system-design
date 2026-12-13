@@ -6,6 +6,8 @@ kind: task
 summary: "Model resources with noun URLs, pick accurate HTTP status codes, and respect RFC 9110 safe and idempotent method rules."
 goal: "Design noun-based REST endpoints, choose accurate HTTP status codes, and classify safe versus idempotent HTTP methods."
 requires: [content-delivery-networks]
+youtube: V3RqjZElDMU
+youtubeLength: "3:19"
 aliases: [rest-and-resource-modeling]
 tags: [api, rest, http, idempotency, rfc-9110]
 related: [api-pagination-and-versioning, rpc-and-grpc, graphql, idempotency-keys]

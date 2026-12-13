@@ -6,6 +6,8 @@ kind: concept
 summary: "How gRPC pairs binary Protocol Buffers with HTTP/2 streaming for fast, strongly typed internal service calls."
 goal: "Explain how RPC and gRPC work, define a Protocol Buffers contract, and decide when gRPC fits better than REST."
 requires: [rest-and-http]
+youtube: JqutPvJ2qdA
+youtubeLength: "3:29"
 aliases: []
 tags: [rpc, grpc, protobuf, http2, api]
 related: [rest-and-http, graphql, monoliths-and-microservices]

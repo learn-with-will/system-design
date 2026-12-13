@@ -6,6 +6,8 @@ kind: concept
 summary: "Tell latency apart from throughput, apply Little's Law, and use p95 and p99 percentiles instead of misleading averages."
 goal: "Distinguish latency from throughput, relate them with Little's Law, and explain why tail percentiles matter more than averages."
 requires: [requirements-and-trade-offs]
+youtube: Hd4VweA2P4c
+youtubeLength: "3:14"
 aliases: [latency-vs-throughput, tail-latency-and-percentiles]
 tags: [latency, throughput, percentiles, performance]
 related: [requirements-and-trade-offs, availability-and-slos, units-and-latency-numbers]

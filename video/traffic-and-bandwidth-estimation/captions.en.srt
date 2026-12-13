@@ -1,0 +1,183 @@
+1
+00:00:00,300 --> 00:00:03,950
+BookShelf has grown to ten million daily active users.
+
+2
+00:00:04,200 --> 00:00:06,895
+Before adding servers or picking a hosting plan,
+
+3
+00:00:06,895 --> 00:00:11,500
+you need to know how many requests hit per second and how much bandwidth they use.
+
+4
+00:00:12,400 --> 00:00:16,550
+Daily active users counts distinct visitors on a given day.
+
+5
+00:00:16,800 --> 00:00:21,748
+Every estimate follows four steps: start from users, count daily actions,
+
+6
+00:00:21,748 --> 00:00:26,425
+find average and peak QPS, then compute bandwidth in bits per second.
+
+7
+00:00:27,325 --> 00:00:31,325
+First, split reads like browsing from writes like placing orders.
+
+8
+00:00:31,575 --> 00:00:35,228
+Divide by eighty-six thousand four hundred seconds in a day,
+
+9
+00:00:35,228 --> 00:00:39,550
+or round to one hundred thousand for quick math within fifteen percent.
+
+10
+00:00:40,450 --> 00:00:44,600
+You might think average QPS tells you how many servers to buy.
+
+11
+00:00:44,850 --> 00:00:49,250
+Actually, servers sized for average crash every afternoon rush hour.
+
+12
+00:00:49,500 --> 00:00:55,050
+Multiply average by two to three times daily, or five to ten times for flash sales.
+
+13
+00:00:55,950 --> 00:00:59,200
+The read-to-write ratio hints at your architecture.
+
+14
+00:00:59,450 --> 00:01:03,575
+Read-heavy catalogs need fast memory copies and edge servers.
+
+15
+00:01:03,825 --> 00:01:06,521
+Balanced chat apps need quick reads and writes,
+
+16
+00:01:06,521 --> 00:01:09,275
+while write-heavy logs batch append-only writes.
+
+17
+00:01:10,175 --> 00:01:13,925
+Let's size BookShelf at ten million daily active users.
+
+18
+00:01:14,175 --> 00:01:18,650
+Assume twenty page views per user, and one percent placing one order.
+
+19
+00:01:18,900 --> 00:01:22,581
+Pages average fifty kilobytes, cover images two hundred,
+
+20
+00:01:22,581 --> 00:01:26,525
+with three times read peak and five times flash-sale orders.
+
+21
+00:01:27,425 --> 00:01:32,300
+Ten million users times twenty views gives two hundred million daily reads.
+
+22
+00:01:32,550 --> 00:01:38,009
+Divide by eighty-six thousand four hundred for 2,315 average QPS,
+
+23
+00:01:38,009 --> 00:01:40,025
+or two thousand quickly.
+
+24
+00:01:40,275 --> 00:01:44,050
+Times three hits about seven thousand peak reads per second.
+
+25
+00:01:44,950 --> 00:01:48,397
+One hundred thousand daily orders divided by
+
+26
+00:01:48,397 --> 00:01:52,550
+eighty-six thousand four hundred is 1.16 average QPS.
+
+27
+00:01:52,800 --> 00:01:57,460
+Times five for flash sales is 5.8, about six peak writes per second,
+
+28
+00:01:57,460 --> 00:02:00,750
+making BookShelf two thousand to one read-heavy.
+
+29
+00:02:01,650 --> 00:02:05,425
+Now compute peak outgoing bandwidth for text pages alone.
+
+30
+00:02:05,675 --> 00:02:10,182
+Multiply 6,944 peak requests per second by
+
+31
+00:02:10,182 --> 00:02:15,225
+fifty kilobytes for 347.2 megabytes per second.
+
+32
+00:02:15,475 --> 00:02:20,125
+Multiply by eight for bits, giving about 2.8 gigabits per second.
+
+33
+00:02:21,025 --> 00:02:26,691
+Serving two hundred kilobyte cover images yourself adds 1.39 gigabytes,
+
+34
+00:02:26,691 --> 00:02:28,925
+or 11.1 gigabits per second.
+
+35
+00:02:29,175 --> 00:02:31,832
+One database easily handles six writes,
+
+36
+00:02:31,832 --> 00:02:36,125
+while heavy reads and image traffic call for a CDN and caching.
+
+37
+00:02:37,025 --> 00:02:39,525
+Avoid two common estimation traps.
+
+38
+00:02:39,775 --> 00:02:41,216
+Never hide assumptions,
+
+39
+00:02:41,216 --> 00:02:45,100
+since different page sizes put two engineers five times apart.
+
+40
+00:02:45,350 --> 00:02:51,950
+Never lump seven thousand reads and six writes into 7,006 QPS, hiding the workload.
+
+41
+00:02:52,850 --> 00:02:55,525
+Never skip multiplying bytes by eight.
+
+42
+00:02:55,775 --> 00:03:00,182
+Reporting 347 megabytes per second as 347 megabits
+
+43
+00:03:00,182 --> 00:03:04,500
+per second underestimates your network eightfold.
+
+44
+00:03:04,750 --> 00:03:09,500
+Always plan for three to five times peak, not the 24-hour average.
+
+45
+00:03:10,400 --> 00:03:12,950
+You can now size traffic and bandwidth.
+
+46
+00:03:13,200 --> 00:03:19,450
+Next, lesson 2.3 estimates multi-year disk storage and memory needs for BookShelf.

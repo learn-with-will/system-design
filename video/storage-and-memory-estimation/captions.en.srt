@@ -1,0 +1,195 @@
+1
+00:00:00,300 --> 00:00:03,981
+BookShelf stores one hundred thousand new orders every day,
+
+2
+00:00:03,981 --> 00:00:07,100
+plus five hundred thousand books and cover images.
+
+3
+00:00:07,350 --> 00:00:08,800
+Count only raw row size,
+
+4
+00:00:08,800 --> 00:00:12,425
+and you will run out of disk space far earlier than planned.
+
+5
+00:00:13,325 --> 00:00:18,300
+Raw user data is often less than half of the disk space you need in production.
+
+6
+00:00:18,550 --> 00:00:23,200
+You also need to know how much expensive RAM keeps popular pages fast.
+
+7
+00:00:24,100 --> 00:00:26,475
+A storage estimate has four parts.
+
+8
+00:00:26,725 --> 00:00:30,525
+First, daily writes times item size gives raw daily growth.
+
+9
+00:00:30,775 --> 00:00:36,250
+Second, add twenty to fifty percent for row headers, timestamps, and lookup indexes.
+
+10
+00:00:37,150 --> 00:00:40,575
+Third, multiply by three hundred sixty-five times three
+
+11
+00:00:40,575 --> 00:00:43,875
+to five retention years for legal rules and receipts.
+
+12
+00:00:44,125 --> 00:00:48,833
+Fourth, multiply by three copies so a dead disk never loses orders,
+
+13
+00:00:48,833 --> 00:00:51,925
+often tripling or quadrupling raw estimates.
+
+14
+00:00:52,825 --> 00:00:54,930
+You rarely need all data in RAM,
+
+15
+00:00:54,930 --> 00:00:58,350
+only the hot working set read or written frequently.
+
+16
+00:00:58,600 --> 00:01:02,319
+Roughly twenty percent of items get eighty percent of reads,
+
+17
+00:01:02,319 --> 00:01:04,675
+while ten-year-old titles rarely open.
+
+18
+00:01:05,575 --> 00:01:10,425
+You might think one terabyte on disk needs one terabyte of RAM to stay fast.
+
+19
+00:01:10,675 --> 00:01:14,382
+Actually, keeping the hot twenty percent of active data in
+
+20
+00:01:14,382 --> 00:01:18,025
+memory absorbs most reads at a tiny fraction of the cost.
+
+21
+00:01:18,925 --> 00:01:24,275
+Storage tiering sorts data by age instead of paying for fast SSDs forever.
+
+22
+00:01:24,525 --> 00:01:28,800
+Hot data under thirty days lives in RAM and fast SSDs.
+
+23
+00:01:29,050 --> 00:01:34,210
+Warm history from one to twelve months uses standard SSD or object storage,
+
+24
+00:01:34,210 --> 00:01:37,925
+and cold archives past one year move to cheap storage.
+
+25
+00:01:38,825 --> 00:01:41,175
+Now let's size BookShelf's orders.
+
+26
+00:01:41,425 --> 00:01:45,538
+One hundred thousand daily orders at one point five kilobytes raw
+
+27
+00:01:45,538 --> 00:01:49,714
+plus thirty-three percent index overhead equal two kilobytes each:
+
+28
+00:01:49,714 --> 00:01:53,700
+two hundred megabytes a day, or seventy-three gigabytes a year.
+
+29
+00:01:54,600 --> 00:01:58,600
+Five years of orders grow to three hundred sixty-five gigabytes.
+
+30
+00:01:58,850 --> 00:02:03,208
+Three copies multiply that to one thousand ninety-five gigabytes,
+
+31
+00:02:03,208 --> 00:02:07,700
+about one point one terabytes, fitting easily on modest SSD drives.
+
+32
+00:02:08,600 --> 00:02:11,191
+Five hundred thousand covers at two hundred
+
+33
+00:02:11,191 --> 00:02:13,963
+kilobytes each need one hundred gigabytes raw,
+
+34
+00:02:13,963 --> 00:02:16,675
+or three hundred gigabytes with three copies.
+
+35
+00:02:16,925 --> 00:02:21,325
+Storing images in order tables bloats backups and slows queries,
+
+36
+00:02:21,325 --> 00:02:24,350
+so use object storage and save only the URL.
+
+37
+00:02:25,250 --> 00:02:27,600
+Now size BookShelf's hot memory.
+
+38
+00:02:27,850 --> 00:02:32,933
+The top twenty percent is one hundred thousand books at four kilobytes of metadata,
+
+39
+00:02:32,933 --> 00:02:34,525
+or four hundred megabytes.
+
+40
+00:02:34,775 --> 00:02:37,683
+Add two million active carts at two kilobytes,
+
+41
+00:02:37,683 --> 00:02:41,350
+taking four gigabytes, totaling four point four gigabytes.
+
+42
+00:02:42,250 --> 00:02:45,100
+Never provision RAM with zero headroom.
+
+43
+00:02:45,350 --> 00:02:48,925
+Memory holds overhead, connection buffers, and spikes.
+
+44
+00:02:49,175 --> 00:02:52,563
+Leave at least two times headroom above your working set,
+
+45
+00:02:52,563 --> 00:02:55,475
+so BookShelf provisions sixteen gigabytes of RAM.
+
+46
+00:02:56,375 --> 00:02:58,350
+You have finished Chapter 2.
+
+47
+00:02:58,600 --> 00:03:03,163
+Next, Chapter 3 starts with lesson 3.1, IP packets, TCP and UDP,
+
+48
+00:03:03,163 --> 00:03:07,583
+following a BookShelf request across the internet from network
+
+49
+00:03:07,583 --> 00:03:11,575
+packets and name lookups to encryption and edge servers.

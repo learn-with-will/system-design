@@ -6,6 +6,8 @@ kind: task
 summary: "Calculate downtime budgets from availability nines, define SLIs, SLOs, SLAs, and error budgets, and compute serial availability."
 goal: "Calculate downtime from availability nines, define an SLI, SLO, SLA, and error budget, and compute composite availability."
 requires: [latency-and-throughput]
+youtube: RDL2x-O5O4Y
+youtubeLength: "3:20"
 aliases: [availability-and-the-nines, sli-slo-and-sla]
 tags: [availability, sre, sli, slo, sla, error-budget]
 related: [latency-and-throughput, failure-domains-and-spofs, observability-fundamentals]

@@ -6,6 +6,8 @@ kind: task
 summary: "Estimate multi-year disk needs including index overhead and extra copies, and size memory for the hot 20% working set."
 goal: "Calculate multi-year disk storage with overhead and copies, and size memory using the 80/20 rule."
 requires: [traffic-and-bandwidth-estimation]
+youtube: HgAhq8tz0Ms
+youtubeLength: "3:12"
 aliases: [estimating-storage-and-memory]
 tags: [estimation, storage, memory, capacity, working-set]
 related: [units-and-latency-numbers, traffic-and-bandwidth-estimation, caching-fundamentals]

@@ -1,0 +1,199 @@
+1
+00:00:00,300 --> 00:00:05,350
+BookShelf's monitoring chart shows an average book-page load of forty milliseconds.
+
+2
+00:00:05,600 --> 00:00:08,200
+The team thinks the site is blazing fast.
+
+3
+00:00:08,450 --> 00:00:13,275
+Yet support tickets keep arriving: checkout froze for almost a full second.
+
+4
+00:00:14,175 --> 00:00:19,325
+To see what customers actually feel, start by telling latency and throughput apart.
+
+5
+00:00:19,575 --> 00:00:22,475
+Latency is how long one request takes.
+
+6
+00:00:22,725 --> 00:00:26,675
+Throughput is how many requests the system finishes per second.
+
+7
+00:00:27,575 --> 00:00:32,240
+Think of a highway: a sports car gets two people across town in ten minutes,
+
+8
+00:00:32,240 --> 00:00:34,450
+with low latency and low throughput.
+
+9
+00:00:34,700 --> 00:00:39,150
+A city bus takes twenty-five minutes, but carries fifty people at once.
+
+10
+00:00:40,050 --> 00:00:43,175
+Software shows the same trade-off when you batch work.
+
+11
+00:00:43,425 --> 00:00:47,700
+Saving one event takes two milliseconds at five hundred a second.
+
+12
+00:00:47,950 --> 00:00:51,603
+Batch five thousand, and throughput jumps to ten thousand,
+
+13
+00:00:51,603 --> 00:00:54,500
+while wait rises to five hundred milliseconds.
+
+14
+00:00:55,400 --> 00:00:58,907
+Little's Law links throughput and latency to concurrency:
+
+15
+00:00:58,907 --> 00:01:01,675
+the requests active at the exact same moment.
+
+16
+00:01:01,925 --> 00:01:03,961
+At a thousand requests a second,
+
+17
+00:01:03,961 --> 00:01:08,225
+a hundred-millisecond response means a hundred concurrent requests.
+
+18
+00:01:09,125 --> 00:01:13,164
+When a slow query stretches latency ten times, to one second,
+
+19
+00:01:13,164 --> 00:01:16,475
+the server holds a thousand open requests at once.
+
+20
+00:01:16,725 --> 00:01:22,325
+Memory fills up, connection pools run dry, and waiting time explodes near full load.
+
+21
+00:01:23,225 --> 00:01:25,600
+Averages bury slow outliers.
+
+22
+00:01:25,850 --> 00:01:30,350
+Take ten BookShelf requests: nine finish in thirty milliseconds or less,
+
+23
+00:01:30,350 --> 00:01:33,475
+while one customer waits eight hundred thirty-six.
+
+24
+00:01:33,725 --> 00:01:38,650
+The average is a hundred milliseconds, matching nobody's real experience.
+
+25
+00:01:39,550 --> 00:01:41,525
+Percentiles tell the truth.
+
+26
+00:01:41,775 --> 00:01:46,700
+The median, p50, is nineteen milliseconds: half faster, half slower.
+
+27
+00:01:46,950 --> 00:01:51,800
+Both p95 and p99 show tail latency, the slowest slice.
+
+28
+00:01:52,050 --> 00:01:54,938
+A p99 of three hundred twenty milliseconds
+
+29
+00:01:54,938 --> 00:01:57,825
+means one percent of requests take longer.
+
+30
+00:01:58,725 --> 00:02:02,475
+You might think only one percent of users feel p99.
+
+31
+00:02:02,725 --> 00:02:05,600
+Actually, your best customers feel it most.
+
+32
+00:02:05,850 --> 00:02:08,259
+A shopper with twenty items in their cart
+
+33
+00:02:08,259 --> 00:02:10,961
+triggers heavier queries and dozens of clicks,
+
+34
+00:02:10,961 --> 00:02:12,900
+making a slow hit almost certain.
+
+35
+00:02:13,800 --> 00:02:16,575
+Parallel calls make tail latency worse.
+
+36
+00:02:16,825 --> 00:02:20,082
+BookShelf's homepage calls four services at once:
+
+37
+00:02:20,082 --> 00:02:22,675
+account, catalog, pricing, and reviews.
+
+38
+00:02:22,925 --> 00:02:25,881
+Three finish in twenty-five milliseconds or less,
+
+39
+00:02:25,881 --> 00:02:29,200
+yet the customer waits eight hundred fifty for reviews.
+
+40
+00:02:30,100 --> 00:02:32,675
+At larger scale, the math is brutal.
+
+41
+00:02:32,925 --> 00:02:36,651
+If each call has a one percent chance of hitting its slow tail,
+
+42
+00:02:36,651 --> 00:02:40,850
+fifty parallel calls hit it thirty-nine point five percent of the time.
+
+43
+00:02:41,100 --> 00:02:44,550
+At a hundred calls, sixty-three point four percent do.
+
+44
+00:02:45,450 --> 00:02:47,725
+Watch out for two common mistakes.
+
+45
+00:02:47,975 --> 00:02:50,597
+Don't set speed goals using averages;
+
+46
+00:02:50,597 --> 00:02:55,275
+write a percentile target like p99 under two hundred milliseconds.
+
+47
+00:02:55,525 --> 00:03:02,000
+And never average p99 values across servers; combine raw latency histograms instead.
+
+48
+00:03:02,900 --> 00:03:06,100
+You can now read performance numbers accurately.
+
+49
+00:03:06,350 --> 00:03:09,846
+Next, lesson 1.4 turns reliability into exact
+
+50
+00:03:09,846 --> 00:03:13,575
+downtime budgets and measurable service targets.

@@ -6,6 +6,8 @@ kind: concept
 summary: "How DNS translates domain names into IP addresses through a cached hierarchy of recursive, root, TLD, and authoritative servers."
 goal: "Trace a DNS lookup from browser to authoritative server and explain how TTL caching and GeoDNS affect traffic and migrations."
 requires: [ip-tcp-and-udp]
+youtube: Y6TNQnU_ch0
+youtubeLength: "3:17"
 aliases: []
 tags: [dns, networking, caching, ttl, anycast]
 related: [ip-tcp-and-udp, tls-and-https, content-delivery-networks]

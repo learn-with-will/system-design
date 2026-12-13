@@ -1,0 +1,191 @@
+1
+00:00:00,300 --> 00:00:04,425
+Readers type bookshelf dot example, not a raw IP address.
+
+2
+00:00:04,675 --> 00:00:07,550
+Routers only understand IP addresses.
+
+3
+00:00:07,800 --> 00:00:13,700
+DNS, the Domain Name System, bridges that gap as a global, hierarchical directory.
+
+4
+00:00:14,600 --> 00:00:16,191
+When a name is not cached,
+
+5
+00:00:16,191 --> 00:00:20,475
+your computer asks a recursive resolver once, and it does the legwork.
+
+6
+00:00:20,725 --> 00:00:25,800
+It walks down three tiers: root, top-level domain, and authoritative servers.
+
+7
+00:00:26,700 --> 00:00:30,425
+Trace a cache miss for API dot bookshelf dot example.
+
+8
+00:00:30,675 --> 00:00:34,525
+The browser and operating system check local caches first.
+
+9
+00:00:34,775 --> 00:00:37,650
+On a miss, they ask the recursive resolver.
+
+10
+00:00:38,550 --> 00:00:43,925
+The resolver asks one of thirteen logical root addresses who handles dot example.
+
+11
+00:00:44,175 --> 00:00:47,426
+Backed by hundreds of physical servers worldwide,
+
+12
+00:00:47,426 --> 00:00:51,075
+root returns a referral to the dot example TLD servers.
+
+13
+00:00:51,975 --> 00:00:55,693
+Next, the resolver asks the dot example TLD server,
+
+14
+00:00:55,693 --> 00:00:58,900
+which manages all domains under that suffix.
+
+15
+00:00:59,150 --> 00:01:02,800
+It points straight to BookShelf's own authoritative name servers.
+
+16
+00:01:03,700 --> 00:01:07,850
+The resolver queries BookShelf's authoritative server for the A record.
+
+17
+00:01:08,100 --> 00:01:12,075
+It replies with the IP and a three hundred second TTL.
+
+18
+00:01:12,325 --> 00:01:16,350
+The resolver caches that answer and returns it to the browser.
+
+19
+00:01:17,250 --> 00:01:19,675
+Four DNS records matter most.
+
+20
+00:01:19,925 --> 00:01:24,800
+A maps a name to IP version four, and quad A maps to IP version six.
+
+21
+00:01:25,050 --> 00:01:27,642
+C-name aliases one domain to another,
+
+22
+00:01:27,642 --> 00:01:31,075
+while N S names a domain's authoritative servers.
+
+23
+00:01:31,975 --> 00:01:36,525
+Without caching, every click on the web would hammer the thirteen root servers.
+
+24
+00:01:36,775 --> 00:01:42,208
+Browsers, operating systems, and resolvers reuse records for their Time to Live,
+
+25
+00:01:42,208 --> 00:01:45,875
+or TTL, trading speed against how fast updates spread.
+
+26
+00:01:46,775 --> 00:01:51,325
+You might think editing BookShelf's DNS moves all users instantly.
+
+27
+00:01:51,575 --> 00:01:56,550
+Actually, resolvers hand out the old IP until their TTL expires.
+
+28
+00:01:56,800 --> 00:01:59,944
+With an eighty-six thousand four hundred second,
+
+29
+00:01:59,944 --> 00:02:03,350
+twenty-four hour TTL, old traffic lasts up to a day.
+
+30
+00:02:04,250 --> 00:02:06,233
+Before a planned server move,
+
+31
+00:02:06,233 --> 00:02:10,609
+lower the TTL to sixty to three hundred seconds days in advance,
+
+32
+00:02:10,609 --> 00:02:12,250
+longer than the old TTL.
+
+33
+00:02:12,500 --> 00:02:15,750
+Cut over, then raise it back once traffic settles.
+
+34
+00:02:16,650 --> 00:02:22,575
+DNS steers users to the nearest healthy data center before TCP even begins.
+
+35
+00:02:22,825 --> 00:02:26,971
+With Anycast, multiple data centers announce the exact same IP,
+
+36
+00:02:26,971 --> 00:02:30,525
+and internet routers send packets to the closest site.
+
+37
+00:02:30,775 --> 00:02:33,125
+Root DNS servers rely on it.
+
+38
+00:02:34,025 --> 00:02:36,527
+With Geo DNS, or latency-based routing,
+
+39
+00:02:36,527 --> 00:02:39,735
+the authoritative server checks where the resolver
+
+40
+00:02:39,735 --> 00:02:42,686
+sits and returns the nearest BookShelf region,
+
+41
+00:02:42,686 --> 00:02:46,150
+such as Frankfurt for Europe or Virginia for U S East.
+
+42
+00:02:47,050 --> 00:02:48,850
+Watch for three traps.
+
+43
+00:02:49,100 --> 00:02:53,300
+Leaving TTL at twenty-four hours splits migration traffic.
+
+44
+00:02:53,550 --> 00:02:58,050
+Setting TTL to zero permanently adds latency and query bills.
+
+45
+00:02:58,300 --> 00:03:04,300
+And DNS failover takes minutes, not milliseconds, so never rely on DNS alone.
+
+46
+00:03:05,200 --> 00:03:07,700
+Now the browser has BookShelf's address.
+
+47
+00:03:07,950 --> 00:03:10,556
+Next, lesson 3.3, TLS and HTTPS,
+
+48
+00:03:10,556 --> 00:03:16,825
+encrypts the connection before any password or credit card leaves the laptop.

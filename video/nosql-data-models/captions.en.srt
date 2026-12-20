@@ -1,0 +1,211 @@
+1
+00:00:00,300 --> 00:00:03,425
+Not every BookShelf workload fits linked tables.
+
+2
+00:00:03,675 --> 00:00:07,050
+Shopping carts need instant lookup by session ID.
+
+3
+00:00:07,300 --> 00:00:11,056
+Clickstream logs take tens of thousands of appends per second,
+
+4
+00:00:11,056 --> 00:00:14,025
+and recommendations hop across millions of links.
+
+5
+00:00:14,925 --> 00:00:18,725
+Relational tables shine for linked transactional records.
+
+6
+00:00:18,975 --> 00:00:21,124
+NoSQL, short for Not Only SQL,
+
+7
+00:00:21,124 --> 00:00:24,420
+trades joins and rigid schemas for specialized
+
+8
+00:00:24,420 --> 00:00:27,500
+access patterns and easy horizontal growth.
+
+9
+00:00:28,400 --> 00:00:31,050
+NoSQL is not one technology.
+
+10
+00:00:31,300 --> 00:00:35,032
+It is four very different data models: key-value, document,
+
+11
+00:00:35,032 --> 00:00:38,700
+wide-column, and graph, each built for distinct workloads.
+
+12
+00:00:39,600 --> 00:00:43,075
+First, key-value stores act like a network hash map.
+
+13
+00:00:43,325 --> 00:00:49,250
+BookShelf fetches carts and login sessions by one exact key, like user 482.
+
+14
+00:00:49,500 --> 00:00:53,750
+Lookups are instant, though you cannot search inside values easily.
+
+15
+00:00:54,650 --> 00:01:00,450
+Second, document stores like MongoDB hold self-contained JSON-like records.
+
+16
+00:01:00,700 --> 00:01:04,500
+Print books, audiobooks, and e-readers have different attributes.
+
+17
+00:01:04,750 --> 00:01:09,205
+Book 42 stores its 1,140 runtime minutes, narrators,
+
+18
+00:01:09,205 --> 00:01:13,575
+and tags in one record with zero multi-table joins.
+
+19
+00:01:14,475 --> 00:01:17,950
+Cross-document joins are weak, so modeling matters.
+
+20
+00:01:18,200 --> 00:01:22,600
+Embed small nested items always read together, like a book's tags.
+
+21
+00:01:22,850 --> 00:01:28,550
+Reference by ID when a list grows without bound, like 50,000 customer reviews.
+
+22
+00:01:29,450 --> 00:01:34,233
+Third, wide-column stores like Cassandra, inspired by Google's Big Table,
+
+23
+00:01:34,233 --> 00:01:37,050
+sort rows by partition and clustering keys.
+
+24
+00:01:37,300 --> 00:01:40,349
+They sustain massive write rates and range scans,
+
+25
+00:01:40,349 --> 00:01:43,025
+with rigid query patterns planned up front.
+
+26
+00:01:43,925 --> 00:01:48,625
+Engines like Cassandra use log-structured merge-trees, or L-S-M trees.
+
+27
+00:01:48,875 --> 00:01:53,099
+Writes append sequentially in memory and flush sorted files to disk,
+
+28
+00:01:53,099 --> 00:01:56,950
+sustaining huge throughput for time-series logs and telemetry.
+
+29
+00:01:57,850 --> 00:02:03,275
+Fourth, graph stores like Neo4j model entities as nodes and links like bought,
+
+30
+00:02:03,275 --> 00:02:05,500
+rated, and wrote as typed edges.
+
+31
+00:02:05,750 --> 00:02:08,995
+Following three or four hops runs in milliseconds,
+
+32
+00:02:08,995 --> 00:02:12,175
+while deep recursive SQL joins slow down quickly.
+
+33
+00:02:13,075 --> 00:02:18,125
+Finding friends of friends who rated an author 5 stars flies on a graph store.
+
+34
+00:02:18,375 --> 00:02:21,950
+Yet graphs with millions of tightly linked nodes are hard
+
+35
+00:02:21,950 --> 00:02:25,775
+to split across servers without expensive cross-network hops.
+
+36
+00:02:26,675 --> 00:02:31,450
+You might think document databases are schemaless, so structure never matters.
+
+37
+00:02:31,700 --> 00:02:35,975
+Actually, the schema moves into your application code as schema-on-read.
+
+38
+00:02:36,225 --> 00:02:37,902
+Without strict validation,
+
+39
+00:02:37,902 --> 00:02:41,900
+old and new document shapes pile up and cause runtime crashes.
+
+40
+00:02:42,800 --> 00:02:44,600
+Avoid two more mistakes.
+
+41
+00:02:44,850 --> 00:02:48,007
+Embedding 100,000 reviews inside one book
+
+42
+00:02:48,007 --> 00:02:51,625
+document hits size limits and slows every read.
+
+43
+00:02:51,875 --> 00:02:54,867
+And NoSQL does not mean no transactions:
+
+44
+00:02:54,867 --> 00:02:58,532
+MongoDB and DynamoDB support scoped transactions,
+
+45
+00:02:58,532 --> 00:03:01,300
+with narrower limits than PostgreSQL.
+
+46
+00:03:02,200 --> 00:03:04,625
+Match each workload to its family.
+
+47
+00:03:04,875 --> 00:03:07,400
+Key-value fits exact-key lookups.
+
+48
+00:03:07,650 --> 00:03:10,625
+Document fits nested, varying records.
+
+49
+00:03:10,875 --> 00:03:13,325
+Wide-column fits write-heavy logs.
+
+50
+00:03:13,575 --> 00:03:16,350
+And graph fits multi-hop relationships.
+
+51
+00:03:17,250 --> 00:03:20,800
+You now know both relational and NoSQL data models.
+
+52
+00:03:21,050 --> 00:03:26,825
+Next, lesson 5.3, ACID and BASE, compares their two consistency philosophies:
+
+53
+00:03:26,825 --> 00:03:32,300
+strict immediate transactions versus optimistic, always-available copies.

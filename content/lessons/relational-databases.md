@@ -6,6 +6,8 @@ kind: concept
 summary: "How relational databases model linked tables and protect orders and payments with ACID transactions and Write-Ahead Logs."
 goal: "Explain relational tables, foreign keys, ACID guarantees, Write-Ahead Logs, and transaction isolation trade-offs."
 requires: [api-pagination-and-versioning]
+youtube: y4FDX-cAMdc
+youtubeLength: "3:20"
 aliases: [relational-databases-and-acid]
 tags: [databases, sql, relational, acid, transactions]
 related: [nosql-data-models, acid-vs-base, choosing-a-database]

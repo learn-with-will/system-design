@@ -6,6 +6,8 @@ kind: task
 summary: "Pick the right database by data shape, access patterns, transaction needs, and write volume — starting simple with SQL."
 goal: "Evaluate a workload across four storage criteria and design a clear, practical database plan for a real system."
 requires: [acid-vs-base]
+youtube: OIsemMBzroU
+youtubeLength: "3:27"
 aliases: [choosing-storage-by-access-patterns]
 tags: [databases, architecture, storage-selection, sql, nosql]
 related: [relational-databases, nosql-data-models, acid-vs-base, caching-fundamentals]

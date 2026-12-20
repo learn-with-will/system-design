@@ -6,6 +6,8 @@ kind: concept
 summary: "Understand linearizability's single-copy real-time guarantee, why it costs latency and uptime, and how it differs from serializability."
 goal: "Define linearizability precisely, distinguish it from serializability, and identify which system operations truly require it."
 requires: [virtual-nodes-and-rebalancing]
+youtube: V6QqLXiYP8c
+youtubeLength: "3:23"
 aliases: [linearizability-strong-consistency]
 tags: [linearizability, strong-consistency, serializability, ddia, consistency]
 related: [eventual-and-causal-consistency, cap-theorem, pacelc-theorem, consensus-and-raft]

@@ -1,0 +1,183 @@
+1
+00:00:00,300 --> 00:00:03,250
+BookShelf is preparing for a major author launch.
+
+2
+00:00:03,500 --> 00:00:08,085
+We combine Chapters 1 through 6 to design the Book Catalog service
+
+3
+00:00:08,085 --> 00:00:12,600
+so one PostgreSQL database handles thousands of reads per second.
+
+4
+00:00:13,500 --> 00:00:16,976
+Start with the targets: five million daily active users,
+
+5
+00:00:16,976 --> 00:00:20,700
+twenty reads per user daily, and one hundred thousand books.
+
+6
+00:00:20,950 --> 00:00:25,905
+Plan for three times peak, P 99 under 150 milliseconds,
+
+7
+00:00:25,905 --> 00:00:30,050
+99.9 percent availability, and four engineers.
+
+8
+00:00:30,950 --> 00:00:36,050
+Five million users times twenty reads gives one hundred million daily reads.
+
+9
+00:00:36,300 --> 00:00:43,150
+Divide by 86,400 seconds for 1,157 average QPS.
+
+10
+00:00:43,400 --> 00:00:49,075
+Multiply by three to reach 3,472 peak queries per second.
+
+11
+00:00:49,975 --> 00:00:58,275
+At 150 kilobytes per cover, 3,472 peak reads hit 521 megabytes per second.
+
+12
+00:00:58,525 --> 00:01:04,007
+Multiply by eight for bits: bandwidth exceeds 4.17 gigabits per second,
+
+13
+00:01:04,007 --> 00:01:07,250
+making object storage and a CDN mandatory.
+
+14
+00:01:08,150 --> 00:01:13,450
+One hundred thousand covers take 15 gigabytes, or 45 with three copies.
+
+15
+00:01:13,700 --> 00:01:18,082
+The hot twenty percent, twenty thousand records at four kilobytes,
+
+16
+00:01:18,082 --> 00:01:21,800
+needs only 80 megabytes in a 2 to 4 gigabyte Redis node.
+
+17
+00:01:22,700 --> 00:01:27,850
+With a 95 percent Redis hit ratio, only 5 percent of peak reads miss.
+
+18
+00:01:28,100 --> 00:01:34,133
+That cuts PostgreSQL traffic from 3,472 down to 174 QPS,
+
+19
+00:01:34,133 --> 00:01:38,550
+under 200 and easy for one database node.
+
+20
+00:01:39,450 --> 00:01:41,825
+Two clean paths split the traffic.
+
+21
+00:01:42,075 --> 00:01:45,609
+Readers load 150-kilobyte covers from an edge
+
+22
+00:01:45,609 --> 00:01:49,300
+CDN and origin shield backed by object storage.
+
+23
+00:01:49,550 --> 00:01:55,975
+Book detail API calls hit the BookShelf API, Redis Cache-Aside, and PostgreSQL.
+
+24
+00:01:56,875 --> 00:01:58,253
+For catalog browsing,
+
+25
+00:01:58,253 --> 00:02:01,467
+expose a clean REST listing endpoint using cursor
+
+26
+00:02:01,467 --> 00:02:05,075
+pagination with a unique tie-breaker instead of offset.
+
+27
+00:02:05,325 --> 00:02:11,000
+Individual book lookups call the details endpoint backed by Redis and PostgreSQL.
+
+28
+00:02:11,900 --> 00:02:16,076
+PostgreSQL's books table holds core columns like title,
+
+29
+00:02:16,076 --> 00:02:22,150
+positive price in cents, and cover URL, plus JSON B for extra format attributes.
+
+30
+00:02:22,400 --> 00:02:27,250
+A composite index on creation time and ID keeps cursor queries fast.
+
+31
+00:02:28,150 --> 00:02:33,155
+Give cover images content-hashed filenames and serve them from object storage
+
+32
+00:02:33,155 --> 00:02:37,900
+behind a CDN with a one-year immutable cache header and an origin shield.
+
+33
+00:02:38,800 --> 00:02:42,882
+Cache book metadata in Redis with a time to live of
+
+34
+00:02:42,882 --> 00:02:47,525
+3,600 seconds plus random jitter from zero to 300 seconds.
+
+35
+00:02:47,775 --> 00:02:49,977
+Jitter prevents synchronized expiry,
+
+36
+00:02:49,977 --> 00:02:53,525
+while least-recently-used eviction keeps hot books cached.
+
+37
+00:02:54,425 --> 00:02:56,828
+For price updates, use Write-Around:
+
+38
+00:02:56,828 --> 00:03:01,500
+commit the book update in PostgreSQL first, then delete the Redis key.
+
+39
+00:03:01,750 --> 00:03:04,625
+The next read reloads the fresh price cleanly.
+
+40
+00:03:05,525 --> 00:03:09,163
+If a bestseller's key expires mid-spike during the launch,
+
+41
+00:03:09,163 --> 00:03:12,425
+wrap misses in a short five-second Redis mutex lock.
+
+42
+00:03:12,675 --> 00:03:16,975
+Only one request queries PostgreSQL, stopping a stampede.
+
+43
+00:03:17,875 --> 00:03:19,950
+You have finished Chapter 6.
+
+44
+00:03:20,200 --> 00:03:24,597
+Next, Chapter 7 spreads BookShelf's application traffic safely
+
+45
+00:03:24,597 --> 00:03:29,277
+across multiple servers with automatic failover and health checks,
+
+46
+00:03:29,277 --> 00:03:31,050
+starting with lesson 7.1.

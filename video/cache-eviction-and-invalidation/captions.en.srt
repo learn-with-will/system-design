@@ -1,0 +1,179 @@
+1
+00:00:00,300 --> 00:00:05,175
+BookShelf's Redis server has 16 gigabytes of RAM, not infinite memory.
+
+2
+00:00:05,425 --> 00:00:08,297
+Which old keys get dropped when RAM fills up,
+
+3
+00:00:08,297 --> 00:00:12,700
+and how do you stop one expiring bestseller from flooding PostgreSQL?
+
+4
+00:00:13,600 --> 00:00:18,850
+Every cache entry needs a time to live, and Redis clears expired keys two ways.
+
+5
+00:00:19,100 --> 00:00:23,150
+Passive expiration deletes a key on read and returns null.
+
+6
+00:00:23,400 --> 00:00:26,675
+Active expiration samples keys in the background.
+
+7
+00:00:27,575 --> 00:00:34,575
+Warm 100,000 book pages at midnight with a 3,600-second expiration, and at 1 a.m.
+
+8
+00:00:34,825 --> 00:00:39,350
+all 100,000 expire together and slam PostgreSQL.
+
+9
+00:00:39,600 --> 00:00:44,725
+Add zero to 300 seconds of jitter to spread expiry across five minutes.
+
+10
+00:00:45,625 --> 00:00:50,200
+When memory hits its limit, an eviction policy picks which keys to delete.
+
+11
+00:00:50,450 --> 00:00:55,425
+Least Recently Used drops the longest-unread key, adapting fast to trends.
+
+12
+00:00:55,675 --> 00:01:00,800
+Least Frequently Used drops the lowest access count, protecting steady bestsellers.
+
+13
+00:01:01,700 --> 00:01:06,467
+First in, first out drops the oldest inserted key with minimal bookkeeping,
+
+14
+00:01:06,467 --> 00:01:09,200
+yet evicts popular books that loaded early.
+
+15
+00:01:09,450 --> 00:01:13,087
+No-eviction deletes nothing to protect critical data,
+
+16
+00:01:13,087 --> 00:01:15,900
+so writes fail once RAM hits 100 percent.
+
+17
+00:01:16,800 --> 00:01:19,950
+Trace Least Recently Used on a 3-slot cache.
+
+18
+00:01:20,200 --> 00:01:23,300
+Reading Books A, B, and C fills the cache.
+
+19
+00:01:23,550 --> 00:01:26,400
+Reading Book A again makes it most recent.
+
+20
+00:01:26,650 --> 00:01:29,400
+When Book D arrives, Book B is evicted.
+
+21
+00:01:30,300 --> 00:01:33,433
+In Redis, pick all-keys L-R-U for a pure cache,
+
+22
+00:01:33,433 --> 00:01:37,300
+or volatile L-R-U when non-expiring keys share the server.
+
+23
+00:01:37,550 --> 00:01:39,834
+Redis uses approximated L-R-U,
+
+24
+00:01:39,834 --> 00:01:44,250
+sampling 5 random keys by default and dropping the oldest.
+
+25
+00:01:45,150 --> 00:01:49,625
+A cache stampede hits when an expired hot key draws concurrent misses.
+
+26
+00:01:49,875 --> 00:01:53,625
+BookShelf's bestseller takes 5,000 reads per second.
+
+27
+00:01:53,875 --> 00:01:56,232
+When it expires at 2 p.m.,
+
+28
+00:01:56,232 --> 00:02:02,125
+250 misses inside 50 milliseconds slam PostgreSQL simultaneously.
+
+29
+00:02:03,025 --> 00:02:07,075
+Single-flight mutex locking lets one reader rebuild the key.
+
+30
+00:02:07,325 --> 00:02:11,312
+The first request grabs a 5-second lock for book 42,
+
+31
+00:02:11,312 --> 00:02:14,225
+queries PostgreSQL, and refills Redis.
+
+32
+00:02:14,475 --> 00:02:18,975
+The other 249 pause 50 milliseconds and retry.
+
+33
+00:02:19,875 --> 00:02:24,975
+A second defense is probabilistic early expiration or background refresh.
+
+34
+00:02:25,225 --> 00:02:29,997
+A worker refreshes hot keys shortly before their time to live hits zero,
+
+35
+00:02:29,997 --> 00:02:32,450
+so readers never meet an expired key.
+
+36
+00:02:33,350 --> 00:02:38,150
+You might think a 5-second time to live keeps data fresher with no downside.
+
+37
+00:02:38,400 --> 00:02:42,050
+Actually, it risks stampedes twelve times every minute.
+
+38
+00:02:42,300 --> 00:02:47,975
+Prefer longer expirations with explicit delete invalidation plus mutex locking.
+
+39
+00:02:48,875 --> 00:02:50,925
+Avoid three common mistakes.
+
+40
+00:02:51,175 --> 00:02:55,925
+Never set identical expirations on batch-loaded keys without jitter.
+
+41
+00:02:56,175 --> 00:03:00,225
+Never run all-keys L-R-U on Redis shared with durable locks.
+
+42
+00:03:00,475 --> 00:03:04,875
+And never omit lock timeouts, or a crashed worker hangs every reader.
+
+43
+00:03:05,775 --> 00:03:09,750
+You now have every foundation block from requirements through caching.
+
+44
+00:03:10,000 --> 00:03:14,171
+Next, lesson 6.4 puts Chapters 1 through 6 together in your
+
+45
+00:03:14,171 --> 00:03:18,200
+first end-to-end Design Workshop for BookShelf's catalog.

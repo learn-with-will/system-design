@@ -1,0 +1,207 @@
+1
+00:00:00,300 --> 00:00:04,725
+A customer buys the very last signed copy of a novel on BookShelf.
+
+2
+00:00:04,975 --> 00:00:09,461
+Two things must happen together: subtract one from the books stock count,
+
+3
+00:00:09,461 --> 00:00:11,550
+and insert a paid row into orders.
+
+4
+00:00:12,450 --> 00:00:15,396
+If the server loses power between those two steps,
+
+5
+00:00:15,396 --> 00:00:18,520
+BookShelf either takes money without shipping a book,
+
+6
+00:00:18,520 --> 00:00:20,700
+or loses a book with no order record.
+
+7
+00:00:20,950 --> 00:00:25,000
+Relational databases solve this with ACID transactions.
+
+8
+00:00:25,900 --> 00:00:30,510
+Relational databases like PostgreSQL or MySQL store structured
+
+9
+00:00:30,510 --> 00:00:34,450
+data in tables of rows and columns, queried with SQL.
+
+10
+00:00:34,700 --> 00:00:37,124
+BookShelf keeps users, books, orders,
+
+11
+00:00:37,124 --> 00:00:40,925
+and order items in separate tables linked by foreign keys.
+
+12
+00:00:41,825 --> 00:00:45,009
+Because every order points to a real user ID,
+
+13
+00:00:45,009 --> 00:00:48,475
+the database refuses orphan orders automatically.
+
+14
+00:00:48,725 --> 00:00:53,825
+When a reader opens order history, SQL joins combine those tables on the fly.
+
+15
+00:00:54,725 --> 00:00:57,675
+ACID stands for four transaction guarantees.
+
+16
+00:00:57,925 --> 00:01:02,083
+Atomicity means all statements succeed together or all roll back,
+
+17
+00:01:02,083 --> 00:01:04,450
+never cutting stock without an order.
+
+18
+00:01:04,700 --> 00:01:08,390
+Consistency enforces schema constraints before and after,
+
+19
+00:01:08,390 --> 00:01:10,850
+keeping stock counts at zero or above.
+
+20
+00:01:11,750 --> 00:01:15,881
+Isolation keeps concurrent transactions from stepping on each other,
+
+21
+00:01:15,881 --> 00:01:19,100
+stopping two shoppers from buying the same last copy.
+
+22
+00:01:19,350 --> 00:01:23,778
+Durability ensures committed changes survive a crash or power cut,
+
+23
+00:01:23,778 --> 00:01:27,200
+so a confirmed order never vanishes after a reboot.
+
+24
+00:01:28,100 --> 00:01:31,239
+You might think the C in ACID means every copy of a
+
+25
+00:01:31,239 --> 00:01:34,625
+distributed database sees the newest write immediately.
+
+26
+00:01:34,875 --> 00:01:37,353
+Actually, as Martin Kleppmann notes,
+
+27
+00:01:37,353 --> 00:01:40,587
+ACID consistency is about application integrity
+
+28
+00:01:40,587 --> 00:01:44,029
+rules like foreign keys and non-negative balances,
+
+29
+00:01:44,029 --> 00:01:46,575
+unlike the CAP theorem in Chapter 10.
+
+30
+00:01:47,475 --> 00:01:49,965
+Inside one PostgreSQL transaction,
+
+31
+00:01:49,965 --> 00:01:53,700
+BookShelf reserves the last copy of book forty-two.
+
+32
+00:01:53,950 --> 00:01:56,675
+Begin starts one atomic unit of work.
+
+33
+00:01:56,925 --> 00:02:00,675
+Update subtracts one only if at least one copy remains.
+
+34
+00:02:00,925 --> 00:02:05,275
+Insert adds the order row, and commit makes both permanent together.
+
+35
+00:02:06,175 --> 00:02:08,753
+Durability relies on the Write-Ahead Log,
+
+36
+00:02:08,753 --> 00:02:11,394
+an append-only disk file where changes are
+
+37
+00:02:11,394 --> 00:02:14,350
+written sequentially before main tables update.
+
+38
+00:02:14,600 --> 00:02:16,611
+If power fails before commit,
+
+39
+00:02:16,611 --> 00:02:19,800
+PostgreSQL reads that log on restart and rolls
+
+40
+00:02:19,800 --> 00:02:22,850
+back the unfinished stock deduction cleanly.
+
+41
+00:02:23,750 --> 00:02:29,557
+SQL defines four standard isolation levels, fastest to strictest: Read Uncommitted,
+
+42
+00:02:29,557 --> 00:02:35,225
+Read Committed, which is PostgreSQL's default, Repeatable Read, and Serializable.
+
+43
+00:02:36,125 --> 00:02:41,500
+Stronger isolation stops subtle race conditions like double-booking the last item.
+
+44
+00:02:41,750 --> 00:02:44,381
+The trade-off is more waiting on locks and
+
+45
+00:02:44,381 --> 00:02:47,450
+occasional retries when two transactions collide.
+
+46
+00:02:48,350 --> 00:02:50,350
+Avoid these common mistakes.
+
+47
+00:02:50,600 --> 00:02:55,800
+Never skip transactions for multi-step writes, or crashes leave half-applied data.
+
+48
+00:02:56,050 --> 00:03:01,100
+Do not enable Serializable everywhere without measuring, since locks cause aborts.
+
+49
+00:03:01,350 --> 00:03:06,225
+And never confuse ACID consistency with synced distributed replicas.
+
+50
+00:03:07,125 --> 00:03:11,575
+You now know why relational databases anchor transactional data.
+
+51
+00:03:11,825 --> 00:03:15,797
+Next, lesson 5.2 explores the four specialized database
+
+52
+00:03:15,797 --> 00:03:19,625
+models built for different shapes and scales of data.

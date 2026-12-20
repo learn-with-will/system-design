@@ -1,0 +1,207 @@
+1
+00:00:00,300 --> 00:00:05,375
+Some BookShelf data, like credit card charges, must be strictly accurate right now.
+
+2
+00:00:05,625 --> 00:00:07,604
+Other data, like review counts,
+
+3
+00:00:07,604 --> 00:00:11,050
+can stay always available and catch up a second later.
+
+4
+00:00:11,950 --> 00:00:16,525
+BookShelf cannot let two readers buy the exact same last copy of a book.
+
+5
+00:00:16,775 --> 00:00:20,570
+Yet if a reader in London posts a book review and a reader
+
+6
+00:00:20,570 --> 00:00:24,300
+in New York sees it 300 milliseconds later, nobody cares.
+
+7
+00:00:25,200 --> 00:00:29,450
+Those two needs capture the classic contrast between ACID and BASE.
+
+8
+00:00:29,700 --> 00:00:32,350
+ACID locks down correctness up front.
+
+9
+00:00:32,600 --> 00:00:37,525
+BASE stays available during network trouble and lets copies catch up afterward.
+
+10
+00:00:38,425 --> 00:00:44,875
+In lesson 5.1, you saw ACID: Atomicity, Consistency, Isolation, and Durability.
+
+11
+00:00:45,125 --> 00:00:47,125
+ACID is pessimistic.
+
+12
+00:00:47,375 --> 00:00:49,578
+When two transactions might clash,
+
+13
+00:00:49,578 --> 00:00:53,400
+the database waits or aborts one rather than risk bad data.
+
+14
+00:00:54,300 --> 00:00:58,138
+Coined by Eric Brewer as a chemistry pun opposite acid,
+
+15
+00:00:58,138 --> 00:01:01,278
+BASE describes optimistic distributed stores:
+
+16
+00:01:01,278 --> 00:01:05,325
+Basically Available, Soft state, and Eventual consistency.
+
+17
+00:01:05,575 --> 00:01:08,647
+It prioritizes staying online and responsive
+
+18
+00:01:08,647 --> 00:01:11,650
+over immediate agreement across every copy.
+
+19
+00:01:12,550 --> 00:01:17,331
+Basically Available means even if one data center loses its network link,
+
+20
+00:01:17,331 --> 00:01:20,475
+remaining nodes keep answering reads and writes.
+
+21
+00:01:20,725 --> 00:01:24,451
+Soft state means stored values can change over time without
+
+22
+00:01:24,451 --> 00:01:28,050
+new clicks as background updates arrive from other nodes.
+
+23
+00:01:28,950 --> 00:01:32,522
+Eventual consistency guarantees that if writes stop,
+
+24
+00:01:32,522 --> 00:01:36,300
+all copies eventually converge to the exact same value.
+
+25
+00:01:36,550 --> 00:01:39,875
+Readers may briefly see older data in the meantime.
+
+26
+00:01:40,775 --> 00:01:44,325
+Watch a BASE review spread across two BookShelf regions.
+
+27
+00:01:44,575 --> 00:01:47,045
+A London reader posts a 5-star review,
+
+28
+00:01:47,045 --> 00:01:51,725
+and the nearby Europe node saves it right away with a fast confirmation.
+
+29
+00:01:51,975 --> 00:01:56,225
+Europe then syncs it asynchronously across the ocean to the U.S.
+
+30
+00:01:56,475 --> 00:01:59,125
+node about 200 milliseconds later.
+
+31
+00:02:00,025 --> 00:02:02,440
+During that brief 200 millisecond gap,
+
+32
+00:02:02,440 --> 00:02:06,125
+a reader in New York checking that book page from the U.S.
+
+33
+00:02:06,375 --> 00:02:08,750
+node may not see the new review yet.
+
+34
+00:02:09,000 --> 00:02:12,700
+Once the background update arrives, both regions agree.
+
+35
+00:02:13,600 --> 00:02:17,198
+ACID uses locks, isolation levels, and rollbacks,
+
+36
+00:02:17,198 --> 00:02:21,163
+and may block or reject writes during network trouble,
+
+37
+00:02:21,163 --> 00:02:24,100
+as in PostgreSQL, MySQL, and SQL Server.
+
+38
+00:02:24,350 --> 00:02:27,570
+BASE uses asynchronous sync and conflict merges,
+
+39
+00:02:27,570 --> 00:02:32,600
+keeping local traffic flowing in Apache Cassandra, DynamoDB, and Couchbase.
+
+40
+00:02:33,500 --> 00:02:38,425
+You might think every company must pick ACID or BASE for its entire platform.
+
+41
+00:02:38,675 --> 00:02:42,585
+Actually, real systems mix both with polyglot persistence:
+
+42
+00:02:42,585 --> 00:02:45,080
+ACID PostgreSQL for orders, payments,
+
+43
+00:02:45,080 --> 00:02:49,125
+and inventory, and eventually consistent copies for reviews,
+
+44
+00:02:49,125 --> 00:02:51,350
+view counters, and reading lists.
+
+45
+00:02:52,250 --> 00:02:54,025
+Avoid these mistakes.
+
+46
+00:02:54,275 --> 00:02:59,922
+Using BASE for money or strict inventory lets two regions oversell the last copy,
+
+47
+00:02:59,922 --> 00:03:01,525
+causing manual refunds.
+
+48
+00:03:01,775 --> 00:03:07,075
+Under a broken link or heavy load, eventual convergence can take seconds or minutes.
+
+49
+00:03:07,325 --> 00:03:11,925
+Start with simpler single-region ACID until you need multiple regions.
+
+50
+00:03:12,825 --> 00:03:17,725
+You now understand the trade-off between strict transactions and relaxed copies.
+
+51
+00:03:17,975 --> 00:03:21,208
+Next, lesson 5.4 turns these concepts into a
+
+52
+00:03:21,208 --> 00:03:25,175
+practical checklist for picking BookShelf's databases.

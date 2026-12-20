@@ -6,6 +6,8 @@ kind: task
 summary: "Offload TLS and compression at a reverse proxy, separate liveness from readiness probes, and drain connections for zero-downtime deploys."
 goal: "Configure a reverse proxy for TLS termination and compression, separate liveness from readiness checks, and plan connection draining."
 requires: [load-balancing-algorithms]
+youtube: aICQ1Wd-OBU
+youtubeLength: "3:26"
 aliases: [reverse-proxies-and-ssl-termination, health-checks-and-failover]
 tags: [reverse-proxy, nginx, health-checks, connection-draining, failover]
 related: [load-balancers, tls-and-https, api-gateways, failure-domains-and-spofs]

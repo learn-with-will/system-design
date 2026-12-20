@@ -1,0 +1,215 @@
+1
+00:00:00,300 --> 00:00:03,137
+BookShelf's catalog cache works well,
+
+2
+00:00:03,137 --> 00:00:08,275
+yet during holiday sales its single API server hits 95 percent CPU.
+
+3
+00:00:08,525 --> 00:00:11,413
+Now you face a choice: buy one bigger machine,
+
+4
+00:00:11,413 --> 00:00:14,175
+or run several normal machines side by side.
+
+5
+00:00:15,075 --> 00:00:17,364
+Vertical scaling, or scaling up,
+
+6
+00:00:17,364 --> 00:00:21,800
+upgrades one server with more CPU cores, RAM, or faster disks.
+
+7
+00:00:22,050 --> 00:00:23,613
+Your app runs unchanged,
+
+8
+00:00:23,613 --> 00:00:27,975
+keeping things simple until it hits a hard physical hardware limit.
+
+9
+00:00:28,875 --> 00:00:31,134
+Horizontal scaling, or scaling out,
+
+10
+00:00:31,134 --> 00:00:35,975
+spreads traffic across multiple smaller servers working together as a pool.
+
+11
+00:00:36,225 --> 00:00:39,602
+Adding more servers removes the hardware ceiling and
+
+12
+00:00:39,602 --> 00:00:42,850
+expands capacity linearly on standard cloud nodes.
+
+13
+00:00:43,750 --> 00:00:45,825
+Each choice carries trade-offs.
+
+14
+00:00:46,075 --> 00:00:48,660
+Top-tier single machines cost a fortune,
+
+15
+00:00:48,660 --> 00:00:52,150
+resize slowly, and one reboot takes the store offline.
+
+16
+00:00:52,400 --> 00:00:56,612
+A server pool auto-scales in minutes and shrugs off one dead server,
+
+17
+00:00:56,612 --> 00:00:59,400
+provided your app shares no local user state.
+
+18
+00:01:00,300 --> 00:01:04,900
+Cloud platforms adjust server counts automatically as traffic changes.
+
+19
+00:01:05,150 --> 00:01:10,071
+BookShelf's Kubernetes autoscaler runs between 3 and 30 API replicas,
+
+20
+00:01:10,071 --> 00:01:13,280
+triggering scale-out around 70 percent CPU to
+
+21
+00:01:13,280 --> 00:01:16,775
+leave breathing room before queuing delays spike.
+
+22
+00:01:17,675 --> 00:01:20,582
+You might think vertical scaling is bad practice
+
+23
+00:01:20,582 --> 00:01:23,125
+and every system should start distributed.
+
+24
+00:01:23,375 --> 00:01:26,428
+Actually, scaling a single database vertically
+
+25
+00:01:26,428 --> 00:01:28,950
+buys a small team years of simplicity.
+
+26
+00:01:29,200 --> 00:01:31,317
+Scale up first when cheap and safe;
+
+27
+00:01:31,317 --> 00:01:34,825
+scale out for fault tolerance or when you outgrow one box.
+
+28
+00:01:35,725 --> 00:01:37,416
+In The Art of Scalability,
+
+29
+00:01:37,416 --> 00:01:42,425
+Martin Abbott and Michael Fisher organized scaling into the A-K-F Scale Cube.
+
+30
+00:01:42,675 --> 00:01:46,217
+Systems grow along three distinct axes: cloning on X,
+
+31
+00:01:46,217 --> 00:01:49,825
+splitting by feature on Y, and splitting by data on Z.
+
+32
+00:01:50,725 --> 00:01:53,167
+The X-axis is horizontal cloning:
+
+33
+00:01:53,167 --> 00:01:58,200
+run 4 or 40 identical copies of BookShelf behind a traffic balancer.
+
+34
+00:01:58,450 --> 00:02:02,300
+It is cheap, fast, and fixes compute bottlenecks right away.
+
+35
+00:02:03,200 --> 00:02:07,146
+The Y-axis is functional decomposition: separate Catalog,
+
+36
+00:02:07,146 --> 00:02:10,400
+Checkout, and Search into independent services.
+
+37
+00:02:10,650 --> 00:02:12,543
+Busy features scale on their own,
+
+38
+00:02:12,543 --> 00:02:15,525
+and large teams ship without stepping on each other.
+
+39
+00:02:16,425 --> 00:02:19,625
+The Z-axis is data partitioning, or sharding.
+
+40
+00:02:19,875 --> 00:02:24,018
+Routing slices of customers or regions to separate clusters breaks
+
+41
+00:02:24,018 --> 00:02:28,600
+single-database storage and write ceilings while shrinking outage impact.
+
+42
+00:02:29,500 --> 00:02:31,325
+Start with the X-axis.
+
+43
+00:02:31,575 --> 00:02:36,659
+Add Y-axis services only when team size or independent scaling demands it,
+
+44
+00:02:36,659 --> 00:02:41,675
+and save Z-axis sharding for Chapter 9, when one database cannot keep up.
+
+45
+00:02:42,575 --> 00:02:44,375
+Avoid three mistakes.
+
+46
+00:02:44,625 --> 00:02:48,448
+Splitting into Y-axis microservices or Z-axis shards
+
+47
+00:02:48,448 --> 00:02:52,050
+too early adds network hops and distributed bugs.
+
+48
+00:02:52,300 --> 00:02:55,744
+Putting a customer-facing API on one 64-core
+
+49
+00:02:55,744 --> 00:02:58,875
+box means a reboot causes full downtime.
+
+50
+00:02:59,125 --> 00:03:01,883
+And adding five app servers breaks logins
+
+51
+00:03:01,883 --> 00:03:04,775
+and carts if sessions live in local memory.
+
+52
+00:03:05,675 --> 00:03:08,200
+You now know the three axes of scaling.
+
+53
+00:03:08,450 --> 00:03:12,539
+Next, lesson 7.2 shows how to make BookShelf's app servers
+
+54
+00:03:12,539 --> 00:03:16,275
+interchangeable so any server can answer any request.

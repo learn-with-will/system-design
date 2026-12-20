@@ -6,6 +6,8 @@ kind: concept
 summary: "Split huge tables across independent database shards, and weigh range partitioning's fast scans against hash partitioning's even write spread."
 goal: "Explain when sharding is needed, contrast range and hash partitioning, and design shard keys that avoid hot spots and scatter-gather queries."
 requires: [multi-leader-and-leaderless]
+youtube: K1KWqVfBFWs
+youtubeLength: "3:23"
 aliases: [sharding-fundamentals, range-based-partitioning, hash-based-partitioning]
 tags: [sharding, partitioning, databases, hot-spots, scalability]
 related: [consistent-hashing, virtual-nodes-and-rebalancing, scaling-strategies]

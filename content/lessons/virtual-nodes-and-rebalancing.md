@@ -6,6 +6,8 @@ kind: concept
 summary: "Smooth skewed hash rings with virtual nodes, weight mixed hardware sizes, and throttle live partition rebalancing safely."
 goal: "Explain how virtual nodes fix ring skew and failure hotspots, and plan safe, throttled shard rebalancing."
 requires: [consistent-hashing]
+youtube: iNaImlgBKdM
+youtubeLength: "3:29"
 aliases: []
 tags: [vnodes, consistent-hashing, rebalancing, cassandra, sharding]
 related: [sharding-and-partitioning, consistent-hashing, multi-leader-and-leaderless]

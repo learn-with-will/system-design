@@ -1,0 +1,195 @@
+1
+00:00:00,300 --> 00:00:05,100
+Once a book lives in both Redis and PostgreSQL, two questions follow.
+
+2
+00:00:05,350 --> 00:00:08,075
+What happens when a book is missing from Redis?
+
+3
+00:00:08,325 --> 00:00:11,400
+And when a price changes, which store do you update?
+
+4
+00:00:12,300 --> 00:00:15,950
+Cache-Aside is the industry default for reading through a cache.
+
+5
+00:00:16,200 --> 00:00:18,726
+Application code checks Redis first,
+
+6
+00:00:18,726 --> 00:00:22,725
+queries PostgreSQL on a miss, and writes the result back.
+
+7
+00:00:22,975 --> 00:00:26,375
+Even if Redis restarts, your app stays resilient.
+
+8
+00:00:27,275 --> 00:00:30,025
+Follow a Cache-Aside miss for book forty-two.
+
+9
+00:00:30,275 --> 00:00:32,675
+The app checks Redis and gets null.
+
+10
+00:00:32,925 --> 00:00:36,589
+It falls back to PostgreSQL for the fresh book row,
+
+11
+00:00:36,589 --> 00:00:40,325
+then saves a JSON copy with a one-hour time to live.
+
+12
+00:00:41,225 --> 00:00:46,600
+The next reader hits Redis in under one millisecond without touching PostgreSQL.
+
+13
+00:00:46,850 --> 00:00:51,475
+In Read-Through caching, a cache plugin fetches missing rows automatically.
+
+14
+00:00:51,725 --> 00:00:56,625
+That simplifies app code, but couples your cache closely to database tables.
+
+15
+00:00:57,525 --> 00:01:00,200
+Updating data brings harder trade-offs.
+
+16
+00:01:00,450 --> 00:01:04,400
+Write patterns trade write speed against freshness and crash safety.
+
+17
+00:01:04,650 --> 00:01:06,932
+You can pick Write-Through, Write-Around,
+
+18
+00:01:06,932 --> 00:01:10,550
+or Write-Back depending on how reads, writes, and crashes behave.
+
+19
+00:01:11,450 --> 00:01:14,108
+Write-Through writes synchronously to both the
+
+20
+00:01:14,108 --> 00:01:16,650
+cache and database before returning success.
+
+21
+00:01:16,900 --> 00:01:20,238
+Every update makes two writes, so writes are slower,
+
+22
+00:01:20,238 --> 00:01:24,025
+yet stale read risk stays very low with no crash data loss.
+
+23
+00:01:24,925 --> 00:01:29,942
+Write-Around writes straight to PostgreSQL and deletes any stale cache key,
+
+24
+00:01:29,942 --> 00:01:32,350
+so Redis fills only on future reads.
+
+25
+00:01:32,600 --> 00:01:37,775
+It avoids wasting RAM on items written once and rarely read, such as old receipts.
+
+26
+00:01:38,675 --> 00:01:41,901
+Write-Back writes to RAM immediately and flushes
+
+27
+00:01:41,901 --> 00:01:44,925
+batched updates to PostgreSQL asynchronously.
+
+28
+00:01:45,175 --> 00:01:48,117
+That RAM speed fits high-volume counters like
+
+29
+00:01:48,117 --> 00:01:51,125
+page views where losing a few seconds is fine.
+
+30
+00:01:51,375 --> 00:01:54,500
+Never use Write-Back for paid BookShelf orders.
+
+31
+00:01:55,400 --> 00:02:00,425
+You might think overwriting Redis on a price update is faster than deleting the key.
+
+32
+00:02:00,675 --> 00:02:02,975
+Actually, deleting is safer.
+
+33
+00:02:03,225 --> 00:02:04,970
+If two price updates race,
+
+34
+00:02:04,970 --> 00:02:09,600
+an older update finishing second overwrites Redis with a stale price.
+
+35
+00:02:10,500 --> 00:02:12,653
+Always update PostgreSQL first,
+
+36
+00:02:12,653 --> 00:02:16,750
+then delete the cache key so the next read reloads cleanly.
+
+37
+00:02:17,000 --> 00:02:20,210
+If you delete Redis before updating PostgreSQL,
+
+38
+00:02:20,210 --> 00:02:24,650
+a reader arriving in between immediately re-caches the old price.
+
+39
+00:02:25,550 --> 00:02:28,504
+A fresh Redis instance boots with empty memory,
+
+40
+00:02:28,504 --> 00:02:32,400
+a cold cache where the first wave of readers all miss at once.
+
+41
+00:02:32,650 --> 00:02:34,817
+Before big sales or cluster swaps,
+
+42
+00:02:34,817 --> 00:02:38,450
+teams pre-load the top twenty percent most popular books.
+
+43
+00:02:39,350 --> 00:02:41,475
+Avoid these costly mistakes.
+
+44
+00:02:41,725 --> 00:02:46,575
+Never use Write-Back for orders or billing, where a reboot wipes unflushed writes.
+
+45
+00:02:46,825 --> 00:02:50,050
+Never delete the cache before the database update.
+
+46
+00:02:50,300 --> 00:02:53,650
+And never skip cache warming before switching clusters.
+
+47
+00:02:54,550 --> 00:02:57,450
+Your app now reads and updates Redis cleanly.
+
+48
+00:02:57,700 --> 00:03:01,636
+Next, lesson 6.3 covers what happens when cache memory
+
+49
+00:03:01,636 --> 00:03:05,500
+fills up or a hot key expires during a traffic spike.

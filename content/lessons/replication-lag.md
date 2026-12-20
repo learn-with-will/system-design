@@ -6,6 +6,8 @@ kind: concept
 summary: "Diagnose disappearing updates, time-travel refreshes, and out-of-order replies caused by replication lag — and fix each."
 goal: "Identify read-after-write, monotonic read, and consistent prefix anomalies and implement practical mitigations."
 requires: [sync-vs-async-replication]
+youtube: ZvoTj-kwGto
+youtubeLength: "3:09"
 aliases: [replication-lag-and-read-anomalies]
 tags: [replication-lag, read-your-writes, monotonic-reads, consistency]
 related: [single-leader-replication, sync-vs-async-replication, eventual-and-causal-consistency]

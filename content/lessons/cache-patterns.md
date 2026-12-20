@@ -6,6 +6,8 @@ kind: task
 summary: "Coordinate caches and databases with Cache-Aside, Read-Through, Write-Through, Write-Around, and Write-Back patterns."
 goal: "Implement Cache-Aside reads and Write-Around invalidations, and choose among cache read and write strategies."
 requires: [caching-fundamentals]
+youtube: Ysk9s8K-1G0
+youtubeLength: "3:06"
 aliases: [cache-read-patterns, cache-write-patterns]
 tags: [caching, cache-aside, write-through, write-back, redis]
 related: [caching-fundamentals, cache-eviction-and-invalidation, workshop-scaling-the-catalog]

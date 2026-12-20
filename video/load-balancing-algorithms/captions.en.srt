@@ -1,0 +1,191 @@
+1
+00:00:00,300 --> 00:00:02,723
+A BookShelf request reaches your load
+
+2
+00:00:02,723 --> 00:00:05,800
+balancer with four healthy API servers waiting.
+
+3
+00:00:06,050 --> 00:00:09,395
+Picking the wrong algorithm can overload one struggling
+
+4
+00:00:09,395 --> 00:00:12,375
+server while three healthy servers sit half idle.
+
+5
+00:00:12,625 --> 00:00:15,325
+Hardware and request durations decide.
+
+6
+00:00:16,225 --> 00:00:21,650
+Round Robin cycles through servers in fixed order: A, B, C, then A again.
+
+7
+00:00:21,900 --> 00:00:27,375
+It is simple and fast when all servers are identical and requests take similar time.
+
+8
+00:00:28,275 --> 00:00:32,325
+Weighted Round Robin assigns each server a weight by capacity.
+
+9
+00:00:32,575 --> 00:00:35,918
+A sixteen-core server with weight two receives twice as
+
+10
+00:00:35,918 --> 00:00:39,200
+many requests as an eight-core server with weight one.
+
+11
+00:00:40,100 --> 00:00:42,800
+Plain Round Robin ignores current load.
+
+12
+00:00:43,050 --> 00:00:46,260
+If server A is stuck on a four-second PDF export
+
+13
+00:00:46,260 --> 00:00:49,738
+while cached book views finish in five milliseconds,
+
+14
+00:00:49,738 --> 00:00:53,750
+Round Robin still sends request four right back to server A.
+
+15
+00:00:54,650 --> 00:00:57,422
+Least Connections routes each new request to the
+
+16
+00:00:57,422 --> 00:01:00,425
+server with the fewest active connections right now.
+
+17
+00:01:00,675 --> 00:01:04,225
+With server A holding fourteen, server C holding eleven,
+
+18
+00:01:04,225 --> 00:01:08,725
+and server B holding three, the next request goes straight to server B.
+
+19
+00:01:09,625 --> 00:01:14,400
+Weighted Least Connections combines active connection counts with server weights.
+
+20
+00:01:14,650 --> 00:01:18,468
+Bigger machines hold proportionally more open connections,
+
+21
+00:01:18,468 --> 00:01:22,550
+handling both mixed server sizes and varied request durations.
+
+22
+00:01:23,450 --> 00:01:29,050
+IP Hash hashes the client IP address to send repeat requests to the same server.
+
+23
+00:01:29,300 --> 00:01:33,926
+That helps local in-memory caching when clients have distinct IP addresses,
+
+24
+00:01:33,926 --> 00:01:35,900
+though shared networks add risk.
+
+25
+00:01:36,800 --> 00:01:41,750
+You might think IP Hash spreads traffic evenly across users automatically.
+
+26
+00:01:42,000 --> 00:01:46,548
+Actually, thousands of readers inside one office, university,
+
+27
+00:01:46,548 --> 00:01:50,425
+or mobile carrier often share one public IP via NAT.
+
+28
+00:01:50,675 --> 00:01:54,550
+IP Hash dumps all of them onto the same backend server.
+
+29
+00:01:55,450 --> 00:01:58,805
+Across five hundred servers and multiple balancers,
+
+30
+00:01:58,805 --> 00:02:01,700
+tracking exact global counts gets expensive.
+
+31
+00:02:01,950 --> 00:02:06,059
+Power of Two Random Choices picks two servers at random for each
+
+32
+00:02:06,059 --> 00:02:09,975
+request and routes to whichever has fewer active connections.
+
+33
+00:02:10,875 --> 00:02:14,157
+That two-node comparison achieves nearly the same
+
+34
+00:02:14,157 --> 00:02:17,306
+even load as scanning all five hundred servers,
+
+35
+00:02:17,306 --> 00:02:19,650
+with almost zero coordination cost.
+
+36
+00:02:19,900 --> 00:02:24,000
+Modern proxies like Engine X and Envoy support it natively.
+
+37
+00:02:24,900 --> 00:02:27,125
+Match the algorithm to your pool.
+
+38
+00:02:27,375 --> 00:02:31,900
+Identical uniform pools fit Round Robin; mixed sizes need weights.
+
+39
+00:02:32,150 --> 00:02:34,691
+Varied durations need Least Connections,
+
+40
+00:02:34,691 --> 00:02:39,075
+and large distributed fleets scale cleanly with Power of Two Choices.
+
+41
+00:02:39,975 --> 00:02:41,800
+Watch for three mistakes.
+
+42
+00:02:42,050 --> 00:02:46,245
+Never use plain Round Robin when durations vary one hundred times;
+
+43
+00:02:46,245 --> 00:02:48,025
+switch to Least Connections.
+
+44
+00:02:48,275 --> 00:02:51,100
+Avoid IP Hash behind shared NAT.
+
+45
+00:02:51,350 --> 00:02:55,100
+And set weights when mixing four-core and sixteen-core servers.
+
+46
+00:02:56,000 --> 00:03:00,450
+Now your load balancer chooses smart destinations across your fleet.
+
+47
+00:03:00,700 --> 00:03:05,259
+Next, lesson 7.5 completes Track 1 with edge TLS offloading,
+
+48
+00:03:05,259 --> 00:03:08,375
+health probes, and zero-downtime deploys.

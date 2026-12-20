@@ -1,0 +1,203 @@
+1
+00:00:00,300 --> 00:00:04,675
+BookShelf opens warehouses in North America, Europe and Japan.
+
+2
+00:00:04,925 --> 00:00:09,991
+With the primary in Virginia, every write from Tokyo crosses the Pacific,
+
+3
+00:00:09,991 --> 00:00:12,350
+about 180 milliseconds round trip.
+
+4
+00:00:12,600 --> 00:00:15,750
+And a Virginia outage stops all global writes.
+
+5
+00:00:16,650 --> 00:00:21,736
+In multi-leader replication, typically one node per region accepts writes locally,
+
+6
+00:00:21,736 --> 00:00:24,775
+and replicates them asynchronously to the others.
+
+7
+00:00:25,025 --> 00:00:27,541
+Tokyo writes in about 5 milliseconds,
+
+8
+00:00:27,541 --> 00:00:31,825
+and if Virginia goes offline, Tokyo and Frankfurt keep running.
+
+9
+00:00:32,725 --> 00:00:35,000
+The big catch is write conflicts.
+
+10
+00:00:35,250 --> 00:00:39,000
+An editor in London renames book forty-two to Clean Systems,
+
+11
+00:00:39,000 --> 00:00:42,250
+while an editor in New York renames it Clean Design.
+
+12
+00:00:42,500 --> 00:00:44,300
+Both accept locally.
+
+13
+00:00:44,550 --> 00:00:47,050
+Seconds later, the updates collide.
+
+14
+00:00:47,950 --> 00:00:49,650
+There are three fixes.
+
+15
+00:00:49,900 --> 00:00:54,050
+Avoid conflicts, by routing each user or book to a home region.
+
+16
+00:00:54,300 --> 00:00:56,956
+Last write wins keeps the higher timestamp,
+
+17
+00:00:56,956 --> 00:00:59,550
+but silently drops data when clocks drift.
+
+18
+00:00:59,800 --> 00:01:03,100
+Or merge automatically, or in application code.
+
+19
+00:01:04,000 --> 00:01:08,399
+Conflict-free replicated data types, like sets that union additions,
+
+20
+00:01:08,399 --> 00:01:11,375
+merge concurrent updates without losing edits.
+
+21
+00:01:11,625 --> 00:01:14,131
+Carts in Amazon's Dynamo paper merged
+
+22
+00:01:14,131 --> 00:01:17,450
+concurrent additions instead of overwriting them.
+
+23
+00:01:18,350 --> 00:01:19,960
+Leaderless replication,
+
+24
+00:01:19,960 --> 00:01:24,650
+the Dynamo style used by Cassandra and Riak, has no primary leader.
+
+25
+00:01:24,900 --> 00:01:29,500
+Clients send reads and writes directly to several replicas in parallel.
+
+26
+00:01:30,400 --> 00:01:33,900
+To read fresh data without a leader, it uses quorums.
+
+27
+00:01:34,150 --> 00:01:37,225
+N replicas store each key, commonly 3.
+
+28
+00:01:37,475 --> 00:01:40,025
+W of them must confirm a write.
+
+29
+00:01:40,275 --> 00:01:44,775
+R of them are queried on a read, and the client keeps the highest version.
+
+30
+00:01:45,675 --> 00:01:48,339
+As long as W plus R is greater than N,
+
+31
+00:01:48,339 --> 00:01:52,825
+the write set and read set must overlap on at least one replica.
+
+32
+00:01:53,075 --> 00:01:56,625
+With W and R of 2, that's 4, more than 3.
+
+33
+00:01:56,875 --> 00:02:02,725
+Replica 3 is stale, but replica 2 is in both sets, and hands the reader version 2.
+
+34
+00:02:03,625 --> 00:02:09,025
+With 3 replicas: W 2, R 2 is balanced, tolerating one dead node.
+
+35
+00:02:09,275 --> 00:02:14,525
+W 3, R 1 gives fast reads, but one dead node blocks every write.
+
+36
+00:02:14,775 --> 00:02:17,600
+W 1, R 3 is the reverse.
+
+37
+00:02:17,850 --> 00:02:21,500
+W 1, R 1 is fastest, but reads can be stale.
+
+38
+00:02:22,400 --> 00:02:28,050
+Read repair: the client returns version 2, and writes it back to stale replica 3.
+
+39
+00:02:28,300 --> 00:02:31,859
+Anti-entropy: a background process compares replicas,
+
+40
+00:02:31,859 --> 00:02:35,150
+often with Merkle trees, and copies missing keys.
+
+41
+00:02:36,050 --> 00:02:41,050
+You might think W plus R greater than N guarantees strict linearizability.
+
+42
+00:02:41,300 --> 00:02:46,040
+Actually, sloppy quorums during an outage, concurrent writes with clock skew,
+
+43
+00:02:46,040 --> 00:02:49,425
+or a failed partial write can still return stale reads.
+
+44
+00:02:49,675 --> 00:02:52,725
+Quorums give strong overlap in healthy cases.
+
+45
+00:02:53,625 --> 00:02:55,425
+Avoid three mistakes.
+
+46
+00:02:55,675 --> 00:03:00,750
+Don't trust last write wins for important edits; clocks are never perfectly synced.
+
+47
+00:03:01,000 --> 00:03:04,200
+Don't choose multi-leader when single-leader works.
+
+48
+00:03:04,450 --> 00:03:09,500
+And W of 3 isn't always available: one reboot stalls every write.
+
+49
+00:03:10,400 --> 00:03:12,300
+You have finished Chapter 8.
+
+50
+00:03:12,550 --> 00:03:16,575
+Next, Chapter 9 breaks single-machine storage and write ceilings,
+
+51
+00:03:16,575 --> 00:03:19,300
+by splitting data across independent shards.

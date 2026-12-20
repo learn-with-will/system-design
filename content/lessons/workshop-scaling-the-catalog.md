@@ -6,6 +6,8 @@ kind: build
 summary: "Combine requirements, capacity math, CDN, REST API, PostgreSQL, and Redis caching to design BookShelf's high-read catalog."
 goal: "Design BookShelf's read-heavy catalog end to end using capacity estimation, CDN delivery, cursor APIs, SQL, and Redis caching."
 requires: [cache-eviction-and-invalidation]
+youtube: Az5BSnv8HaA
+youtubeLength: "3:31"
 aliases: []
 tags: [workshop, caching, cdn, estimation, architecture]
 related: [traffic-and-bandwidth-estimation, content-delivery-networks, choosing-a-database, cache-patterns]

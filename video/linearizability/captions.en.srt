@@ -1,0 +1,203 @@
+1
+00:00:00,300 --> 00:00:05,075
+Engineers casually say strong consistency to mean five different things.
+
+2
+00:00:05,325 --> 00:00:10,110
+In distributed systems theory and Designing Data-Intensive Applications,
+
+3
+00:00:10,110 --> 00:00:13,965
+the precise guarantee most people mean is linearizability,
+
+4
+00:00:13,965 --> 00:00:16,025
+also called atomic consistency.
+
+5
+00:00:16,925 --> 00:00:19,955
+Linearizability makes a multi-machine cluster
+
+6
+00:00:19,955 --> 00:00:23,322
+behave as if there were only one copy of the data,
+
+7
+00:00:23,322 --> 00:00:27,025
+updated instantaneously at a single point in real time.
+
+8
+00:00:27,925 --> 00:00:31,800
+It is a real-time recency guarantee on a single object.
+
+9
+00:00:32,050 --> 00:00:33,483
+Once a write finishes,
+
+10
+00:00:33,483 --> 00:00:38,957
+every subsequent read anywhere in the cluster must return that value or a newer one,
+
+11
+00:00:38,957 --> 00:00:40,325
+never an older value.
+
+12
+00:00:41,225 --> 00:00:45,425
+Follow BookShelf's inventory for book forty-two across three clients.
+
+13
+00:00:45,675 --> 00:00:48,893
+Checkout A buys the last copy and writes stock
+
+14
+00:00:48,893 --> 00:00:52,531
+zero to a linearizable store like E-T-C-D with Raft,
+
+15
+00:00:52,531 --> 00:00:55,050
+completing at real-world time T one.
+
+16
+00:00:55,950 --> 00:01:00,100
+Reader B starts checking stock strictly after time T one.
+
+17
+00:01:00,350 --> 00:01:03,573
+Because Reader B began after Checkout A finished,
+
+18
+00:01:03,573 --> 00:01:07,125
+the store must return zero, never the stale value one.
+
+19
+00:01:08,025 --> 00:01:12,350
+Next, Reader C checks stock after Reader B already saw zero.
+
+20
+00:01:12,600 --> 00:01:14,825
+Reader C also gets zero.
+
+21
+00:01:15,075 --> 00:01:20,400
+Once any reader observes the new value, no later reader may ever slip back to one.
+
+22
+00:01:21,300 --> 00:01:26,108
+Even a read in a linearizable store like E-T-C-D must check with a quorum,
+
+23
+00:01:26,108 --> 00:01:27,862
+or a lease-verified leader,
+
+24
+00:01:27,862 --> 00:01:31,825
+to be sure a partitioned ex-leader is not serving stale data.
+
+25
+00:01:32,725 --> 00:01:38,125
+Linearizability and serializability sound alike, yet describe different properties.
+
+26
+00:01:38,375 --> 00:01:43,350
+Linearizability is a real-time recency guarantee on a single object.
+
+27
+00:01:43,600 --> 00:01:48,329
+Serializability is a multi-object transaction isolation guarantee:
+
+28
+00:01:48,329 --> 00:01:53,775
+concurrent transactions behave as if run one at a time in some serial order.
+
+29
+00:01:54,675 --> 00:01:58,532
+Serializability does not require wall-clock real time;
+
+30
+00:01:58,532 --> 00:02:00,675
+any valid serial order counts.
+
+31
+00:02:00,925 --> 00:02:03,552
+When a system provides both multi-object
+
+32
+00:02:03,552 --> 00:02:06,639
+serializability and real-time recency together,
+
+33
+00:02:06,639 --> 00:02:08,675
+you get strict serializability.
+
+34
+00:02:09,575 --> 00:02:13,536
+A single-leader database with asynchronous read replicas is
+
+35
+00:02:13,536 --> 00:02:17,698
+not linearizable because stale follower reads violate recency,
+
+36
+00:02:17,698 --> 00:02:20,450
+even if leader transactions run serially.
+
+37
+00:02:20,700 --> 00:02:24,658
+Conversely, a linearizable key-value store does not prevent
+
+38
+00:02:24,658 --> 00:02:28,750
+multi-key race conditions unless it also offers transactions.
+
+39
+00:02:29,650 --> 00:02:32,384
+You might think every BookShelf read and write
+
+40
+00:02:32,384 --> 00:02:35,000
+should be linearizable so bugs never happen.
+
+41
+00:02:35,250 --> 00:02:39,309
+Actually, linearizability requires network coordination like
+
+42
+00:02:39,309 --> 00:02:43,300
+Raft consensus and must reject requests during a partition.
+
+43
+00:02:43,550 --> 00:02:47,742
+Reserve it for leader election, unique username or email claims,
+
+44
+00:02:47,742 --> 00:02:50,100
+and strict lock or inventory checks.
+
+45
+00:02:51,000 --> 00:02:56,217
+Never assume PostgreSQL with asynchronous read replicas is linearizable:
+
+46
+00:02:56,217 --> 00:03:01,000
+even 5 milliseconds of lag lets a later reader see an older value.
+
+47
+00:03:01,250 --> 00:03:05,821
+And do not require linearizability for views, feeds, or reviews,
+
+48
+00:03:05,821 --> 00:03:09,750
+where quorum latency hurts P 99 speed for zero benefit.
+
+49
+00:03:10,650 --> 00:03:14,275
+You now have the strongest end of the consistency spectrum.
+
+50
+00:03:14,525 --> 00:03:19,716
+Next, lesson 10.2 explores the faster, more available models below it:
+
+51
+00:03:19,716 --> 00:03:23,350
+eventual, causal, and client-centric consistency.

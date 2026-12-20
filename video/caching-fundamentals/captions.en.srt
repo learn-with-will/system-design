@@ -1,0 +1,187 @@
+1
+00:00:00,300 --> 00:00:04,500
+BookShelf serves 2,000 catalog reads for every 1 order.
+
+2
+00:00:04,750 --> 00:00:07,771
+Reading the same bestseller's title, author,
+
+3
+00:00:07,771 --> 00:00:10,929
+and price from PostgreSQL wastes CPU and slows
+
+4
+00:00:10,929 --> 00:00:13,950
+down checkout queries sharing that database.
+
+5
+00:00:14,850 --> 00:00:18,889
+Reading from memory is roughly 1,000 times faster than disk,
+
+6
+00:00:18,889 --> 00:00:22,525
+shielding your database from over 90 percent of reads.
+
+7
+00:00:22,775 --> 00:00:27,769
+Caching exploits locality: a book viewed now will likely be viewed again soon,
+
+8
+00:00:27,769 --> 00:00:30,650
+serving popular pages in under a millisecond.
+
+9
+00:00:31,550 --> 00:00:35,494
+Requests pass through five cache layers from the reader's
+
+10
+00:00:35,494 --> 00:00:39,577
+laptop down to your data center before touching PostgreSQL:
+
+11
+00:00:39,577 --> 00:00:44,075
+browser, edge CDN, HTTP proxy, local app RAM, and a shared cache.
+
+12
+00:00:44,975 --> 00:00:49,971
+Tier 1 is the browser cache on the reader's device: zero milliseconds,
+
+13
+00:00:49,971 --> 00:00:54,825
+no network, holding cover images, CSS, JavaScript, and static pages.
+
+14
+00:00:55,075 --> 00:01:01,325
+Tier 2 is the edge CDN at a nearby edge pop, answering in 5 to 15 milliseconds.
+
+15
+00:01:02,225 --> 00:01:07,200
+Tier 3 is an HTTP proxy or gateway at your data center edge.
+
+16
+00:01:07,450 --> 00:01:13,800
+Answering in 1 to 5 milliseconds, it serves shared HTTP API responses directly.
+
+17
+00:01:14,700 --> 00:01:18,686
+Tier 4 is local in-process RAM inside each app server,
+
+18
+00:01:18,686 --> 00:01:24,075
+under 0.1 milliseconds for tiny, rarely changing config or feature flags.
+
+19
+00:01:24,325 --> 00:01:29,292
+That creates coherency headaches: if Server A updates book forty-two's price,
+
+20
+00:01:29,292 --> 00:01:31,550
+Server B still holds the old price.
+
+21
+00:01:32,450 --> 00:01:35,758
+Tier 5 solves that with a distributed cache
+
+22
+00:01:35,758 --> 00:01:39,450
+like Redis or Memcached in 0.5 to 1 millisecond.
+
+23
+00:01:39,700 --> 00:01:43,852
+Every BookShelf server shares one memory tier for book metadata,
+
+24
+00:01:43,852 --> 00:01:45,150
+sessions, and carts.
+
+25
+00:01:46,050 --> 00:01:48,735
+Cache hit ratio tracks what share of reads
+
+26
+00:01:48,735 --> 00:01:51,740
+your cache absorbs before hitting the database:
+
+27
+00:01:51,740 --> 00:01:53,850
+hits divided by hits plus misses.
+
+28
+00:01:54,100 --> 00:01:56,869
+Redis stats report those counters,
+
+29
+00:01:56,869 --> 00:02:02,000
+and a 95 percent hit ratio keeps 19 of 20 reads off PostgreSQL.
+
+30
+00:02:02,900 --> 00:02:05,400
+Always check miss volume at peak load.
+
+31
+00:02:05,650 --> 00:02:08,337
+Even with a 95 percent hit ratio,
+
+32
+00:02:08,337 --> 00:02:12,409
+a 5 percent miss rate on 10,000 queries per second
+
+33
+00:02:12,409 --> 00:02:16,400
+still sends 500 queries per second to PostgreSQL.
+
+34
+00:02:17,300 --> 00:02:22,475
+You might think adding Redis lets you ignore slow SQL queries and missing indexes.
+
+35
+00:02:22,725 --> 00:02:26,950
+Actually, caching speeds up repeated reads, not broken queries.
+
+36
+00:02:27,200 --> 00:02:30,053
+If a book query takes 8 seconds without a cache,
+
+37
+00:02:30,053 --> 00:02:33,500
+every cold start or cache miss still chokes your database.
+
+38
+00:02:34,400 --> 00:02:36,425
+Avoid two common traps.
+
+39
+00:02:36,675 --> 00:02:42,075
+Caching keys with no expiration time fills memory and serves months-old prices.
+
+40
+00:02:42,325 --> 00:02:46,365
+And never put user-specific data in a shared public cache:
+
+41
+00:02:46,365 --> 00:02:51,450
+isolate keys by user ID and mark private responses Cache-Control private.
+
+42
+00:02:52,350 --> 00:02:55,507
+Finally, verify your database survives peak miss
+
+43
+00:02:55,507 --> 00:02:59,125
+traffic plus a brief spike if the cache restarts empty.
+
+44
+00:02:59,375 --> 00:03:04,000
+A cache amplifies a healthy database rather than rescuing a broken one.
+
+45
+00:03:04,900 --> 00:03:07,375
+You now know where caches sit in the stack.
+
+46
+00:03:07,625 --> 00:03:11,316
+Next, lesson 6.2 shows how your application code
+
+47
+00:03:11,316 --> 00:03:15,775
+coordinates reads and writes between Redis and PostgreSQL.

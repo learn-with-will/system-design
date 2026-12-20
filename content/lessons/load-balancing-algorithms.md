@@ -6,6 +6,8 @@ kind: concept
 summary: "Choose how a load balancer picks the next server: Round Robin, Least Connections, Weighted variants, IP Hash, and Power of Two Choices."
 goal: "Compare common load balancing algorithms and select the best routing policy for uniform, variable, or mixed-capacity pools."
 requires: [load-balancers]
+youtube: WDnO1mIToB8
+youtubeLength: "3:09"
 aliases: []
 tags: [load-balancing, algorithms, round-robin, least-connections, routing]
 related: [load-balancers, reverse-proxies-and-health-checks, consistent-hashing]

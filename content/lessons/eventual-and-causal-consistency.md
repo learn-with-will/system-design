@@ -6,6 +6,8 @@ kind: concept
 summary: "Balance availability and intuitive user behavior with eventual consistency, causal ordering via version vectors, and session guarantees."
 goal: "Compare eventual, causal, and client-centric consistency models and apply version tokens or vector clocks where appropriate."
 requires: [linearizability]
+youtube: JEoTdBHYmNg
+youtubeLength: "3:19"
 aliases: [eventual-consistency, causal-consistency, read-after-write-and-monotonic-reads]
 tags: [eventual-consistency, causal-consistency, client-centric, vector-clocks]
 related: [linearizability, cap-theorem, replication-lag]

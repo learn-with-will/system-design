@@ -1,0 +1,183 @@
+1
+00:00:00,300 --> 00:00:04,525
+BookShelf now has stateless web servers behind load balancers.
+
+2
+00:00:04,775 --> 00:00:10,175
+Yet every order and every book still lives on one single PostgreSQL machine.
+
+3
+00:00:11,075 --> 00:00:14,835
+If that server's SSD fails, or it needs a kernel reboot,
+
+4
+00:00:14,835 --> 00:00:17,050
+the whole bookstore goes offline.
+
+5
+00:00:17,300 --> 00:00:22,475
+And as catalog queries keep climbing, that one CPU will eventually saturate.
+
+6
+00:00:23,375 --> 00:00:28,518
+Replication means keeping copies of the same data on multiple separate machines,
+
+7
+00:00:28,518 --> 00:00:30,125
+connected over a network.
+
+8
+00:00:30,375 --> 00:00:35,750
+It buys three things: fault tolerance, read scaling, and lower geographic latency.
+
+9
+00:00:36,650 --> 00:00:39,800
+Databases arrange replicas in three ways.
+
+10
+00:00:40,050 --> 00:00:43,550
+In single-leader, one primary accepts every write.
+
+11
+00:00:43,800 --> 00:00:47,550
+In multi-leader, several regional leaders accept writes.
+
+12
+00:00:47,800 --> 00:00:51,450
+In leaderless, any replica accepts writes, through quorums.
+
+13
+00:00:52,350 --> 00:00:57,025
+Multi-leader and leaderless setups get write conflicts they must resolve.
+
+14
+00:00:57,275 --> 00:01:01,383
+Single-leader is the default for transactional apps like BookShelf,
+
+15
+00:01:01,383 --> 00:01:05,000
+because one leader gives every write a single, clean order.
+
+16
+00:01:05,900 --> 00:01:07,575
+Here is how it works.
+
+17
+00:01:07,825 --> 00:01:12,825
+A checkout write, an insert into the orders table, must go to the single leader.
+
+18
+00:01:13,075 --> 00:01:18,625
+PostgreSQL appends the transaction sequentially to its write-ahead log, and commits.
+
+19
+00:01:19,525 --> 00:01:23,950
+The leader then ships that exact log stream to each connected follower.
+
+20
+00:01:24,200 --> 00:01:28,550
+Each follower replays the changes in order, so its tables stay in sync.
+
+21
+00:01:28,800 --> 00:01:32,700
+And checkout receives its confirmation: two-oh-one, Created.
+
+22
+00:01:33,600 --> 00:01:38,068
+Meanwhile, read-heavy catalog queries spread across the read-only followers,
+
+23
+00:01:38,068 --> 00:01:40,125
+while the leader focuses on writes.
+
+24
+00:01:40,375 --> 00:01:45,775
+On the leader, PostgreSQL can list every connected follower and its live lag.
+
+25
+00:01:46,675 --> 00:01:49,475
+Notice what this scales, and what it does not.
+
+26
+00:01:49,725 --> 00:01:53,175
+Adding five followers multiplies read capacity.
+
+27
+00:01:53,425 --> 00:01:56,932
+But write throughput is still bounded by the single leader,
+
+28
+00:01:56,932 --> 00:01:59,725
+because every follower must replay every write.
+
+29
+00:02:00,625 --> 00:02:03,850
+When the leader dies, the cluster runs a failover.
+
+30
+00:02:04,100 --> 00:02:09,450
+Health checks notice it stopped replying, for a window of, say, 15 to 30 seconds.
+
+31
+00:02:09,700 --> 00:02:13,050
+The follower with the most up-to-date log is promoted.
+
+32
+00:02:13,300 --> 00:02:16,300
+Then proxies and DNS route new writes to it.
+
+33
+00:02:17,200 --> 00:02:19,875
+The scariest failover bug is split-brain.
+
+34
+00:02:20,125 --> 00:02:23,175
+A brief network cut isolates the old leader.
+
+35
+00:02:23,425 --> 00:02:27,775
+The followers promote a new one, but the old leader keeps accepting writes.
+
+36
+00:02:28,025 --> 00:02:31,250
+Now two active leaders write conflicting orders.
+
+37
+00:02:32,150 --> 00:02:35,325
+Production clusters prevent split-brain two ways.
+
+38
+00:02:35,575 --> 00:02:40,375
+Majority quorums: only the side with more than half the nodes may elect a leader.
+
+39
+00:02:40,625 --> 00:02:45,000
+And fencing: forcibly disconnecting or powering off the old leader.
+
+40
+00:02:45,900 --> 00:02:49,175
+You might think three replicas mean you need no backups.
+
+41
+00:02:49,425 --> 00:02:53,025
+Actually, replication copies mistakes just as fast.
+
+42
+00:02:53,275 --> 00:02:58,125
+Delete every order by accident, and each follower replays it in milliseconds.
+
+43
+00:02:58,375 --> 00:03:02,175
+Point-in-time backups are what protect against human error.
+
+44
+00:03:03,075 --> 00:03:06,150
+You now know how single-leader clusters copy data.
+
+45
+00:03:06,400 --> 00:03:10,495
+Next, lesson 8.2 tackles the hardest knob on every replica:
+
+46
+00:03:10,495 --> 00:03:15,700
+waiting for followers before confirming a write, or confirming immediately.

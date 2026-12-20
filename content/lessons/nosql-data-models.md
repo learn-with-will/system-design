@@ -6,6 +6,8 @@ kind: concept
 summary: "Compare the four NoSQL families — key-value, document, wide-column, and graph — and see which BookShelf workloads fit each."
 goal: "Contrast key-value, document, wide-column, and graph databases and match each family to its ideal workload."
 requires: [relational-databases]
+youtube: "-nWwa3xn8mQ"
+youtubeLength: "3:32"
 aliases: []
 tags: [nosql, databases, key-value, document, wide-column, graph]
 related: [relational-databases, acid-vs-base, choosing-a-database]

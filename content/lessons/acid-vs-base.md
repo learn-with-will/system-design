@@ -6,6 +6,8 @@ kind: concept
 summary: "Compare ACID's strict immediate safety with BASE's high-availability, eventually consistent design and polyglot persistence."
 goal: "Contrast ACID and BASE properties and decide which workloads in a single system need each model."
 requires: [nosql-data-models]
+youtube: 3b4MaEDlwpw
+youtubeLength: "3:25"
 aliases: []
 tags: [acid, base, consistency, databases, polyglot-persistence]
 related: [relational-databases, nosql-data-models, choosing-a-database, eventual-and-causal-consistency]

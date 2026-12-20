@@ -6,6 +6,8 @@ kind: concept
 summary: "Speed up reads and protect databases using a five-tier caching hierarchy, measured by cache hit ratio."
 goal: "Explain the five caching tiers from browser to Redis, compute cache hit ratio, and spot local cache coherency traps."
 requires: [choosing-a-database]
+youtube: RlEXTUPHpSI
+youtubeLength: "3:16"
 aliases: [caching-fundamentals-and-tiers]
 tags: [caching, redis, performance, architecture, hit-ratio]
 related: [cache-patterns, cache-eviction-and-invalidation, content-delivery-networks, workshop-scaling-the-catalog]

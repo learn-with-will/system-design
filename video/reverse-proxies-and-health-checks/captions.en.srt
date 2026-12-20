@@ -1,0 +1,203 @@
+1
+00:00:00,300 --> 00:00:04,997
+BookShelf's API servers should focus on catalog and checkout logic,
+
+2
+00:00:04,997 --> 00:00:09,975
+not waste CPU on TLS handshakes, compression, or slow mobile downloads.
+
+3
+00:00:10,225 --> 00:00:12,085
+And when you deploy a new version,
+
+4
+00:00:12,085 --> 00:00:16,025
+in-flight checkouts must finish cleanly instead of crashing mid-payment.
+
+5
+00:00:16,925 --> 00:00:21,708
+Unlike a forward proxy beside client laptops inside a company network,
+
+6
+00:00:21,708 --> 00:00:26,900
+a reverse proxy like Engine X, Envoy, or Caddy sits at your server entrance.
+
+7
+00:00:27,150 --> 00:00:31,225
+It accepts client connections and forwards cleaned requests inward.
+
+8
+00:00:32,125 --> 00:00:35,553
+First, TLS termination handles certificates and
+
+9
+00:00:35,553 --> 00:00:39,492
+HTTPS decryption in one place so app code stays clean,
+
+10
+00:00:39,492 --> 00:00:42,775
+while TLS bridging re-encrypts internal hops.
+
+11
+00:00:43,025 --> 00:00:49,325
+Second, the proxy compresses JSON, HTML, and CSS with Brotli or G zip.
+
+12
+00:00:50,225 --> 00:00:55,098
+Third, slow-client buffering reads BookShelf's response in 2 milliseconds,
+
+13
+00:00:55,098 --> 00:00:57,271
+frees the app worker immediately,
+
+14
+00:00:57,271 --> 00:01:01,025
+and trickles bytes out to a slow 3G phone over 4 seconds.
+
+15
+00:01:01,925 --> 00:01:07,395
+Fourth, header forwarding passes X Forwarded For and X Forwarded Proto inward,
+
+16
+00:01:07,395 --> 00:01:12,375
+so backend logs still see the real client IP and original HTTPS scheme.
+
+17
+00:01:13,275 --> 00:01:17,250
+Proxies and load balancers detect sick servers two ways.
+
+18
+00:01:17,500 --> 00:01:20,497
+Active checks probe a lightweight health endpoint
+
+19
+00:01:20,497 --> 00:01:23,250
+every 5 seconds and pull failing servers out.
+
+20
+00:01:23,500 --> 00:01:26,977
+Passive checks watch live traffic and sideline
+
+21
+00:01:26,977 --> 00:01:29,925
+HTTP 500 spikes or dropped connections.
+
+22
+00:01:30,825 --> 00:01:33,275
+Kubernetes separates two probes.
+
+23
+00:01:33,525 --> 00:01:36,932
+Liveness asks if the process is deadlocked or wedged,
+
+24
+00:01:36,932 --> 00:01:39,375
+and restarts the container on failure.
+
+25
+00:01:39,625 --> 00:01:42,690
+Readiness asks if the app is warmed up for traffic,
+
+26
+00:01:42,690 --> 00:01:45,575
+and removes it from the pool without restarting.
+
+27
+00:01:46,475 --> 00:01:49,982
+Requiring 3 consecutive successful readiness checks,
+
+28
+00:01:49,982 --> 00:01:52,275
+called hysteresis, stops flapping.
+
+29
+00:01:52,525 --> 00:01:56,983
+Without it, an overloaded server fails, recovers once traffic leaves,
+
+30
+00:01:56,983 --> 00:01:59,825
+gets added back too fast, and crashes again.
+
+31
+00:02:00,725 --> 00:02:05,300
+When deploying version 2 of BookShelf, never kill version 1 abruptly.
+
+32
+00:02:05,550 --> 00:02:07,136
+With connection draining,
+
+33
+00:02:07,136 --> 00:02:11,068
+the proxy routes 100 percent of new traffic to version 2 while
+
+34
+00:02:11,068 --> 00:02:15,000
+version 1 finishes in-flight checkouts cleanly before exiting.
+
+35
+00:02:15,900 --> 00:02:18,541
+You might think your health endpoint should check
+
+36
+00:02:18,541 --> 00:02:21,075
+every database and third-party payment gateway.
+
+37
+00:02:21,325 --> 00:02:24,789
+Actually, if a payment API hiccups for 10 seconds,
+
+38
+00:02:24,789 --> 00:02:29,500
+every server fails and gets ejected at once, causing a total outage.
+
+39
+00:02:30,400 --> 00:02:35,965
+Engine X terminates TLS on port 443 with compression and forwarded headers,
+
+40
+00:02:35,965 --> 00:02:41,900
+while Kubernetes separates liveness from readiness probes requiring 3 successes.
+
+41
+00:02:42,150 --> 00:02:45,775
+Broken servers stay isolated before users notice.
+
+42
+00:02:46,675 --> 00:02:48,475
+Avoid three mistakes.
+
+43
+00:02:48,725 --> 00:02:53,775
+Trust X Forwarded For only from your own edge proxy, not untrusted callers.
+
+44
+00:02:54,025 --> 00:02:57,164
+Keep external dependencies out of liveness probes,
+
+45
+00:02:57,164 --> 00:02:59,675
+or healthy pods restart in a crash loop.
+
+46
+00:02:59,925 --> 00:03:04,425
+And never set zero draining delay, or deploys drop active checkouts.
+
+47
+00:03:05,325 --> 00:03:08,025
+You have finished Track 1: Foundations.
+
+48
+00:03:08,275 --> 00:03:13,103
+BookShelf now runs behind a CDN, reverse proxy, load balancer,
+
+49
+00:03:13,103 --> 00:03:17,075
+stateless API servers, Redis cache, and PostgreSQL.
+
+50
+00:03:17,325 --> 00:03:21,375
+Next, lesson 8.1 opens Track 2 by scaling the database
+
+51
+00:03:21,375 --> 00:03:25,575
+across multiple machines with single-leader replication.

@@ -6,6 +6,8 @@ kind: concept
 summary: "Compare scaling up one bigger machine with scaling out across many machines, and map growth along the AKF Scale Cube."
 goal: "Compare vertical and horizontal scaling trade-offs and classify scaling strategies along the X, Y, and Z axes of the Scale Cube."
 requires: [workshop-scaling-the-catalog]
+youtube: RxpSsWAjuWA
+youtubeLength: "3:16"
 aliases: [vertical-vs-horizontal-scaling, the-scale-cube]
 tags: [scalability, vertical-scaling, horizontal-scaling, scale-cube]
 related: [stateless-services, load-balancers, sharding-and-partitioning]

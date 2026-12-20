@@ -6,6 +6,8 @@ kind: concept
 summary: "Manage finite RAM with LRU and LFU eviction policies, add TTL jitter, and stop thundering-herd cache stampedes."
 goal: "Choose LRU or LFU eviction policies, prevent coordinated TTL expiry with jitter, and protect databases from cache stampedes."
 requires: [cache-patterns]
+youtube: ohewuf9UdWg
+youtubeLength: "3:18"
 aliases: [cache-eviction-and-ttl, cache-invalidation-and-stampedes]
 tags: [caching, eviction, lru, lfu, ttl, cache-stampede]
 related: [caching-fundamentals, cache-patterns, workshop-scaling-the-catalog]

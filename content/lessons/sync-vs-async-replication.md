@@ -6,6 +6,8 @@ kind: concept
 summary: "Weigh zero-data-loss durability against write latency across synchronous, asynchronous, and semi-synchronous replication."
 goal: "Compare synchronous, asynchronous, and semi-synchronous replication and pick the right durability mode for each workload."
 requires: [single-leader-replication]
+youtube: yLzBu41nGe8
+youtubeLength: "3:14"
 aliases: []
 tags: [replication, synchronous, asynchronous, semi-synchronous, durability]
 related: [single-leader-replication, replication-lag, cap-theorem, pacelc-theorem]

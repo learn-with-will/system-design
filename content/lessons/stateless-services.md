@@ -6,6 +6,8 @@ kind: task
 summary: "Move sessions and uploads off app servers into Redis or JWTs so any server can handle any request and deploy safely."
 goal: "Refactor stateful login code into a stateless service and choose between centralized Redis sessions and signed JWTs."
 requires: [scaling-strategies]
+youtube: LjJhK5M97Is
+youtubeLength: "3:23"
 aliases: [stateless-service-architecture, externalizing-session-state]
 tags: [stateless, sessions, redis, jwt, scaling]
 related: [scaling-strategies, load-balancers, auth-and-oauth]

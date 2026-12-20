@@ -6,6 +6,8 @@ kind: concept
 summary: "Accept writes in multiple regions with multi-leader setups and conflict resolution, or use Dynamo-style leaderless quorums (W + R > N)."
 goal: "Explain multi-leader conflict resolution and compute Dynamo-style leaderless quorums (W + R > N) with read repair."
 requires: [replication-lag]
+youtube: WerJS6v42y0
+youtubeLength: "3:19"
 aliases: [multi-leader-and-leaderless-replication]
 tags: [replication, multi-leader, leaderless, dynamo, quorums, crdt]
 related: [single-leader-replication, linearizability, cap-theorem]

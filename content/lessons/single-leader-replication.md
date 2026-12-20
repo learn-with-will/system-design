@@ -6,6 +6,8 @@ kind: concept
 summary: "Scale reads and survive database crashes with single-leader replication, WAL streaming, and safe failover."
 goal: "Explain the goals and three topologies of database replication, trace WAL streaming in single-leader setups, and explain split-brain during failover."
 requires: [reverse-proxies-and-health-checks]
+youtube: j9MndHOZxpk
+youtubeLength: "3:16"
 aliases: [replication-goals-and-topologies]
 tags: [replication, single-leader, postgresql, failover, split-brain]
 related: [sync-vs-async-replication, replication-lag, multi-leader-and-leaderless]

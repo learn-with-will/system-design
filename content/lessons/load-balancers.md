@@ -6,6 +6,8 @@ kind: concept
 summary: "Spread incoming traffic across server pools with redundant load balancers, and contrast Layer 4 packet routing with Layer 7 HTTP routing."
 goal: "Explain how load balancers prevent single points of failure and choose between Layer 4 and Layer 7 load balancing."
 requires: [stateless-services]
+youtube: 7TNkUPkYP3I
+youtubeLength: "3:18"
 aliases: [load-balancing-fundamentals, layer-4-vs-layer-7-load-balancing]
 tags: [load-balancing, layer4, layer7, networking, high-availability]
 related: [stateless-services, load-balancing-algorithms, reverse-proxies-and-health-checks]

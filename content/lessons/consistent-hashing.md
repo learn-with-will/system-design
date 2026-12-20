@@ -6,6 +6,8 @@ kind: task
 summary: "Map keys and servers onto a circular hash ring so adding or removing a node moves only about K/N keys instead of wiping out the cache."
 goal: "Trace clockwise key lookup on a consistent hash ring and implement a ring that minimizes remapping when nodes join or leave."
 requires: [sharding-and-partitioning]
+youtube: F25Om7Yb_q4
+youtubeLength: "3:00"
 aliases: []
 tags: [consistent-hashing, sharding, caching, algorithms, hash-ring]
 related: [sharding-and-partitioning, virtual-nodes-and-rebalancing, caching-fundamentals]

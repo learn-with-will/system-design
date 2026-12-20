@@ -1,0 +1,175 @@
+1
+00:00:00,300 --> 00:00:03,537
+BookShelf runs 4 Redis cache shards holding
+
+2
+00:00:03,537 --> 00:00:06,850
+100,000 hot books with naive modulo routing.
+
+3
+00:00:07,100 --> 00:00:09,650
+Holiday traffic adds a fifth shard.
+
+4
+00:00:09,900 --> 00:00:13,609
+Roughly 80 percent of books route to the wrong server,
+
+5
+00:00:13,609 --> 00:00:16,700
+slamming PostgreSQL with 80,000 cache misses.
+
+6
+00:00:17,600 --> 00:00:21,950
+Consistent hashing decouples key placement from the total node count.
+
+7
+00:00:22,200 --> 00:00:26,756
+Adding or losing one server moves only about K divided by N keys,
+
+8
+00:00:26,756 --> 00:00:30,050
+instead of reshuffling almost the entire cache.
+
+9
+00:00:30,950 --> 00:00:36,219
+Karger and colleagues in 1997, and Amazon's Dynamo paper in 2007,
+
+10
+00:00:36,219 --> 00:00:40,271
+arrange the hash space from 0 to 2 to the 32 minus
+
+11
+00:00:40,271 --> 00:00:44,000
+1 into a continuous circle called a hash ring.
+
+12
+00:00:44,900 --> 00:00:48,475
+Hash each server name or IP to place it on the ring.
+
+13
+00:00:48,725 --> 00:00:53,850
+Then hash each key, like book 42 or book 99, with the same function.
+
+14
+00:00:54,750 --> 00:00:57,694
+From a key, walk clockwise to the first server,
+
+15
+00:00:57,694 --> 00:01:00,325
+wrapping from the end back to 0 if needed.
+
+16
+00:01:00,575 --> 00:01:04,850
+Book 42 hits cache A, and book 99 hits cache B.
+
+17
+00:01:05,750 --> 00:01:08,800
+Insert cache E between cache A and cache B.
+
+18
+00:01:09,050 --> 00:01:12,850
+Only keys on that short arc shift from cache B to cache E.
+
+19
+00:01:13,100 --> 00:01:16,450
+Roughly 20 percent move from 4 to 5 nodes.
+
+20
+00:01:17,350 --> 00:01:21,650
+You might think consistent hashing automatically spreads load evenly.
+
+21
+00:01:21,900 --> 00:01:25,425
+Actually, its main job is minimizing key movement.
+
+22
+00:01:25,675 --> 00:01:30,600
+With only a few physical nodes, random hash positions leave lopsided arcs.
+
+23
+00:01:30,850 --> 00:01:33,950
+Virtual nodes, covered next, smooth the balance.
+
+24
+00:01:34,850 --> 00:01:39,044
+Hash each node with S-H-A 256 into a 32-bit integer,
+
+25
+00:01:39,044 --> 00:01:44,850
+place 100 virtual points per physical node, and sort all ring positions.
+
+26
+00:01:45,750 --> 00:01:48,898
+Hash a key, then binary search the sorted ring in
+
+27
+00:01:48,898 --> 00:01:52,175
+logarithmic time for the first point at or past it.
+
+28
+00:01:52,425 --> 00:01:55,325
+Past the end, wrap back to index 0.
+
+29
+00:01:56,225 --> 00:02:01,975
+Testing 10,000 BookShelf keys when scaling from 4 to 5 nodes tells the story.
+
+30
+00:02:02,225 --> 00:02:06,175
+Naive modulo remaps 79.8 percent of keys.
+
+31
+00:02:06,425 --> 00:02:12,715
+With 100 virtual nodes, the consistent hash ring remaps only 18.9 percent,
+
+32
+00:02:12,715 --> 00:02:14,925
+keeping 81.1 percent warm.
+
+33
+00:02:15,825 --> 00:02:17,650
+Sample routes show why.
+
+34
+00:02:17,900 --> 00:02:22,750
+Book 42 stays on cache D, and book 101 stays on cache C.
+
+35
+00:02:23,000 --> 00:02:27,334
+Only book 999, whose arc landed right behind the new node,
+
+36
+00:02:27,334 --> 00:02:29,575
+moves from cache D to cache E.
+
+37
+00:02:30,475 --> 00:02:32,275
+Avoid three mistakes.
+
+38
+00:02:32,525 --> 00:02:36,600
+Don't forget wraparound at the end of the ring, or high hashes fail.
+
+39
+00:02:36,850 --> 00:02:39,338
+Don't scan thousands of points linearly;
+
+40
+00:02:39,338 --> 00:02:42,075
+keep lookups logarithmic with binary search.
+
+41
+00:02:42,325 --> 00:02:47,750
+And never use 3 bare physical points, where one server can hold over 60 percent.
+
+42
+00:02:48,650 --> 00:02:51,800
+You now know how consistent hashing limits remapping.
+
+43
+00:02:52,050 --> 00:02:56,051
+Next, lesson 9.3 explains how virtual nodes smooth out
+
+44
+00:02:56,051 --> 00:03:00,275
+uneven rings and how clusters rebalance live data safely.

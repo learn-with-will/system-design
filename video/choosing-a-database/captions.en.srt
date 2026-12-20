@@ -1,0 +1,195 @@
+1
+00:00:00,300 --> 00:00:06,100
+Teams often pick three NoSQL databases on day one because they heard SQL is old.
+
+2
+00:00:06,350 --> 00:00:09,461
+Six months later, they spend half their week patching,
+
+3
+00:00:09,461 --> 00:00:11,650
+backing up, and syncing three engines.
+
+4
+00:00:12,550 --> 00:00:15,938
+Pick a database from access patterns and safety rules,
+
+5
+00:00:15,938 --> 00:00:19,200
+never from hype or the myth that SQL does not scale.
+
+6
+00:00:19,450 --> 00:00:25,050
+Default to PostgreSQL, and add a specialized store only when a workload demands it.
+
+7
+00:00:25,950 --> 00:00:28,875
+A disciplined choice starts with four questions.
+
+8
+00:00:29,125 --> 00:00:32,074
+First, data shape: linked tables like users,
+
+9
+00:00:32,074 --> 00:00:35,425
+orders, and books, nested documents, or pure keys?
+
+10
+00:00:35,675 --> 00:00:39,809
+Second, query patterns: flexible filtering across columns,
+
+11
+00:00:39,809 --> 00:00:42,375
+or exact lookups by one primary key?
+
+12
+00:00:43,275 --> 00:00:48,375
+Third, transaction safety: do multiple rows need ACID rollbacks together?
+
+13
+00:00:48,625 --> 00:00:50,028
+Fourth, write volume:
+
+14
+00:00:50,028 --> 00:00:54,371
+PostgreSQL handles tens of thousands of writes per second easily,
+
+15
+00:00:54,371 --> 00:00:57,177
+while hundreds of thousands of append-only
+
+16
+00:00:57,177 --> 00:01:00,050
+events per second need specialized storage.
+
+17
+00:01:00,950 --> 00:01:03,025
+Walk the decision tree first.
+
+18
+00:01:03,275 --> 00:01:09,425
+Multi-row ACID transactions or flexible joins point to PostgreSQL or MySQL.
+
+19
+00:01:09,675 --> 00:01:13,400
+Exact lookups by one key fit Redis or DynamoDB.
+
+20
+00:01:13,650 --> 00:01:18,750
+Varying nested records fit MongoDB or PostgreSQL JSON-B.
+
+21
+00:01:19,650 --> 00:01:23,000
+Two specialized branches handle rarer needs.
+
+22
+00:01:23,250 --> 00:01:28,825
+Huge append-only time-series or telemetry writes point to Cassandra or Scylla DB.
+
+23
+00:01:29,075 --> 00:01:34,775
+Deep multi-hop relationship queries point to graph stores like Neo4j or Neptune.
+
+24
+00:01:35,675 --> 00:01:38,918
+You might think flexible attributes like audiobook
+
+25
+00:01:38,918 --> 00:01:42,550
+runtime or page count require adding MongoDB right away.
+
+26
+00:01:42,800 --> 00:01:48,986
+Actually, PostgreSQL supports indexed binary JSON-B beside regular SQL columns,
+
+27
+00:01:48,986 --> 00:01:53,450
+keeping variable specs and ACID checkout in one database.
+
+28
+00:01:54,350 --> 00:01:58,100
+Now plan BookShelf for 10 million daily active users.
+
+29
+00:01:58,350 --> 00:02:02,070
+Users, books, orders, and inventory need linked tables,
+
+30
+00:02:02,070 --> 00:02:04,775
+multi-column filtering, and ACID safety.
+
+31
+00:02:05,025 --> 00:02:10,450
+PostgreSQL owns them all, with price and stock checks plus JSON-B specs.
+
+32
+00:02:11,350 --> 00:02:17,044
+Active shopping carts and sessions only need exact lookups by session or user ID,
+
+33
+00:02:17,044 --> 00:02:18,450
+with no ACID needed.
+
+34
+00:02:18,700 --> 00:02:25,125
+Redis stores them in memory with a 7-day T-T-L, or 604,800 seconds.
+
+35
+00:02:26,025 --> 00:02:32,008
+BookShelf's 300 gigabytes of cover images are static binary files served by URL,
+
+36
+00:02:32,008 --> 00:02:34,700
+handled by object storage and a CDN.
+
+37
+00:02:34,950 --> 00:02:40,600
+Just three focused stores run BookShelf: PostgreSQL, Redis, and object storage.
+
+38
+00:02:41,500 --> 00:02:43,700
+Watch for two costly mistakes.
+
+39
+00:02:43,950 --> 00:02:47,926
+Adding five databases for a small team multiplies backups,
+
+40
+00:02:47,926 --> 00:02:50,600
+monitoring, upgrades, and on-call work.
+
+41
+00:02:50,850 --> 00:02:55,845
+Storing images or PDFs in SQL rows bloats memory and slows backups,
+
+42
+00:02:55,845 --> 00:02:59,125
+so use object storage and keep only the URL.
+
+43
+00:03:00,025 --> 00:03:03,275
+Third, never pick NoSQL to skip schema design.
+
+44
+00:03:03,525 --> 00:03:08,600
+Unplanned data models create messy bugs in code regardless of the engine.
+
+45
+00:03:08,850 --> 00:03:12,425
+Keep your engine count small to protect maintainability.
+
+46
+00:03:13,325 --> 00:03:15,375
+You have finished Chapter 5.
+
+47
+00:03:15,625 --> 00:03:18,395
+Next, Chapter 6 starts with lesson 6.1,
+
+48
+00:03:18,395 --> 00:03:22,871
+putting a fast in-memory layer in front of BookShelf's database
+
+49
+00:03:22,871 --> 00:03:27,275
+so 7,000 peak catalog reads per second finish in milliseconds.

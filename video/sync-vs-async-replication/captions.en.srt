@@ -1,0 +1,207 @@
+1
+00:00:00,300 --> 00:00:02,600
+A shopper clicks Pay on BookShelf.
+
+2
+00:00:02,850 --> 00:00:06,675
+The leader writes the order to its own disk in 2 milliseconds.
+
+3
+00:00:06,925 --> 00:00:11,650
+Should it confirm right away, or wait until a follower has saved a copy too?
+
+4
+00:00:12,550 --> 00:00:15,725
+When the leader confirms a write is a direct trade.
+
+5
+00:00:15,975 --> 00:00:18,525
+On one side, speed and uptime.
+
+6
+00:00:18,775 --> 00:00:23,375
+On the other, how many seconds of orders you could lose if the leader crashes.
+
+7
+00:00:24,275 --> 00:00:25,865
+In synchronous replication,
+
+8
+00:00:25,865 --> 00:00:29,045
+the leader sends its changes to the follower and waits
+
+9
+00:00:29,045 --> 00:00:32,225
+for confirmation before telling the client: committed.
+
+10
+00:00:32,475 --> 00:00:35,025
+The gain is zero committed data loss.
+
+11
+00:00:35,275 --> 00:00:37,925
+The follower has every acknowledged order.
+
+12
+00:00:38,825 --> 00:00:42,800
+The cost: every write pays the network round trip to the follower.
+
+13
+00:00:43,050 --> 00:00:46,383
+Worse, if that synchronous follower crashes or freezes,
+
+14
+00:00:46,383 --> 00:00:48,625
+all writes stall until it comes back.
+
+15
+00:00:49,525 --> 00:00:51,288
+In asynchronous replication,
+
+16
+00:00:51,288 --> 00:00:56,325
+the leader commits to its own disk and returns two-oh-one, Created, immediately.
+
+17
+00:00:56,575 --> 00:00:59,175
+Followers apply the log in the background.
+
+18
+00:00:59,425 --> 00:01:03,125
+Writes stay fast, and a dead follower never blocks checkout.
+
+19
+00:01:04,025 --> 00:01:06,834
+The cost: if the leader's hardware dies before
+
+20
+00:01:06,834 --> 00:01:09,703
+the last few seconds of log reach any follower,
+
+21
+00:01:09,703 --> 00:01:13,000
+those confirmed orders vanish permanently on failover.
+
+22
+00:01:13,900 --> 00:01:16,850
+The production sweet spot is semi-synchronous.
+
+23
+00:01:17,100 --> 00:01:21,650
+Configure one follower as synchronous, and keep all the others asynchronous.
+
+24
+00:01:21,900 --> 00:01:26,350
+If the sync follower goes down, another immediately steps into its slot.
+
+25
+00:01:27,250 --> 00:01:28,950
+Step through a checkout.
+
+26
+00:01:29,200 --> 00:01:33,957
+The leader writes locally, ships the log to a sync follower in the same region,
+
+27
+00:01:33,957 --> 00:01:36,125
+about 1 millisecond away, and waits.
+
+28
+00:01:36,375 --> 00:01:39,500
+The follower confirms the bytes are safely on disk.
+
+29
+00:01:40,400 --> 00:01:45,300
+Now at least two independent machines hold the order, so checkout confirms success.
+
+30
+00:01:45,550 --> 00:01:50,550
+Extra read replicas then catch up asynchronously, without slowing checkout down.
+
+31
+00:01:51,450 --> 00:01:56,725
+Side by side: fully synchronous is slowest, and one dead follower halts all writes.
+
+32
+00:01:56,975 --> 00:02:00,950
+Fully asynchronous is fastest, but can lose unshipped log.
+
+33
+00:02:01,200 --> 00:02:03,564
+Semi-synchronous adds one local hop,
+
+34
+00:02:03,564 --> 00:02:07,175
+loses virtually nothing, and promotes the next standby.
+
+35
+00:02:08,075 --> 00:02:11,300
+In PostgreSQL, this takes two settings.
+
+36
+00:02:11,550 --> 00:02:17,400
+First one tells PostgreSQL to wait for whichever healthy replica acknowledges first.
+
+37
+00:02:17,650 --> 00:02:21,916
+Even if replica one reboots, replica two satisfies the commit,
+
+38
+00:02:21,916 --> 00:02:24,325
+so checkout stays fast and durable.
+
+39
+00:02:25,225 --> 00:02:28,119
+You might think synchronous replication across
+
+40
+00:02:28,119 --> 00:02:30,950
+two continents is safe with minimal downside.
+
+41
+00:02:31,200 --> 00:02:36,025
+Actually, it adds about 150 milliseconds to every single write.
+
+42
+00:02:36,275 --> 00:02:40,486
+Keep sync standbys in a nearby zone, 1 to 2 milliseconds away,
+
+43
+00:02:40,486 --> 00:02:43,475
+and replicate across regions asynchronously.
+
+44
+00:02:44,375 --> 00:02:46,175
+Avoid three mistakes.
+
+45
+00:02:46,425 --> 00:02:48,505
+With every follower synchronous,
+
+46
+00:02:48,505 --> 00:02:51,950
+one lagging analytics replica freezes every checkout.
+
+47
+00:02:52,200 --> 00:02:56,175
+Asynchronous replicas can lose committed rows on failover.
+
+48
+00:02:56,425 --> 00:03:01,450
+And unmonitored lag turns a 10 millisecond window into a 10-minute loss.
+
+49
+00:03:02,350 --> 00:03:04,950
+Now you know how updates reach followers.
+
+50
+00:03:05,200 --> 00:03:08,674
+Next, lesson 8.3 explores the weird user-facing
+
+51
+00:03:08,674 --> 00:03:11,926
+bugs caused by asynchronous replication lag,
+
+52
+00:03:11,926 --> 00:03:13,700
+and how to prevent them.

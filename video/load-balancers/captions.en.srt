@@ -1,0 +1,187 @@
+1
+00:00:00,300 --> 00:00:03,650
+Running ten stateless servers does nothing on its own.
+
+2
+00:00:03,900 --> 00:00:09,625
+BookShelf runs four API servers with private IP addresses readers should never see.
+
+3
+00:00:09,875 --> 00:00:13,750
+If server 12 crashes, traffic must skip it automatically.
+
+4
+00:00:14,650 --> 00:00:18,428
+A load balancer accepts client traffic at one public entry
+
+5
+00:00:18,428 --> 00:00:22,075
+point and distributes it across healthy backend servers.
+
+6
+00:00:22,325 --> 00:00:27,125
+Readers only know the public domain, while private server addresses stay hidden.
+
+7
+00:00:28,025 --> 00:00:32,175
+A lone load balancer becomes a single point of failure itself.
+
+8
+00:00:32,425 --> 00:00:37,675
+If that machine dies, all four healthy BookShelf servers go unreachable together.
+
+9
+00:00:37,925 --> 00:00:41,175
+Production setups always run redundant pairs.
+
+10
+00:00:42,075 --> 00:00:47,600
+In an active-passive pair, a standby watches the primary via V-R-R-P heartbeats.
+
+11
+00:00:47,850 --> 00:00:53,500
+If the primary stops answering, the standby takes over the virtual IP automatically.
+
+12
+00:00:54,400 --> 00:00:56,260
+In an active-active setup,
+
+13
+00:00:56,260 --> 00:00:59,764
+multiple load balancers share the same Anycast IP
+
+14
+00:00:59,764 --> 00:01:03,340
+or DNS pool and serve live traffic simultaneously,
+
+15
+00:01:03,340 --> 00:01:05,200
+with every machine active.
+
+16
+00:01:06,100 --> 00:01:09,450
+Load balancers work at two layers of the network stack.
+
+17
+00:01:09,700 --> 00:01:13,125
+Layer 4 routes fast using only IP and port.
+
+18
+00:01:13,375 --> 00:01:18,675
+Layer 7 decrypts HTTP to route by URL path, headers, and cookies.
+
+19
+00:01:19,575 --> 00:01:22,402
+A Layer 4 transport balancer sees only
+
+20
+00:01:22,402 --> 00:01:25,825
+source and destination IP addresses and ports.
+
+21
+00:01:26,075 --> 00:01:28,303
+It passes TLS straight through,
+
+22
+00:01:28,303 --> 00:01:31,250
+using NAT or Direct Server Return to push
+
+23
+00:01:31,250 --> 00:01:34,700
+millions of packets per second with minimal CPU.
+
+24
+00:01:35,600 --> 00:01:39,215
+A Layer 7 balancer terminates TCP and TLS,
+
+25
+00:01:39,215 --> 00:01:43,175
+reads the HTTP request, and routes by content.
+
+26
+00:01:43,425 --> 00:01:46,150
+It sends books requests to the catalog pool,
+
+27
+00:01:46,150 --> 00:01:50,300
+checkout requests to checkout, and beta headers to a canary server.
+
+28
+00:01:51,200 --> 00:01:57,551
+Layer 4 stays extremely fast with very low CPU because payloads stay opaque,
+
+29
+00:01:57,551 --> 00:02:00,225
+like AWS N-L-B or Linux I-P-V-S.
+
+30
+00:02:00,475 --> 00:02:04,632
+Layer 7 adds slight CPU and latency for parsing,
+
+31
+00:02:04,632 --> 00:02:07,750
+like AWS A-L-B, Engine X, and Envoy.
+
+32
+00:02:08,650 --> 00:02:12,375
+You might think you must pick Layer 4 or Layer 7 for everything.
+
+33
+00:02:12,625 --> 00:02:15,525
+Actually, large cloud systems chain both.
+
+34
+00:02:15,775 --> 00:02:20,200
+Fast Layer 4 edge balancers absorb raw internet traffic and
+
+35
+00:02:20,200 --> 00:02:25,075
+spread connections across Layer 7 proxies like Envoy or Engine X.
+
+36
+00:02:25,975 --> 00:02:28,600
+Remember G-RPC from Chapter 4.
+
+37
+00:02:28,850 --> 00:02:34,475
+It multiplexes thousands of calls onto one long-lived HTTP 2 connection.
+
+38
+00:02:34,725 --> 00:02:38,108
+Layer 4 pins that connection to one backend server,
+
+39
+00:02:38,108 --> 00:02:42,950
+so you need Layer 7 like Envoy to spread individual calls across servers.
+
+40
+00:02:43,850 --> 00:02:45,625
+Avoid these mistakes.
+
+41
+00:02:45,875 --> 00:02:51,675
+Never run a single load balancer; deploy redundant pairs across availability zones.
+
+42
+00:02:51,925 --> 00:02:56,275
+Never balance HTTP 2 or G-RPC at Layer 4 alone.
+
+43
+00:02:56,525 --> 00:03:02,550
+And keep raw TCP protocols like PostgreSQL behind Layer 4, not Layer 7.
+
+44
+00:03:03,450 --> 00:03:06,758
+Now you know what layer a load balancer operates at,
+
+45
+00:03:06,758 --> 00:03:11,975
+why pairs prevent single points of failure, and when to chain Layer 4 and Layer 7.
+
+46
+00:03:12,225 --> 00:03:15,096
+Next, lesson 7.4 compares the algorithms
+
+47
+00:03:15,096 --> 00:03:18,325
+that pick which server gets the next request.

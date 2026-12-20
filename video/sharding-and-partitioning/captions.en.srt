@@ -1,0 +1,199 @@
+1
+00:00:00,300 --> 00:00:04,025
+BookShelf stores tens of terabytes of orders and event logs.
+
+2
+00:00:04,275 --> 00:00:08,921
+Even with ten read replicas, every write still hits one primary server,
+
+3
+00:00:08,921 --> 00:00:12,650
+and every node holds 100 percent of the data on its disk.
+
+4
+00:00:13,550 --> 00:00:15,725
+Replication scales reads.
+
+5
+00:00:15,975 --> 00:00:18,407
+Sharding, or horizontal partitioning,
+
+6
+00:00:18,407 --> 00:00:22,877
+divides a large table into mutually exclusive subsets called shards,
+
+7
+00:00:22,877 --> 00:00:27,150
+each on an independent server, to scale writes and total storage.
+
+8
+00:00:28,050 --> 00:00:30,736
+A shard key, like user ID or order ID,
+
+9
+00:00:30,736 --> 00:00:34,200
+tells the query router which shard owns each row.
+
+10
+00:00:34,450 --> 00:00:39,016
+Each shard is typically its own replica set of 1 leader and 2 followers,
+
+11
+00:00:39,016 --> 00:00:42,250
+so losing one machine won't lose a third of orders.
+
+12
+00:00:43,150 --> 00:00:47,564
+Range partitioning assigns contiguous key intervals to each shard,
+
+13
+00:00:47,564 --> 00:00:50,775
+like encyclopedia volumes or monthly partitions.
+
+14
+00:00:51,025 --> 00:00:54,513
+Fetching orders between November 1 and November 7
+
+15
+00:00:54,513 --> 00:00:58,000
+hits only the November partition in sorted order.
+
+16
+00:00:58,900 --> 00:01:03,572
+The trap is sequential keys like timestamps or auto-incrementing IDs:
+
+17
+00:01:03,572 --> 00:01:09,125
+100 percent of today's writes hammer the newest shard while older shards sit idle.
+
+18
+00:01:09,375 --> 00:01:12,407
+Prefixing with a hashed user ID or warehouse ID
+
+19
+00:01:12,407 --> 00:01:15,375
+spreads writes while keeping timelines sorted.
+
+20
+00:01:16,275 --> 00:01:20,637
+Hash partitioning passes the shard key through a fast,
+
+21
+00:01:20,637 --> 00:01:25,000
+uniform hash function like Murmur Hash 3 or S-H-A 256.
+
+22
+00:01:25,250 --> 00:01:31,550
+Sequential IDs 1001, 1002, and 1003 land on completely different shards,
+
+23
+00:01:31,550 --> 00:01:34,000
+spreading write load evenly.
+
+24
+00:01:34,900 --> 00:01:38,550
+The trade-off is losing sorted range scans across shards.
+
+25
+00:01:38,800 --> 00:01:44,750
+A range query for user IDs between 1000 and 1050 cannot target one shard.
+
+26
+00:01:45,000 --> 00:01:47,368
+The router broadcasts to every shard in
+
+27
+00:01:47,368 --> 00:01:50,100
+parallel and waits for the slowest to answer.
+
+28
+00:01:51,000 --> 00:01:55,104
+Range partitioning fits time-series archives and prefix scans,
+
+29
+00:01:55,104 --> 00:01:57,950
+but sequential keys cause severe hot spots.
+
+30
+00:01:58,200 --> 00:02:02,600
+Hash partitioning fits user profiles and orders with uniform writes.
+
+31
+00:02:02,850 --> 00:02:06,825
+Cross-shard joins and transactions stay expensive in both.
+
+32
+00:02:07,725 --> 00:02:11,925
+Apache Cassandra blends both using compound primary keys.
+
+33
+00:02:12,175 --> 00:02:14,494
+Hashing the user ID picks the shard,
+
+34
+00:02:14,494 --> 00:02:18,165
+while the creation date sorts rows locally on that shard,
+
+35
+00:02:18,165 --> 00:02:21,450
+giving uniform writes and fast per-user date scans.
+
+36
+00:02:22,350 --> 00:02:26,890
+Cross-shard transactions need complex distributed coordination,
+
+37
+00:02:26,890 --> 00:02:28,475
+covered in Chapter 14.
+
+38
+00:02:28,725 --> 00:02:32,738
+Worse, naive modulo routing means growing from 4 shards to
+
+39
+00:02:32,738 --> 00:02:36,821
+5 changes the remainder for roughly 80 percent of all keys,
+
+40
+00:02:36,821 --> 00:02:39,450
+forcing a massive live data migration.
+
+41
+00:02:40,350 --> 00:02:45,200
+You might think you should shard PostgreSQL early to avoid migrating later.
+
+42
+00:02:45,450 --> 00:02:49,039
+Actually, vertical scaling, read replicas, indexing,
+
+43
+00:02:49,039 --> 00:02:52,075
+and Redis caching carry most apps for years.
+
+44
+00:02:52,325 --> 00:02:56,100
+Exhaust simpler scaling before locking in a shard key.
+
+45
+00:02:57,000 --> 00:02:58,800
+Avoid three mistakes.
+
+46
+00:02:59,050 --> 00:03:03,725
+Never partition a high-write table solely by timestamp or serial ID.
+
+47
+00:03:03,975 --> 00:03:09,150
+Never query a hot path without the shard key, causing scatter-gather tail latency.
+
+48
+00:03:09,400 --> 00:03:13,175
+And avoid naive modulo hashing for dynamic clusters.
+
+49
+00:03:14,075 --> 00:03:16,800
+You now know how range and hash sharding work.
+
+50
+00:03:17,050 --> 00:03:23,125
+Next, lesson 9.2 solves the dynamic resizing problem with consistent hashing.

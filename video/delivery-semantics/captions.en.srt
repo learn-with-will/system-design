@@ -1,0 +1,207 @@
+1
+00:00:00,300 --> 00:00:04,557
+Suppose BookShelf's Warehouse worker reads an order placed event,
+
+2
+00:00:04,557 --> 00:00:06,849
+schedules a shipment in PostgreSQL,
+
+3
+00:00:06,849 --> 00:00:10,975
+and crashes one millisecond before committing its Kafka offset.
+
+4
+00:00:11,225 --> 00:00:14,781
+When another worker takes over, Kafka redelivers that event,
+
+5
+00:00:14,781 --> 00:00:17,625
+and BookShelf ships two copies of the same book.
+
+6
+00:00:18,525 --> 00:00:22,300
+Because network acknowledgments can always drop in flight,
+
+7
+00:00:22,300 --> 00:00:26,725
+true exactly-once delivery is impossible over an unreliable network.
+
+8
+00:00:26,975 --> 00:00:30,661
+Real systems pair at-least-once delivery with idempotent
+
+9
+00:00:30,661 --> 00:00:34,150
+deduplication to achieve effectively-once processing.
+
+10
+00:00:35,050 --> 00:00:37,375
+Brokers offer three semantics.
+
+11
+00:00:37,625 --> 00:00:42,400
+At-most-once commits the offset before processing, or fires and forgets.
+
+12
+00:00:42,650 --> 00:00:45,520
+A crash drops the event with zero duplicates,
+
+13
+00:00:45,520 --> 00:00:49,475
+fitting only non-critical telemetry like rough click counters.
+
+14
+00:00:50,375 --> 00:00:55,225
+At-least-once processes the event first and commits the offset afterward.
+
+15
+00:00:55,475 --> 00:00:58,042
+A crash before commit replays the message,
+
+16
+00:00:58,042 --> 00:01:01,647
+so duplicates can happen—making it the default for business
+
+17
+00:01:01,647 --> 00:01:04,825
+workflows where losing a paid order is unacceptable.
+
+18
+00:01:05,725 --> 00:01:08,370
+Effectively-once processing accepts that the
+
+19
+00:01:08,370 --> 00:01:11,075
+network will deliver duplicates occasionally.
+
+20
+00:01:11,325 --> 00:01:16,663
+By combining at-least-once delivery with an idempotent or deduplicated consumer,
+
+21
+00:01:16,663 --> 00:01:20,400
+processing a duplicate produces zero extra side effects.
+
+22
+00:01:21,300 --> 00:01:24,628
+You might think turning on Apache Kafka's exactly-once
+
+23
+00:01:24,628 --> 00:01:28,450
+semantics gives end-to-end protection across your whole stack.
+
+24
+00:01:28,700 --> 00:01:33,025
+Actually, Kafka E-O-S stays strictly inside Kafka topics.
+
+25
+00:01:33,275 --> 00:01:36,013
+Writing to PostgreSQL, calling Stripe,
+
+26
+00:01:36,013 --> 00:01:40,625
+or sending email still requires application-level deduplication.
+
+27
+00:01:41,525 --> 00:01:45,850
+How do you make a PostgreSQL consumer ignore duplicates safely?
+
+28
+00:01:46,100 --> 00:01:50,405
+Store every processed event ID as the primary key in a processed
+
+29
+00:01:50,405 --> 00:01:54,575
+events table inside the same database as your business tables.
+
+30
+00:01:55,475 --> 00:01:58,750
+Wrap both writes in one local ACID transaction.
+
+31
+00:01:59,000 --> 00:02:03,125
+Step one atomically claims the event ID in processed events.
+
+32
+00:02:03,375 --> 00:02:05,943
+Only when step one succeeds does step two
+
+33
+00:02:05,943 --> 00:02:08,825
+insert the new shipment row before committing.
+
+34
+00:02:09,725 --> 00:02:12,182
+If Kafka redelivers that event later,
+
+35
+00:02:12,182 --> 00:02:15,900
+step one hits the primary key conflict and does nothing.
+
+36
+00:02:16,150 --> 00:02:20,725
+The consumer skips creating a second shipment and commits the offset cleanly.
+
+37
+00:02:21,625 --> 00:02:23,675
+Avoid three common mistakes.
+
+38
+00:02:23,925 --> 00:02:28,150
+First, never claim a message queue delivers events exactly once.
+
+39
+00:02:28,400 --> 00:02:32,436
+Network drops make single-transmission guarantees impossible;
+
+40
+00:02:32,436 --> 00:02:35,413
+say at-least-once delivery plus an idempotent
+
+41
+00:02:35,413 --> 00:02:38,125
+consumer for effectively-once processing.
+
+42
+00:02:39,025 --> 00:02:42,151
+Second, never check deduplication in Redis
+
+43
+00:02:42,151 --> 00:02:45,425
+and update PostgreSQL in two separate steps.
+
+44
+00:02:45,675 --> 00:02:49,300
+A crash between them can drop the update or run it twice.
+
+45
+00:02:49,550 --> 00:02:54,150
+Keep the deduplication record inside the same database transaction.
+
+46
+00:02:55,050 --> 00:02:58,725
+Third, never let the processed events table grow forever.
+
+47
+00:02:58,975 --> 00:03:03,303
+Partition or expire old rows beyond your broker retention window,
+
+48
+00:03:03,303 --> 00:03:06,300
+such as thirty days, so the table stays lean.
+
+49
+00:03:07,200 --> 00:03:09,325
+You have finished Chapter eleven.
+
+50
+00:03:09,575 --> 00:03:12,733
+Next, Chapter twelve puts protective guardrails at
+
+51
+00:03:12,733 --> 00:03:16,081
+BookShelf's front door with rate limiting algorithms,
+
+52
+00:03:16,081 --> 00:03:19,050
+distributed Redis counters, and A-P-I gateways.

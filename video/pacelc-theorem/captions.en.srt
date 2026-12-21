@@ -1,0 +1,223 @@
+1
+00:00:00,300 --> 00:00:02,202
+Network partitions are rare,
+
+2
+00:00:02,202 --> 00:00:07,366
+so P-A-C-E-L-C captures the trade-off you pay every single day when healthy:
+
+3
+00:00:07,366 --> 00:00:09,200
+Latency versus Consistency.
+
+4
+00:00:09,450 --> 00:00:12,952
+In 2012, Yale professor Daniel Abadi noted that
+
+5
+00:00:12,952 --> 00:00:16,976
+databases run partition-free 99.9 percent of the time,
+
+6
+00:00:16,976 --> 00:00:21,000
+yet strongly consistent stores stay noticeably slower.
+
+7
+00:00:21,900 --> 00:00:24,737
+Here is the rule: if there is a Partition,
+
+8
+00:00:24,737 --> 00:00:28,791
+a distributed system trades Availability versus Consistency;
+
+9
+00:00:28,791 --> 00:00:33,250
+Else, when running normally, it trades Latency versus Consistency.
+
+10
+00:00:34,150 --> 00:00:35,737
+When a partition happens,
+
+11
+00:00:35,737 --> 00:00:40,625
+P-A systems stay available and accept local reads and writes with stale risk.
+
+12
+00:00:40,875 --> 00:00:45,950
+P-C systems stay consistent and reject requests on the isolated side.
+
+13
+00:00:46,850 --> 00:00:48,950
+Why does the Else branch exist?
+
+14
+00:00:49,200 --> 00:00:50,835
+Even on a healthy network,
+
+15
+00:00:50,835 --> 00:00:54,230
+keeping replicas strictly consistent forces cross-node
+
+16
+00:00:54,230 --> 00:00:57,625
+network round trips before confirming writes or reads.
+
+17
+00:00:57,875 --> 00:01:01,325
+Replying immediately from one local node cuts latency
+
+18
+00:01:01,325 --> 00:01:04,775
+dramatically while background replication catches up.
+
+19
+00:01:05,675 --> 00:01:08,725
+Look at how real databases fit the framework.
+
+20
+00:01:08,975 --> 00:01:10,861
+Apache Cassandra is P-A E-L:
+
+21
+00:01:10,861 --> 00:01:14,968
+during a partition it keeps accepting local reads and writes,
+
+22
+00:01:14,968 --> 00:01:17,662
+and normally it delivers low latency via
+
+23
+00:01:17,662 --> 00:01:20,625
+asynchronous replication, tunable per query.
+
+24
+00:01:21,525 --> 00:01:24,177
+A-W-S Dynamo D-B defaults to P-A E-L,
+
+25
+00:01:24,177 --> 00:01:27,188
+giving high availability during partitions
+
+26
+00:01:27,188 --> 00:01:30,342
+and fast eventual reads in normal operation,
+
+27
+00:01:30,342 --> 00:01:33,425
+with optional strong E-C reads when needed.
+
+28
+00:01:34,325 --> 00:01:36,700
+Google Spanner is P-C E-C.
+
+29
+00:01:36,950 --> 00:01:41,000
+Under a partition, it refuses writes without a Paxos quorum.
+
+30
+00:01:41,250 --> 00:01:42,539
+In normal operation,
+
+31
+00:01:42,539 --> 00:01:47,825
+it waits for consensus plus True Time commit-wait to guarantee strong consistency.
+
+32
+00:01:48,725 --> 00:01:53,375
+Mongo D-B with default majority concern is also P-C E-C.
+
+33
+00:01:53,625 --> 00:01:57,483
+An isolated minority cannot accept writes during a partition,
+
+34
+00:01:57,483 --> 00:02:02,100
+while the primary serves strong reads and writes during normal operation.
+
+35
+00:02:03,000 --> 00:02:06,901
+PostgreSQL with asynchronous replicas is P-C E-L,
+
+36
+00:02:06,901 --> 00:02:10,325
+showing why P-A-C-E-L-C says more than CAP.
+
+37
+00:02:10,575 --> 00:02:14,325
+Under a partition, the single leader stops split-brain writes.
+
+38
+00:02:14,575 --> 00:02:17,268
+Normally, it skips waiting on async followers
+
+39
+00:02:17,268 --> 00:02:20,200
+so writes stay fast while follower reads may lag.
+
+40
+00:02:21,100 --> 00:02:24,388
+You might think choosing Dynamo D-B or Cassandra
+
+41
+00:02:24,388 --> 00:02:27,950
+freezes behavior forever across the entire database.
+
+42
+00:02:28,200 --> 00:02:30,424
+Actually, BookShelf can run fast,
+
+43
+00:02:30,424 --> 00:02:33,795
+half-cost E-L reads on book reviews and strong E-C
+
+44
+00:02:33,795 --> 00:02:37,300
+reads on gift-card balances in the exact same store.
+
+45
+00:02:38,200 --> 00:02:42,998
+Evaluating databases with CAP alone brings nasty P 99 latency
+
+46
+00:02:42,998 --> 00:02:47,875
+surprises once synchronous multi-region replication goes live.
+
+47
+00:02:48,125 --> 00:02:52,675
+And never expect sub-millisecond global latency with linearizability:
+
+48
+00:02:52,675 --> 00:02:56,235
+physics forbids it because coordinating across distant
+
+49
+00:02:56,235 --> 00:02:59,400
+regions always costs network round-trip latency.
+
+50
+00:03:00,300 --> 00:03:03,925
+Avoid using E-C on read-heavy non-critical queries.
+
+51
+00:03:04,175 --> 00:03:07,093
+Paying quorum coordination latency on every
+
+52
+00:03:07,093 --> 00:03:10,350
+catalog click wastes speed and cloud read units.
+
+53
+00:03:10,600 --> 00:03:14,450
+Pay consistency latency only where correctness demands it.
+
+54
+00:03:15,350 --> 00:03:17,325
+You have finished Chapter 10.
+
+55
+00:03:17,575 --> 00:03:22,759
+Next, Chapter 11 moves from databases to asynchronous messaging and partitioned
+
+56
+00:03:22,759 --> 00:03:27,550
+event streams so BookShelf services can work without blocking each other.

@@ -6,6 +6,8 @@ kind: task
 summary: "Compare Token Bucket, Leaky Bucket, Fixed Window, Sliding Window Log, and Sliding Window Counter, and code the key algorithms."
 goal: "Choose among the five rate limiting algorithms by burst tolerance and memory cost, and implement Token Bucket and Sliding Window Counter."
 requires: [rate-limiting]
+youtube: lvoWpfCNhrQ
+youtubeLength: "3:11"
 aliases: [token-bucket-and-leaky-bucket, fixed-and-sliding-window-algorithms]
 tags: [rate-limiting, token-bucket, leaky-bucket, sliding-window, algorithms]
 related: [rate-limiting, distributed-rate-limiting, workshop-rate-limiter]

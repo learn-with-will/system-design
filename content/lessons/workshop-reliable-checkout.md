@@ -6,6 +6,8 @@ kind: build
 summary: "Combine replication, rate limiting, idempotency keys, retries with jitter, and partitioned Kafka events to design BookShelf's checkout."
 goal: "Design a fault-tolerant, duplicate-safe BookShelf checkout pipeline uniting Track 2 replication, rate limiting, retries, and Kafka streams."
 requires: [idempotency-keys]
+youtube: 7_z8_Qm7vv8
+youtubeLength: "3:27"
 aliases: []
 tags: [workshop, checkout, idempotency, kafka, replication, rate-limiting]
 related: [sync-vs-async-replication, delivery-semantics, distributed-rate-limiting, idempotency-keys]

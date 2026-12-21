@@ -6,6 +6,8 @@ kind: concept
 summary: "Understand the exact Gilbert & Lynch proof of CAP: when a network partition happens, choose linearizability or availability — and debunk the 'pick 2 of 3' myth."
 goal: "State the CAP theorem accurately using formal C, A, and P definitions, and explain why 'pick 2 of 3' and 'CA' are misleading."
 requires: [eventual-and-causal-consistency]
+youtube: 8g4zzY2tACA
+youtubeLength: "3:24"
 aliases: [the-cap-theorem-explained, cap-myths-and-nuance]
 tags: [cap-theorem, distributed-systems, linearizability, availability, trade-offs]
 related: [linearizability, eventual-and-causal-consistency, pacelc-theorem]

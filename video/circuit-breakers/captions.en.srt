@@ -1,0 +1,199 @@
+1
+00:00:00,300 --> 00:00:02,520
+During a BookShelf holiday sale,
+
+2
+00:00:02,520 --> 00:00:08,000
+the Recommendations database runs out of CPU and hangs for 5 seconds per query.
+
+3
+00:00:08,250 --> 00:00:11,225
+Every web worker waits and retries twice.
+
+4
+00:00:11,475 --> 00:00:15,062
+Within 30 seconds, all 200 worker threads freeze,
+
+5
+00:00:15,062 --> 00:00:17,625
+and even checkout stops responding.
+
+6
+00:00:18,525 --> 00:00:21,350
+Timeouts and retries handle brief blips.
+
+7
+00:00:21,600 --> 00:00:24,442
+When a downstream service is genuinely sick,
+
+8
+00:00:24,442 --> 00:00:27,800
+hammering it blocks recovery and drags callers down.
+
+9
+00:00:28,050 --> 00:00:30,794
+A circuit breaker detects sustained failure,
+
+10
+00:00:30,794 --> 00:00:33,475
+trips open, and fails fast with a fallback.
+
+11
+00:00:34,375 --> 00:00:36,418
+Just like an electrical breaker,
+
+12
+00:00:36,418 --> 00:00:40,375
+a software circuit breaker sits between caller and dependency.
+
+13
+00:00:40,625 --> 00:00:43,783
+In Closed state, normal requests pass through while
+
+14
+00:00:43,783 --> 00:00:46,879
+it tracks errors and timeouts in a rolling window,
+
+15
+00:00:46,879 --> 00:00:49,975
+tripping Open past a threshold and minimum volume.
+
+16
+00:00:50,875 --> 00:00:53,398
+In Open state, calls skip the network,
+
+17
+00:00:53,398 --> 00:00:57,250
+returning a fallback like Top Bestsellers in microseconds.
+
+18
+00:00:57,500 --> 00:01:00,996
+After a cooldown, Half-Open lets a few probes through:
+
+19
+00:01:00,996 --> 00:01:03,650
+success closes it, failure snaps it Open.
+
+20
+00:01:04,550 --> 00:01:09,425
+When timeouts hit the threshold, the breaker opens for a 30-second cooldown.
+
+21
+00:01:09,675 --> 00:01:15,200
+A shopper arriving 10 milliseconds later gets Top Bestsellers in 0 milliseconds.
+
+22
+00:01:15,450 --> 00:01:18,786
+After 30 seconds, one probe receives 200 OK,
+
+23
+00:01:18,786 --> 00:01:22,350
+and personalized traffic resumes automatically.
+
+24
+00:01:23,250 --> 00:01:27,350
+You might think every non-200 response should trip the breaker.
+
+25
+00:01:27,600 --> 00:01:32,022
+Actually, client errors like 400 Bad Request or 404 Not Found
+
+26
+00:01:32,022 --> 00:01:36,300
+mean the caller sent bad input while the server is healthy.
+
+27
+00:01:36,550 --> 00:01:40,425
+Trip only on five-X-X errors, refusals, and timeouts.
+
+28
+00:01:41,325 --> 00:01:45,725
+Our Node circuit breaker tracks state, failure count, and when to retry.
+
+29
+00:01:45,975 --> 00:01:50,449
+While Open, it skips the remote call completely until cooldown expires,
+
+30
+00:01:50,449 --> 00:01:52,150
+then switches to Half-Open.
+
+31
+00:01:52,400 --> 00:01:57,325
+Success resets failures and closes it; repeated errors trip it Open again.
+
+32
+00:01:58,225 --> 00:02:02,775
+Run the breaker with a threshold of 2 and a 40-millisecond cooldown.
+
+33
+00:02:03,025 --> 00:02:05,025
+Two timeouts trip it Open.
+
+34
+00:02:05,275 --> 00:02:09,925
+Call three fast-fails straight into Top Bestsellers without calling the service.
+
+35
+00:02:10,175 --> 00:02:15,025
+After 50 milliseconds, call four probes, succeeds, and resets Closed.
+
+36
+00:02:15,925 --> 00:02:18,856
+Real libraries like Resilience4j, Polly,
+
+37
+00:02:18,856 --> 00:02:22,300
+and Envoy add safeguards beyond a bare counter.
+
+38
+00:02:22,550 --> 00:02:28,000
+Never trip on a 50 percent error rate from 2 requests; require at least 20 calls.
+
+39
+00:02:28,250 --> 00:02:34,075
+Also count 200 responses slower than 1,500 milliseconds as failures.
+
+40
+00:02:34,975 --> 00:02:37,160
+When the cooldown timer expires,
+
+41
+00:02:37,160 --> 00:02:42,075
+do not unleash 500 concurrent requests onto a barely-recovered database.
+
+42
+00:02:42,325 --> 00:02:45,292
+Cap Half-Open probing at a small fixed number,
+
+43
+00:02:45,292 --> 00:02:48,775
+like 3 probe calls, so recovery stays smooth and safe.
+
+44
+00:02:49,675 --> 00:02:54,700
+Never let bots causing 404 errors open the breaker for real shoppers.
+
+45
+00:02:54,950 --> 00:02:59,675
+Give each dependency its own breaker so Reviews cannot cut off Payments.
+
+46
+00:02:59,925 --> 00:03:05,025
+Keep fallbacks cheap and local, and alert whenever a breaker silently stays Open.
+
+47
+00:03:05,925 --> 00:03:07,828
+You now know how Closed, Open,
+
+48
+00:03:07,828 --> 00:03:12,650
+and Half-Open circuit breakers stop cascading failures with cheap fallbacks.
+
+49
+00:03:12,900 --> 00:03:16,598
+Next, lesson 15.3 adds bulkheads and load shedding
+
+50
+00:03:16,598 --> 00:03:20,000
+so traffic spikes cannot exhaust shared pools.

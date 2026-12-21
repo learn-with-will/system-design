@@ -6,6 +6,8 @@ kind: task
 summary: "Scale event streaming across brokers with topic partitions and parallelize processing safely using consumer groups."
 goal: "Choose a partition key and partition count, map partitions to consumer groups, and configure manual offset commits."
 requires: [publish-subscribe]
+youtube: 51Jx4CQWEKs
+youtubeLength: "3:13"
 aliases: [partitioned-logs-and-consumer-groups]
 tags: [kafka, partitions, consumer-groups, streaming, scaling]
 related: [queues-and-event-logs, publish-subscribe, delivery-semantics]

@@ -6,6 +6,8 @@ kind: concept
 summary: "Consolidate routing, JWT verification, rate limiting, protocol translation, and BFF aggregation at one edge entry point."
 goal: "Explain the cross-cutting responsibilities of an API gateway, compare single gateways with BFFs, and keep business logic out of the gateway."
 requires: [distributed-rate-limiting]
+youtube: PxsWmMQecrU
+youtubeLength: "3:23"
 aliases: [api-gateway-pattern]
 tags: [api-gateway, envoy, bff, microservices, routing]
 related: [rate-limiting, distributed-rate-limiting, reverse-proxies-and-health-checks, monoliths-and-microservices]

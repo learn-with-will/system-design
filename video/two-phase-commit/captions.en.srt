@@ -1,0 +1,179 @@
+1
+00:00:00,300 --> 00:00:02,094
+On one PostgreSQL server,
+
+2
+00:00:02,094 --> 00:00:06,975
+inserting an order and decrementing stock happen in one transaction.
+
+3
+00:00:07,225 --> 00:00:11,363
+Once BookShelf splits orders and inventory onto separate servers,
+
+4
+00:00:11,363 --> 00:00:16,075
+orders can commit before inventory crashes, confirming an unreserved book.
+
+5
+00:00:16,975 --> 00:00:22,475
+Two-Phase Commit makes multiple databases commit or abort as one atomic unit.
+
+6
+00:00:22,725 --> 00:00:26,508
+A central coordinator splits local commits into two rounds:
+
+7
+00:00:26,508 --> 00:00:30,675
+a prepare and vote phase, followed by a commit or abort decision.
+
+8
+00:00:31,575 --> 00:00:37,950
+In Phase 1, the coordinator sends prepare for transaction 8842 to both databases.
+
+9
+00:00:38,200 --> 00:00:40,884
+Each acquires row locks, checks constraints,
+
+10
+00:00:40,884 --> 00:00:44,850
+flushes its prepared state to its Write-Ahead Log, and votes yes.
+
+11
+00:00:45,750 --> 00:00:49,123
+Once the coordinator writes commit to its Write-Ahead Log,
+
+12
+00:00:49,123 --> 00:00:51,100
+the point of no return is crossed.
+
+13
+00:00:51,350 --> 00:00:55,208
+It broadcasts commit to both databases, which apply the change,
+
+14
+00:00:55,208 --> 00:00:58,025
+release locks, and reply with acknowledgments.
+
+15
+00:00:58,925 --> 00:01:02,400
+Two non-negotiable rules preserve atomicity.
+
+16
+00:01:02,650 --> 00:01:07,125
+Voting yes is a binding promise that survives power loss on disk.
+
+17
+00:01:07,375 --> 00:01:12,250
+And if any participant votes no or times out in Phase 1, everyone aborts.
+
+18
+00:01:13,150 --> 00:01:17,200
+PostgreSQL exposes the participant side directly.
+
+19
+00:01:17,450 --> 00:01:22,485
+Inside a transaction, it decrements stock count where stock exceeds zero,
+
+20
+00:01:22,485 --> 00:01:25,313
+calls prepare transaction for order 8842,
+
+21
+00:01:25,313 --> 00:01:28,900
+and later runs commit prepared or rollback prepared.
+
+22
+00:01:29,800 --> 00:01:33,325
+Here is why Two-Phase Commit is a blocking protocol.
+
+23
+00:01:33,575 --> 00:01:38,181
+If both databases vote yes and the coordinator dies before Phase 2,
+
+24
+00:01:38,181 --> 00:01:39,625
+both become in-doubt.
+
+25
+00:01:39,875 --> 00:01:44,100
+Neither can safely abort or commit because their peer might diverge.
+
+26
+00:01:45,000 --> 00:01:48,863
+While waiting for the coordinator to recover and replay its log,
+
+27
+00:01:48,863 --> 00:01:51,700
+the inventory database keeps its row lock held.
+
+28
+00:01:51,950 --> 00:01:54,546
+Every shopper buying that bestselling book
+
+29
+00:01:54,546 --> 00:01:57,450
+stalls behind an orphaned prepared transaction.
+
+30
+00:01:58,350 --> 00:02:02,650
+You might think Three-Phase Commit fixes blocking with a pre-commit phase.
+
+31
+00:02:02,900 --> 00:02:07,550
+Actually, it only avoids blocking when network delays are strictly bounded.
+
+32
+00:02:07,800 --> 00:02:12,625
+Under real asynchronous partitions, one side can commit while the other aborts.
+
+33
+00:02:13,525 --> 00:02:16,315
+Two-Phase Commit works inside a fast local
+
+34
+00:02:16,315 --> 00:02:19,703
+cluster when the coordinator itself uses consensus,
+
+35
+00:02:19,703 --> 00:02:23,025
+like Google Spanner layering it over Paxos groups.
+
+36
+00:02:23,275 --> 00:02:27,299
+Across independent microservices or external payment gateways,
+
+37
+00:02:27,299 --> 00:02:29,700
+it hurts availability and throughput.
+
+38
+00:02:30,600 --> 00:02:32,325
+Avoid four mistakes.
+
+39
+00:02:32,575 --> 00:02:36,788
+Never run 2-P-C across microservice H-T-T-P boundaries,
+
+40
+00:02:36,788 --> 00:02:41,768
+skip coordinator log persistence requiring manual D-B-A recovery,
+
+41
+00:02:41,768 --> 00:02:48,050
+lock hot stock rows across round trips, or confuse 2-P-C with consensus like Raft.
+
+42
+00:02:48,950 --> 00:02:52,769
+You now know how Two-Phase Commit coordinates atomic commits,
+
+43
+00:02:52,769 --> 00:02:56,400
+why coordinator crashes block locks, and when to avoid it.
+
+44
+00:02:56,650 --> 00:03:00,106
+Next, lesson 14.2 covers the saga pattern for
+
+45
+00:03:00,106 --> 00:03:04,100
+multi-service workflows without cross-service locks.

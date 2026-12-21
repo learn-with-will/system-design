@@ -6,6 +6,8 @@ kind: concept
 summary: "Understand how distributed clusters elect one leader and agree on a replicated log despite crashes and partitions using quorums and Raft."
 goal: "Explain quorum math, trace Raft leader election and log replication, and compare Raft with Paxos."
 requires: [linearizability, single-leader-replication]
+youtube: 6vVHrQHJDVs
+youtubeLength: "3:18"
 aliases: [distributed-consensus-fundamentals, the-raft-consensus-algorithm, paxos-and-raft-compared]
 tags: [consensus, raft, paxos, quorums, distributed-systems]
 related: [distributed-locks-and-leases, cap-theorem]

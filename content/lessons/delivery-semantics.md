@@ -6,6 +6,8 @@ kind: concept
 summary: "Compare at-most-once and at-least-once delivery, explain why 'exactly-once delivery' is impossible, and deduplicate consumers."
 goal: "Contrast at-most-once, at-least-once, and effectively-once processing, and design an atomic database deduplication table."
 requires: [partitioned-logs]
+youtube: xzxgLrGKqrw
+youtubeLength: "3:19"
 aliases: [delivery-semantics-and-deduplication]
 tags: [messaging, delivery-semantics, idempotency, deduplication, kafka]
 related: [queues-and-event-logs, partitioned-logs, idempotency-keys, transactional-outbox]

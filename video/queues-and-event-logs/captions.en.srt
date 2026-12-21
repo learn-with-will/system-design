@@ -1,0 +1,175 @@
+1
+00:00:00,300 --> 00:00:04,220
+When a reader buys a book on BookShelf, five follow-up tasks run:
+
+2
+00:00:04,220 --> 00:00:08,925
+email receipt, warehouse, bestseller stats, fraud checks, and search rankings.
+
+3
+00:00:09,175 --> 00:00:14,525
+Waiting synchronously means one slow email server freezes checkout for everyone.
+
+4
+00:00:15,425 --> 00:00:19,575
+Moving those tasks behind a broker breaks that coupling immediately.
+
+5
+00:00:19,825 --> 00:00:24,725
+First, choose the right kind of broker: a message queue or a partitioned event log.
+
+6
+00:00:25,625 --> 00:00:27,670
+In RabbitMQ or A-W-S S-Q-S,
+
+7
+00:00:27,670 --> 00:00:33,425
+producers enqueue tasks and competing workers pull and acknowledge each one.
+
+8
+00:00:33,675 --> 00:00:36,900
+Once a worker acks, the broker deletes the message.
+
+9
+00:00:37,800 --> 00:00:40,960
+Message queues offer per-message acknowledgments,
+
+10
+00:00:40,960 --> 00:00:43,475
+flexible routing, and per-task retries.
+
+11
+00:00:43,725 --> 00:00:48,900
+Dead-letter queues park failing poison messages so they never block healthy jobs.
+
+12
+00:00:49,800 --> 00:00:52,525
+The trade-off is that reads are destructive.
+
+13
+00:00:52,775 --> 00:00:56,530
+Once the email worker acknowledges a message and removes it,
+
+14
+00:00:56,530 --> 00:00:59,159
+a new analytics service deployed next week
+
+15
+00:00:59,159 --> 00:01:01,975
+cannot go back and replay yesterday's orders.
+
+16
+00:01:02,875 --> 00:01:06,225
+Apache Kafka or Apache Pulsar stores a durable,
+
+17
+00:01:06,225 --> 00:01:09,575
+append-only stream of immutable events on disk.
+
+18
+00:01:09,825 --> 00:01:13,323
+Every event gets an integer offset and stays retained
+
+19
+00:01:13,323 --> 00:01:16,425
+for seven or thirty days regardless of readers.
+
+20
+00:01:17,325 --> 00:01:21,975
+Order Service appends an order placed event to the Kafka partition log.
+
+21
+00:01:22,225 --> 00:01:26,044
+Each consumer tracks its own integer offset independently:
+
+22
+00:01:26,044 --> 00:01:31,575
+Warehouse sits live at offset six while Analytics Replay catches up from offset two.
+
+23
+00:01:32,475 --> 00:01:36,243
+Sequential disk writes and kernel zero-copy stream bytes from
+
+24
+00:01:36,243 --> 00:01:39,825
+page cache to the socket at millions of events per second.
+
+25
+00:01:40,075 --> 00:01:44,650
+Fix an analytics bug, reset the offset, and replay seven days cleanly.
+
+26
+00:01:45,550 --> 00:01:48,025
+Compare their data model directly.
+
+27
+00:01:48,275 --> 00:01:51,475
+Queues delete after acknowledgment, allow no replay,
+
+28
+00:01:51,475 --> 00:01:53,875
+and track in-flight work on the broker.
+
+29
+00:01:54,125 --> 00:01:59,050
+Event logs retain messages for days or forever, replay by resetting offsets,
+
+30
+00:01:59,050 --> 00:02:02,225
+and let each consumer group track its own offset.
+
+31
+00:02:03,125 --> 00:02:06,334
+Queues give per-message retries, dead-letter queues,
+
+32
+00:02:06,334 --> 00:02:10,900
+and loose ordering for background jobs like P-D-F receipts and thumbnails.
+
+33
+00:02:11,150 --> 00:02:14,779
+Event logs enforce strict partition order for streams,
+
+34
+00:02:14,779 --> 00:02:17,400
+C-D-C, analytics, and multiple readers.
+
+35
+00:02:18,300 --> 00:02:23,075
+You might think Kafka replaces every message queue because its throughput is higher.
+
+36
+00:02:23,325 --> 00:02:28,426
+Actually, Kafka is a poor fit for background job queues needing per-task delays,
+
+37
+00:02:28,426 --> 00:02:32,825
+priority lanes, or individual retries without blocking the partition.
+
+38
+00:02:33,725 --> 00:02:37,272
+Avoid three mistakes: treating a queue as audit history,
+
+39
+00:02:37,272 --> 00:02:42,402
+blocking a Kafka partition on one bad event instead of using a dead-letter topic,
+
+40
+00:02:42,402 --> 00:02:47,025
+and forgetting disk sizing for seven-day retention across three replicas.
+
+41
+00:02:47,925 --> 00:02:50,523
+Now you know the two core broker models:
+
+42
+00:02:50,523 --> 00:02:54,550
+queues for background jobs, event logs for replayable streams.
+
+43
+00:02:54,800 --> 00:03:00,021
+Next, lesson eleven point two uses publish-subscribe fan-out so one BookShelf
+
+44
+00:03:00,021 --> 00:03:04,700
+order event feeds many independent services with zero tight coupling.

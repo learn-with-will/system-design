@@ -1,0 +1,207 @@
+1
+00:00:00,300 --> 00:00:02,262
+During BookShelf's holiday sale,
+
+2
+00:00:02,262 --> 00:00:05,450
+orders placed hits fifty thousand events per second.
+
+3
+00:00:05,700 --> 00:00:09,390
+One append-only file on one broker disk cannot keep up,
+
+4
+00:00:09,390 --> 00:00:12,275
+and one consumer worker falls hours behind.
+
+5
+00:00:13,175 --> 00:00:15,675
+Topic partitions solve write scale.
+
+6
+00:00:15,925 --> 00:00:21,614
+A topic splits into independent, ordered append-only log slices across broker disks,
+
+7
+00:00:21,614 --> 00:00:25,000
+replicated across follower brokers for durability.
+
+8
+00:00:25,900 --> 00:00:30,465
+Order Service attaches a partition key like user ID or order ID,
+
+9
+00:00:30,465 --> 00:00:33,175
+hashing it modulo the partition count.
+
+10
+00:00:33,425 --> 00:00:36,401
+Events for one order—order placed, order paid,
+
+11
+00:00:36,401 --> 00:00:39,831
+order shipped—stay strictly ordered in one partition,
+
+12
+00:00:39,831 --> 00:00:42,225
+while another order runs in parallel.
+
+13
+00:00:43,125 --> 00:00:48,250
+Inside a consumer group, workers cooperate to read all partitions of a topic.
+
+14
+00:00:48,500 --> 00:00:51,993
+Each partition belongs to at most one worker at a time,
+
+15
+00:00:51,993 --> 00:00:54,850
+giving four workers parallel, in-order reads.
+
+16
+00:00:55,750 --> 00:00:59,282
+Remember the golden rule of consumer-group parallelism:
+
+17
+00:00:59,282 --> 00:01:02,750
+maximum active workers equal the number of partitions.
+
+18
+00:01:03,000 --> 00:01:06,189
+With four partitions and six workers in one group,
+
+19
+00:01:06,189 --> 00:01:09,250
+two workers sit completely idle as hot standbys.
+
+20
+00:01:10,150 --> 00:01:13,125
+Multiple groups read the same topic at once.
+
+21
+00:01:13,375 --> 00:01:16,109
+Both the warehouse group and analytics group
+
+22
+00:01:16,109 --> 00:01:19,030
+read all four partitions with separate offsets,
+
+23
+00:01:19,030 --> 00:01:21,950
+combining pub-sub fan-out and parallel scaling.
+
+24
+00:01:22,850 --> 00:01:25,000
+Consumer groups self-heal too.
+
+25
+00:01:25,250 --> 00:01:26,645
+If Worker two crashes,
+
+26
+00:01:26,645 --> 00:01:30,894
+Kafka detects the missing heartbeat and triggers a group rebalance,
+
+27
+00:01:30,894 --> 00:01:34,825
+reassigning Partition one to a healthy survivor automatically.
+
+28
+00:01:35,725 --> 00:01:40,175
+You might think adding more consumer pods always speeds up a lagging group.
+
+29
+00:01:40,425 --> 00:01:44,775
+Actually, once workers match partition count, extra pods do nothing.
+
+30
+00:01:45,025 --> 00:01:47,183
+Scale further by adding partitions,
+
+31
+00:01:47,183 --> 00:01:51,500
+which shifts key mapping for new events, or making each worker faster.
+
+32
+00:01:52,400 --> 00:01:55,250
+Let us size BookShelf's orders placed topic.
+
+33
+00:01:55,500 --> 00:01:59,550
+Create it with twelve partitions and replication factor three.
+
+34
+00:01:59,800 --> 00:02:03,192
+Twelve lets Warehouse scale evenly across one, two,
+
+35
+00:02:03,192 --> 00:02:06,850
+three, four, six, or twelve workers, keyed by order ID.
+
+36
+00:02:07,750 --> 00:02:11,395
+Next, disable auto-commit so a worker commits an offset
+
+37
+00:02:11,395 --> 00:02:14,775
+only after saving the shipment row to its database.
+
+38
+00:02:15,025 --> 00:02:19,320
+Keep max poll records small—like one hundred—so every batch finishes
+
+39
+00:02:19,320 --> 00:02:23,425
+well inside the three hundred thousand millisecond poll interval.
+
+40
+00:02:24,325 --> 00:02:29,050
+Never pick a low-cardinality partition key like country or currency.
+
+41
+00:02:29,300 --> 00:02:31,545
+Almost every order shares U-S-D,
+
+42
+00:02:31,545 --> 00:02:36,525
+piling traffic onto one hot partition while eleven partitions sit idle.
+
+43
+00:02:36,775 --> 00:02:41,175
+Always choose high-cardinality keys like order ID or user ID.
+
+44
+00:02:42,075 --> 00:02:45,067
+Also avoid auto-commit on critical consumers,
+
+45
+00:02:45,067 --> 00:02:48,525
+since offsets advance before database writes finish.
+
+46
+00:02:48,775 --> 00:02:51,655
+And keep slow blocking work out of the poll loop,
+
+47
+00:02:51,655 --> 00:02:54,300
+or missed intervals trigger rebalance storms.
+
+48
+00:02:55,200 --> 00:02:59,081
+Notice what happens if a worker saves an order to PostgreSQL
+
+49
+00:02:59,081 --> 00:03:02,510
+and crashes right before committing its Kafka offset:
+
+50
+00:03:02,510 --> 00:03:05,550
+the next worker receives that same event again.
+
+51
+00:03:05,800 --> 00:03:09,083
+Next, lesson eleven point four explains delivery
+
+52
+00:03:09,083 --> 00:03:13,050
+semantics and how deduplication makes duplicates harmless.

@@ -6,6 +6,8 @@ kind: concept
 summary: "Coordinate atomic commits across multiple databases with Two-Phase Commit, and see why coordinator crashes leave participants blocked."
 goal: "Trace the prepare and commit phases of Two-Phase Commit and explain why coordinator failure makes 2PC a blocking protocol."
 requires: [workshop-reliable-checkout]
+youtube: ucxKgi9iYeg
+youtubeLength: "3:04"
 aliases: []
 tags: [transactions, two-phase-commit, distributed-systems, databases]
 related: [saga-pattern, consensus-and-raft, acid-vs-base]

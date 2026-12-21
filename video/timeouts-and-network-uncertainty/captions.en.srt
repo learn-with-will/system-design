@@ -1,0 +1,199 @@
+1
+00:00:00,300 --> 00:00:05,425
+On one computer, calling a function either returns a result or throws an error.
+
+2
+00:00:05,675 --> 00:00:09,425
+Over a network, there is a third outcome: no reply at all.
+
+3
+00:00:09,675 --> 00:00:13,875
+A slow, hanging dependency is often worse than a fast error.
+
+4
+00:00:14,775 --> 00:00:17,818
+Imagine two allied generals on opposite hills
+
+5
+00:00:17,818 --> 00:00:20,725
+sending messengers across a hostile valley.
+
+6
+00:00:20,975 --> 00:00:23,881
+Even if General 2 sends an acknowledgment,
+
+7
+00:00:23,881 --> 00:00:29,000
+General 2 cannot confirm that reply survived, requiring an infinite chain.
+
+8
+00:00:29,250 --> 00:00:34,400
+Over an unreliable channel, two parties never reach 100 percent certainty.
+
+9
+00:00:35,300 --> 00:00:38,280
+For BookShelf Checkout calling the Payment Gateway,
+
+10
+00:00:38,280 --> 00:00:40,325
+every remote call has three states.
+
+11
+00:00:40,575 --> 00:00:45,525
+Success returns 200 OK or 201 Created: card charged.
+
+12
+00:00:45,775 --> 00:00:49,775
+Failure returns 400 or 402: not charged.
+
+13
+00:00:50,025 --> 00:00:54,000
+Unknown means timeout, with no response before the deadline.
+
+14
+00:00:54,900 --> 00:00:57,111
+Checkout sends a card charge request,
+
+15
+00:00:57,111 --> 00:01:00,100
+and the Payment Gateway charges the card normally.
+
+16
+00:01:00,350 --> 00:01:04,350
+Then a switch reboot drops the 200 OK reply in flight.
+
+17
+00:01:04,600 --> 00:01:08,400
+After 5 seconds, Checkout times out in the Unknown state.
+
+18
+00:01:09,300 --> 00:01:11,962
+You might think a 5-second timeout means the
+
+19
+00:01:11,962 --> 00:01:14,625
+remote server failed to process the request.
+
+20
+00:01:14,875 --> 00:01:18,200
+Actually, a timeout means only that you stopped waiting.
+
+21
+00:01:18,450 --> 00:01:22,827
+Blindly retrying POST charges can double-charge the customer,
+
+22
+00:01:22,827 --> 00:01:26,200
+which lesson 13.3 solves with idempotency keys.
+
+23
+00:01:27,100 --> 00:01:30,450
+Many client libraries default to no timeout at all.
+
+24
+00:01:30,700 --> 00:01:32,345
+Without explicit timeouts,
+
+25
+00:01:32,345 --> 00:01:37,218
+a single frozen downstream database holds every caller thread and socket open
+
+26
+00:01:37,218 --> 00:01:41,900
+until BookShelf runs out of threads and crashes across the entire cluster.
+
+27
+00:01:42,800 --> 00:01:46,879
+Configure two distinct timeouts on every H-T-T-P,
+
+28
+00:01:46,879 --> 00:01:49,875
+G-RPC, Redis, and PostgreSQL client.
+
+29
+00:01:50,125 --> 00:01:55,675
+Set a connection timeout of 1 to 3 seconds for T-C-P and T-L-S handshakes,
+
+30
+00:01:55,675 --> 00:01:59,575
+and a read timeout calibrated from P 99 plus margin.
+
+31
+00:02:00,475 --> 00:02:04,750
+Static per-hop timeouts break down across multi-service call chains.
+
+32
+00:02:05,000 --> 00:02:09,050
+Suppose the browser gives BookShelf a 3.0-second total deadline.
+
+33
+00:02:09,300 --> 00:02:12,284
+If Checkout already spent 2.6 seconds,
+
+34
+00:02:12,284 --> 00:02:17,075
+Inventory only has 0.4 seconds left, not a fresh 3.0 seconds.
+
+35
+00:02:17,975 --> 00:02:22,331
+Attach the remaining time budget using X-Request-Deadline
+
+36
+00:02:22,331 --> 00:02:26,000
+in H-T-T-P or native deadlines in G-RPC context.
+
+37
+00:02:26,250 --> 00:02:32,373
+When Reader's 3.0-second budget loses 0.5 seconds at the gateway and 2.6 at Order,
+
+38
+00:02:32,373 --> 00:02:37,675
+Inventory sees an expired deadline and cancels with zero database work.
+
+39
+00:02:38,575 --> 00:02:40,625
+Avoid three common mistakes.
+
+40
+00:02:40,875 --> 00:02:45,975
+First, leaving H-T-T-P or database clients at infinite default timeouts.
+
+41
+00:02:46,225 --> 00:02:51,577
+Second, making Inventory's timeout 10 seconds while Order times out at 3 seconds,
+
+42
+00:02:51,577 --> 00:02:55,475
+wasting 7 seconds of expensive queries after Order hung up.
+
+43
+00:02:56,375 --> 00:02:59,650
+Third, never treat timeouts as confirmed failures.
+
+44
+00:02:59,900 --> 00:03:04,719
+On a state-changing POST request, a timeout only leaves you in the Unknown state,
+
+45
+00:03:04,719 --> 00:03:08,050
+so never assume the work did not happen before retrying.
+
+46
+00:03:08,950 --> 00:03:11,669
+You now understand the Two Generals Problem,
+
+47
+00:03:11,669 --> 00:03:15,625
+explicit connection and read timeouts, and deadline propagation.
+
+48
+00:03:15,875 --> 00:03:19,382
+Now that calls fail fast instead of hanging forever,
+
+49
+00:03:19,382 --> 00:03:23,091
+lesson 13.2 teaches exponential backoff and full jitter
+
+50
+00:03:23,091 --> 00:03:26,800
+to retry transient glitches without flooding BookShelf.

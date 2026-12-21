@@ -6,6 +6,8 @@ kind: task
 summary: "Stop cascading failures with the Closed, Open, and Half-Open circuit breaker state machine and build a working Node.js implementation."
 goal: "Explain the Closed, Open, and Half-Open circuit breaker transitions and implement a fault-tolerant circuit breaker with fallbacks."
 requires: [failure-domains-and-spofs, retries-and-jitter]
+youtube: yEyMzJ5bbnw
+youtubeLength: "3:20"
 aliases: [circuit-breaker-pattern]
 tags: [circuit-breaker, resilience, cascading-failure, fallbacks, microservices]
 related: [bulkheads-and-load-shedding, timeouts-and-network-uncertainty]

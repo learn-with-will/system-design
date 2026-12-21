@@ -6,6 +6,8 @@ kind: concept
 summary: "Replace cross-service locks with local transactions and compensating actions, and compare choreography against orchestration."
 goal: "Design a multi-service saga with idempotent compensating actions and choose between choreography and orchestration."
 requires: [two-phase-commit]
+youtube: j1mzUlr-YPk
+youtubeLength: "3:23"
 aliases: [the-saga-pattern, saga-orchestration-vs-choreography]
 tags: [saga, distributed-transactions, orchestration, choreography, microservices]
 related: [transactional-outbox, idempotency-keys, queues-and-event-logs]

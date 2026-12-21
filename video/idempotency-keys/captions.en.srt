@@ -1,0 +1,175 @@
+1
+00:00:00,300 --> 00:00:04,050
+Remember the Two Generals timeout from lesson 13.1.
+
+2
+00:00:04,300 --> 00:00:08,340
+Maya clicks Pay 38 dollars, the server charges her card,
+
+3
+00:00:08,340 --> 00:00:12,525
+and her subway enters a tunnel before 201 Created arrives.
+
+4
+00:00:12,775 --> 00:00:16,275
+Retrying POST orders charges 76 dollars.
+
+5
+00:00:17,175 --> 00:00:19,879
+Popularized by Stripe's Payments A-P-I,
+
+6
+00:00:19,879 --> 00:00:22,861
+the client generates a unique U-U-I-D token
+
+7
+00:00:22,861 --> 00:00:26,050
+when Maya clicks Pay and reuses it on retries.
+
+8
+00:00:26,300 --> 00:00:31,700
+The server checks its PostgreSQL or Redis table scoped to user I-D and key.
+
+9
+00:00:32,600 --> 00:00:37,282
+On first sight, the server marks the key in-progress with a request hash,
+
+10
+00:00:37,282 --> 00:00:41,450
+runs checkout, saves the status and JSON, and marks it completed.
+
+11
+00:00:41,700 --> 00:00:45,975
+Any retry skips business logic and returns the saved response.
+
+12
+00:00:46,875 --> 00:00:50,700
+BookShelf App sends POST orders with key 7-F-8-C.
+
+13
+00:00:50,950 --> 00:00:54,741
+The Checkout A-P-I inserts the key in-progress,
+
+14
+00:00:54,741 --> 00:00:59,500
+creates order 9941, and saves 201 atomically in one commit.
+
+15
+00:00:59,750 --> 00:01:02,875
+Then the reply drops inside the subway tunnel.
+
+16
+00:01:03,775 --> 00:01:05,066
+When signal returns,
+
+17
+00:01:05,066 --> 00:01:09,650
+the app retries with backoff and the exact same Idempotency-Key header.
+
+18
+00:01:09,900 --> 00:01:14,595
+The server finds the completed record and replays the cached
+
+19
+00:01:14,595 --> 00:01:19,525
+201 Created receipt for order 9941 with zero duplicate charges.
+
+20
+00:01:20,425 --> 00:01:22,600
+Two subtle edge cases matter.
+
+21
+00:01:22,850 --> 00:01:26,475
+First, Maya double-clicks Pay 50 milliseconds apart.
+
+22
+00:01:26,725 --> 00:01:30,875
+The second request arrives while the first is still running in-progress.
+
+23
+00:01:31,125 --> 00:01:35,625
+Return 409 Conflict with Retry-After 1 so it waits.
+
+24
+00:01:36,525 --> 00:01:40,222
+Second, a buggy client reuses key 7-F-8-C
+
+25
+00:01:40,222 --> 00:01:44,100
+for a 99-dollar cart instead of 38 dollars.
+
+26
+00:01:44,350 --> 00:01:50,975
+Compare the saved request hash and reject mismatches with 422 Unprocessable Entity.
+
+27
+00:01:51,875 --> 00:01:55,350
+You might think generating the key on the server is simpler.
+
+28
+00:01:55,600 --> 00:01:59,781
+Actually, if the first reply drops, the client never learns the key,
+
+29
+00:01:59,781 --> 00:02:03,225
+generates a new one on retry, and double-charges anyway.
+
+30
+00:02:04,125 --> 00:02:08,950
+Send the client-generated U-U-I-D header for book 42, quantity 2.
+
+31
+00:02:09,200 --> 00:02:14,179
+In PostgreSQL, store a composite primary key on user I-D and key,
+
+32
+00:02:14,179 --> 00:02:18,775
+request hash, status, cached response, and a 24-hour expiry.
+
+33
+00:02:19,675 --> 00:02:21,475
+Avoid three mistakes.
+
+34
+00:02:21,725 --> 00:02:24,499
+First, omitting user I-D scope lets a caller
+
+35
+00:02:24,499 --> 00:02:27,525
+guess someone else's key and read their receipt.
+
+36
+00:02:27,775 --> 00:02:32,350
+Second, skipping request hash checks hides buggy key reuse on a new cart.
+
+37
+00:02:33,250 --> 00:02:36,875
+Third, never keep in-progress keys forever after a crash.
+
+38
+00:02:37,125 --> 00:02:40,385
+If the server dies before calling the payment provider,
+
+39
+00:02:40,385 --> 00:02:44,000
+delete or time out the lock so the shopper is not locked out.
+
+40
+00:02:44,900 --> 00:02:49,082
+You now know how client-generated idempotency keys,
+
+41
+00:02:49,082 --> 00:02:53,675
+request hashes, and 409 or 422 guards make retries safe.
+
+42
+00:02:53,925 --> 00:02:55,522
+With Track 2 complete,
+
+43
+00:02:55,522 --> 00:03:00,532
+lesson 13.4 puts Chapters 8 through 13 together in a Design Workshop:
+
+44
+00:03:00,532 --> 00:03:02,275
+Reliable Order Checkout.

@@ -6,6 +6,8 @@ kind: concept
 summary: "Use leases and fencing tokens to prevent zombie workers from corrupting shared state after pauses or network delays."
 goal: "Explain why TTL locks alone cannot guarantee mutual exclusion and how fencing tokens and consensus-backed leases protect shared storage."
 requires: [consensus-and-raft]
+youtube: Dbxd9Xood2c
+youtubeLength: "3:13"
 aliases: []
 tags: [distributed-locks, leases, fencing-tokens, etcd, redis]
 related: [idempotency-keys, sync-vs-async-replication]

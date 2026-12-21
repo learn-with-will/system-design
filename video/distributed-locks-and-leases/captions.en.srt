@@ -1,0 +1,199 @@
+1
+00:00:00,300 --> 00:00:02,947
+BookShelf runs 3 publisher payout worker
+
+2
+00:00:02,947 --> 00:00:05,860
+replicas so a crash does not stop royalties,
+
+3
+00:00:05,860 --> 00:00:09,500
+but two replicas running together pay publishers twice.
+
+4
+00:00:09,750 --> 00:00:14,200
+A simple Redis lock helps until a worker pauses or fails over.
+
+5
+00:00:15,100 --> 00:00:18,368
+Never grant a distributed lock without expiration,
+
+6
+00:00:18,368 --> 00:00:22,225
+because a host losing power deadlocks every worker forever.
+
+7
+00:00:22,475 --> 00:00:23,766
+Instead, use a lease:
+
+8
+00:00:23,766 --> 00:00:28,500
+a lock with a time-to-live that the holder renews periodically while healthy.
+
+9
+00:00:29,400 --> 00:00:33,882
+If Worker A's 30-second lease expires, Worker B acquires the lock,
+
+10
+00:00:33,882 --> 00:00:38,500
+and a late Worker A runs a plain delete, it deletes Worker B's lock.
+
+11
+00:00:38,750 --> 00:00:43,575
+Release safely using an atomic Lua script that verifies the owner token.
+
+12
+00:00:44,475 --> 00:00:47,968
+Suppose Worker A gets a 30-second lease and freezes
+
+13
+00:00:47,968 --> 00:00:51,050
+for 40 seconds in a garbage collection pause.
+
+14
+00:00:51,300 --> 00:00:54,341
+Its lease expires, Worker B writes the settlement,
+
+15
+00:00:54,341 --> 00:00:57,200
+and zombie Worker A wakes up and overwrites it.
+
+16
+00:00:58,100 --> 00:01:03,200
+A lock service alone cannot guarantee mutual exclusion against paused clients.
+
+17
+00:01:03,450 --> 00:01:08,157
+The storage system itself must reject stale writes using a monotonically
+
+18
+00:01:08,157 --> 00:01:12,275
+increasing fencing token issued on every new lease acquisition.
+
+19
+00:01:13,175 --> 00:01:16,025
+Watch E-T-C-D protect the database.
+
+20
+00:01:16,275 --> 00:01:20,275
+Worker A gets token 33 and pauses 40 seconds.
+
+21
+00:01:20,525 --> 00:01:26,275
+Worker B acquires token 34 and commits, saving 34 as the high-water mark.
+
+22
+00:01:26,525 --> 00:01:30,825
+When zombie Worker A sends token 33, storage rejects it.
+
+23
+00:01:31,725 --> 00:01:36,058
+PostgreSQL checks that the stored fence token is below 34,
+
+24
+00:01:36,058 --> 00:01:38,075
+matching 0 rows when stale.
+
+25
+00:01:38,325 --> 00:01:40,075
+With Raft-backed E-T-C-D,
+
+26
+00:01:40,075 --> 00:01:43,155
+leases are built into the A-P-I and return a
+
+27
+00:01:43,155 --> 00:01:46,375
+monotonic modification revision as your token.
+
+28
+00:01:47,275 --> 00:01:50,575
+Ask Martin Kleppmann's question: why want this lock?
+
+29
+00:01:50,825 --> 00:01:53,704
+For efficiency, avoiding duplicate reports,
+
+30
+00:01:53,704 --> 00:01:56,450
+fast single-node Redis with Lua suffices.
+
+31
+00:01:56,700 --> 00:02:00,072
+For correctness, like payouts or primary election,
+
+32
+00:02:00,072 --> 00:02:03,175
+use E-T-C-D or ZooKeeper with storage fencing.
+
+33
+00:02:04,075 --> 00:02:07,250
+You might think Redlock across 5 independent Redis
+
+34
+00:02:07,250 --> 00:02:10,425
+nodes gives a correctness-grade lock without Raft.
+
+35
+00:02:10,675 --> 00:02:13,826
+Actually, Redlock relies on bounded wall-clock
+
+36
+00:02:13,826 --> 00:02:17,663
+assumptions where N-T-P jumps expire leases prematurely,
+
+37
+00:02:17,663 --> 00:02:21,225
+and it produces no strictly monotonic fencing token.
+
+38
+00:02:22,125 --> 00:02:24,075
+Avoid two subtle mistakes.
+
+39
+00:02:24,325 --> 00:02:29,350
+Never release a lock with a blind delete instead of an atomic owner-token check.
+
+40
+00:02:29,600 --> 00:02:32,110
+And never check the lease only at job start,
+
+41
+00:02:32,110 --> 00:02:36,275
+because a pause right before the final write still needs storage fencing.
+
+42
+00:02:37,175 --> 00:02:40,832
+Never trust asynchronous Redis failover for correctness,
+
+43
+00:02:40,832 --> 00:02:43,902
+because a primary crash before replication lets
+
+44
+00:02:43,902 --> 00:02:46,775
+the promoted replica grant a duplicate lock.
+
+45
+00:02:47,025 --> 00:02:49,088
+Also keep leases renewed:
+
+46
+00:02:49,088 --> 00:02:54,700
+a 25-second job on an unrenewed 20-second T-T-L overlaps constantly.
+
+47
+00:02:55,600 --> 00:02:58,175
+You now know how leases, atomic release,
+
+48
+00:02:58,175 --> 00:03:03,325
+and consensus-backed fencing tokens stop zombie workers from corrupting storage.
+
+49
+00:03:03,575 --> 00:03:09,681
+Next, Chapter 15 shifts to resilience, starting with lesson 15.1 on partial failure,
+
+50
+00:03:09,681 --> 00:03:13,025
+failure domains, and single points of failure.

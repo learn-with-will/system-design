@@ -1,0 +1,199 @@
+1
+00:00:00,300 --> 00:00:04,371
+BookShelf's checkout spans Orders in PostgreSQL, Inventory,
+
+2
+00:00:04,371 --> 00:00:08,925
+and an external Payments processor that lacks prepare transaction.
+
+3
+00:00:09,175 --> 00:00:12,729
+Holding locks across H-T-T-P calls crushes throughput,
+
+4
+00:00:12,729 --> 00:00:16,875
+so you use local transactions paired with compensating actions.
+
+5
+00:00:17,775 --> 00:00:23,825
+Introduced by Garcia-Molina and Salem in 1987, a saga classifies each step.
+
+6
+00:00:24,075 --> 00:00:29,200
+Compensatable transactions have an undo like create order and cancel order.
+
+7
+00:00:29,450 --> 00:00:33,500
+The pivot step is charge card, followed by retryable steps.
+
+8
+00:00:34,400 --> 00:00:36,175
+Watch the forward flow.
+
+9
+00:00:36,425 --> 00:00:40,939
+The orchestrator creates order 8842 as pending in Orders,
+
+10
+00:00:40,939 --> 00:00:46,165
+reserves stock with a short T-T-L in Inventory as reservation 410,
+
+11
+00:00:46,165 --> 00:00:50,600
+and calls charge card for 29.99 dollars, which declines.
+
+12
+00:00:51,500 --> 00:00:55,350
+When the pivot step fails, the saga compensates backwards.
+
+13
+00:00:55,600 --> 00:01:00,209
+It calls release stock for reservation 410 to restore the book,
+
+14
+00:01:00,209 --> 00:01:05,550
+then cancel order for order 8842, finishing in a clean, consistent state.
+
+15
+00:01:06,450 --> 00:01:09,042
+You might think compensating transactions
+
+16
+00:01:09,042 --> 00:01:11,950
+roll back the database as if nothing happened.
+
+17
+00:01:12,200 --> 00:01:15,750
+Actually, earlier commits are already visible to others.
+
+18
+00:01:16,000 --> 00:01:19,955
+Compensation runs a new forward transaction like a refund,
+
+19
+00:01:19,955 --> 00:01:22,000
+preserving full audit history.
+
+20
+00:01:22,900 --> 00:01:25,712
+A saga preserves atomicity, consistency,
+
+21
+00:01:25,712 --> 00:01:29,650
+and durability, but drops isolation across the workflow.
+
+22
+00:01:29,900 --> 00:01:32,431
+Between create order and charge card,
+
+23
+00:01:32,431 --> 00:01:35,920
+the pending order row already exists in PostgreSQL,
+
+24
+00:01:35,920 --> 00:01:38,725
+so another request could read or edit it.
+
+25
+00:01:39,625 --> 00:01:43,975
+Engineers counter missing isolation using semantic locks.
+
+26
+00:01:44,225 --> 00:01:49,492
+Mark orders pending, hold stock with a reserved status expiring in 10 minutes,
+
+27
+00:01:49,492 --> 00:01:52,666
+and keep every step and compensation idempotent
+
+28
+00:01:52,666 --> 00:01:55,975
+so retries never double-refund or double-release.
+
+29
+00:01:56,875 --> 00:01:59,475
+Sagas use two coordination styles.
+
+30
+00:01:59,725 --> 00:02:04,065
+Choreography lets services react to events like order created,
+
+31
+00:02:04,065 --> 00:02:06,375
+fitting simple 2 or 3 step flows.
+
+32
+00:02:06,625 --> 00:02:09,607
+Orchestration uses a central state machine,
+
+33
+00:02:09,607 --> 00:02:13,975
+fitting complex multi-step checkouts across 5 or more services.
+
+34
+00:02:14,875 --> 00:02:18,501
+Engines like Temporal or A-W-S Step Functions persist
+
+35
+00:02:18,501 --> 00:02:22,675
+orchestrator state so crashes never lose in-flight checkouts.
+
+36
+00:02:22,925 --> 00:02:26,110
+In Step Functions, reserve stock runs charge card,
+
+37
+00:02:26,110 --> 00:02:30,950
+and a payment declined catch block triggers release stock then cancel order.
+
+38
+00:02:31,850 --> 00:02:33,675
+Avoid two subtle bugs.
+
+39
+00:02:33,925 --> 00:02:38,734
+First, if release stock retries blindly and adds 1 to stock count twice,
+
+40
+00:02:38,734 --> 00:02:42,475
+it creates phantom inventory; key it by reservation I-D.
+
+41
+00:02:42,725 --> 00:02:48,350
+Second, record tombstones when cancel reservation arrives before reserve stock.
+
+42
+00:02:49,250 --> 00:02:52,409
+Also avoid stuffing business rules like tax rates
+
+43
+00:02:52,409 --> 00:02:55,375
+into the orchestrator instead of each service.
+
+44
+00:02:55,625 --> 00:02:57,816
+And remember the dual-write gap:
+
+45
+00:02:57,816 --> 00:03:01,239
+updating orders in PostgreSQL and publishing order
+
+46
+00:03:01,239 --> 00:03:04,525
+created to Kafka are still two separate systems.
+
+47
+00:03:05,425 --> 00:03:08,139
+You now know how sagas replace distributed
+
+48
+00:03:08,139 --> 00:03:11,111
+locks with local transactions, semantic locks,
+
+49
+00:03:11,111 --> 00:03:16,150
+and idempotent compensations, choosing between choreography and orchestration.
+
+50
+00:03:16,400 --> 00:03:22,775
+Next, lesson 14.3 solves reliable event publishing with the transactional outbox.

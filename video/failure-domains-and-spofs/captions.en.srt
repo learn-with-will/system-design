@@ -1,0 +1,199 @@
+1
+00:00:00,300 --> 00:00:04,075
+On a single laptop, software runs or crashes cleanly.
+
+2
+00:00:04,325 --> 00:00:09,264
+In BookShelf, partial failure is normal: a power supply trips in Rack 14,
+
+3
+00:00:09,264 --> 00:00:11,767
+a switch drops 30 percent of packets,
+
+4
+00:00:11,767 --> 00:00:16,300
+or Recommendations slows to 8 seconds while Checkout stays healthy.
+
+5
+00:00:17,200 --> 00:00:20,099
+Blast radius is the maximum set of users,
+
+6
+00:00:20,099 --> 00:00:23,775
+features, or data affected when one component fails.
+
+7
+00:00:24,025 --> 00:00:26,756
+Separate Tier 1 flows like catalog, cart,
+
+8
+00:00:26,756 --> 00:00:30,552
+and checkout from Tier 2 enrichment like recommendations,
+
+9
+00:00:30,552 --> 00:00:32,550
+carousels, and loyalty badges.
+
+10
+00:00:33,450 --> 00:00:36,157
+If Checkout makes a blocking synchronous call
+
+11
+00:00:36,157 --> 00:00:39,104
+to Recommendations and crashes when it times out,
+
+12
+00:00:39,104 --> 00:00:41,750
+a Tier 2 fault just took down a Tier 1 flow.
+
+13
+00:00:42,000 --> 00:00:45,850
+The page should still load cleanly without optional enrichment.
+
+14
+00:00:46,750 --> 00:00:51,750
+A failure domain groups components that share a dependency and fail together.
+
+15
+00:00:52,000 --> 00:00:57,082
+Resilient deployments spread copies across wider boundaries: hosts, racks,
+
+16
+00:00:57,082 --> 00:01:02,850
+availability zones A and B, and separate regions like U-S east one and E-U west one.
+
+17
+00:01:03,750 --> 00:01:09,325
+Even a region can suffer a massive blast radius from one bad configuration push.
+
+18
+00:01:09,575 --> 00:01:12,955
+Cell-based architecture, used by A-W-S and Slack,
+
+19
+00:01:12,955 --> 00:01:16,817
+splits users into independent cells with separate fleets
+
+20
+00:01:16,817 --> 00:01:21,025
+and databases so a fault in Cell 1 spares Cells 2 through 10.
+
+21
+00:01:21,925 --> 00:01:25,297
+In Kubernetes, topology spread constraints keep the
+
+22
+00:01:25,297 --> 00:01:29,000
+scheduler from stacking every pod onto one host or zone.
+
+23
+00:01:29,250 --> 00:01:34,527
+For BookShelf Checkout, 6 replicas spread across zones with a maximum skew of 1,
+
+24
+00:01:34,527 --> 00:01:37,100
+or Kubernetes refuses to schedule them.
+
+25
+00:01:38,000 --> 00:01:41,007
+A single point of failure is any component with no
+
+26
+00:01:41,007 --> 00:01:44,375
+redundant fallback whose failure stops the whole system.
+
+27
+00:01:44,625 --> 00:01:48,493
+Obvious hardware faults like one web server are easy to spot,
+
+28
+00:01:48,493 --> 00:01:51,600
+while hidden single points often blindside teams.
+
+29
+00:01:52,500 --> 00:01:55,814
+A single N-A-T gateway or load balancer needs an
+
+30
+00:01:55,814 --> 00:01:59,750
+active-active fleet across at least 2 availability zones.
+
+31
+00:02:00,000 --> 00:02:04,404
+A single PostgreSQL primary with no standby needs a multi-zone
+
+32
+00:02:04,404 --> 00:02:08,950
+synchronous or semi-synchronous standby with automated failover.
+
+33
+00:02:09,850 --> 00:02:13,994
+If every service reads one uncached config database per request,
+
+34
+00:02:13,994 --> 00:02:17,750
+add a local in-memory cache with last-known-good fallback.
+
+35
+00:02:18,000 --> 00:02:22,814
+Replace single D-N-S providers, expiring wildcard T-L-S certificates,
+
+36
+00:02:22,814 --> 00:02:26,442
+and single root engineers with multi-provider D-N-S,
+
+37
+00:02:26,442 --> 00:02:28,675
+automated renewal, and runbooks.
+
+38
+00:02:29,575 --> 00:02:34,200
+You might think 3 web app replicas eliminate single points of failure.
+
+39
+00:02:34,450 --> 00:02:38,016
+Actually, if all 3 land in one availability zone,
+
+40
+00:02:38,016 --> 00:02:41,146
+share one un-replicated PostgreSQL primary,
+
+41
+00:02:41,146 --> 00:02:45,950
+or rely on one brittle config server, hidden single points remain.
+
+42
+00:02:46,850 --> 00:02:50,315
+Even 3 data centers share one failure domain if one
+
+43
+00:02:50,315 --> 00:02:53,712
+deployment pipeline pushes broken code everywhere,
+
+44
+00:02:53,712 --> 00:02:55,750
+so use staged canary rollouts.
+
+45
+00:02:56,000 --> 00:03:00,577
+Test standbys regularly instead of leaving them cold for 6 months,
+
+46
+00:03:00,577 --> 00:03:04,600
+and watch shared N-T-P, D-N-S, or certificate expirations.
+
+47
+00:03:05,500 --> 00:03:10,294
+You now know how to isolate partial failures across nested failure domains,
+
+48
+00:03:10,294 --> 00:03:15,025
+cells, and redundant components to remove hidden single points of failure.
+
+49
+00:03:15,275 --> 00:03:18,798
+Next, lesson 15.2 builds circuit breakers to stop
+
+50
+00:03:18,798 --> 00:03:22,825
+failing dependencies from dragging healthy callers down.

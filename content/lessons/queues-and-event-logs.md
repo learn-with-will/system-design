@@ -6,6 +6,8 @@ kind: concept
 summary: "Compare ephemeral message queues (RabbitMQ, SQS) with persistent, replayable event logs (Apache Kafka, Pulsar)."
 goal: "Contrast message queues and partitioned event logs, and choose the right broker model for background jobs versus replayable event streams."
 requires: [pacelc-theorem]
+youtube: zWLc843wCWM
+youtubeLength: "3:05"
 aliases: [message-queues-vs-event-logs]
 tags: [messaging, kafka, rabbitmq, sqs, event-logs]
 related: [publish-subscribe, partitioned-logs, delivery-semantics]

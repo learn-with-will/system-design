@@ -6,6 +6,8 @@ kind: task
 summary: "Recover cleanly from transient network blips while preventing synchronized retry storms with exponential backoff and full jitter."
 goal: "Implement bounded retries with exponential backoff and full jitter, and distinguish retryable errors from permanent client errors."
 requires: [timeouts-and-network-uncertainty]
+youtube: 44vF5I8P8Z0
+youtubeLength: "3:31"
 aliases: [exponential-backoff-and-jitter]
 tags: [retries, exponential-backoff, jitter, resilience, reliability]
 related: [timeouts-and-network-uncertainty, idempotency-keys, circuit-breakers]

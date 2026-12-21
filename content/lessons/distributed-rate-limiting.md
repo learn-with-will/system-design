@@ -6,6 +6,8 @@ kind: task
 summary: "Enforce global quotas across multiple gateway servers using shared Redis counters, atomic Lua scripts, local batching, and fail-open rules."
 goal: "Eliminate distributed rate-limit race conditions with atomic Redis Lua scripts and choose fail-open versus fail-closed behavior."
 requires: [rate-limiting-algorithms]
+youtube: Prd0y5uzLj4
+youtubeLength: "2:59"
 aliases: []
 tags: [rate-limiting, redis, lua, distributed-systems, concurrency]
 related: [rate-limiting, rate-limiting-algorithms, api-gateways, workshop-rate-limiter]

@@ -6,6 +6,8 @@ kind: concept
 summary: "Isolate thread and connection pools with bulkheads, shed low-priority traffic before thrashing, and degrade gracefully under overload."
 goal: "Apply bulkhead isolation, priority-based load shedding, and graceful degradation to keep critical paths responsive during traffic spikes."
 requires: [circuit-breakers]
+youtube: K9iNXoIAn5s
+youtubeLength: "3:31"
 aliases: [bulkhead-pattern, load-shedding-and-graceful-degradation]
 tags: [bulkheads, load-shedding, graceful-degradation, resilience, overload]
 related: [rate-limiting, failure-domains-and-spofs, circuit-breakers]

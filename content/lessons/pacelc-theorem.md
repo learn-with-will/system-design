@@ -6,6 +6,8 @@ kind: concept
 summary: "Extend CAP to normal, healthy networks: if Partition, trade Availability vs Consistency; Else, trade Latency vs Consistency."
 goal: "Apply the PACELC framework to classify real databases under both partition failures and everyday healthy operation."
 requires: [cap-theorem]
+youtube: pweyoYKRdn0
+youtubeLength: "3:28"
 aliases: [the-pacelc-theorem]
 tags: [pacelc, cap-theorem, latency, consistency, databases]
 related: [cap-theorem, linearizability, sync-vs-async-replication]

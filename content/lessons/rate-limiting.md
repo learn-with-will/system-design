@@ -6,6 +6,8 @@ kind: concept
 summary: "Protect BookShelf from scrapers, login brute-force, and noisy neighbors using HTTP 429 limits keyed by user, API key, or route."
 goal: "Explain the goals of rate limiting, return standard HTTP 429 responses with Retry-After headers, and pick safe rate-limit keys."
 requires: [delivery-semantics]
+youtube: P2K2uYOMY7c
+youtubeLength: "3:19"
 aliases: [rate-limiting-fundamentals]
 tags: [rate-limiting, http-429, api, security, traffic-control]
 related: [rate-limiting-algorithms, distributed-rate-limiting, api-gateways, workshop-rate-limiter]

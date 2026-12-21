@@ -1,0 +1,195 @@
+1
+00:00:00,300 --> 00:00:03,434
+Suppose BookShelf's inventory database blips
+
+2
+00:00:03,434 --> 00:00:06,425
+for 2 seconds while 5,000 shoppers browse.
+
+3
+00:00:06,675 --> 00:00:11,655
+If every client immediately retries every 100 milliseconds in a tight loop,
+
+4
+00:00:11,655 --> 00:00:14,378
+the recovering database gets slammed with
+
+5
+00:00:14,378 --> 00:00:17,300
+50,000 requests per second in a retry storm.
+
+6
+00:00:18,200 --> 00:00:23,668
+Exponential backoff doubles the ceiling wait time after each consecutive failure,
+
+7
+00:00:23,668 --> 00:00:26,300
+up to a maximum cap such as 10 seconds.
+
+8
+00:00:26,550 --> 00:00:31,050
+Starting at 100 milliseconds, the ceiling climbs to 200,
+
+9
+00:00:31,050 --> 00:00:34,425
+400, and 800 milliseconds across attempts.
+
+10
+00:00:35,325 --> 00:00:40,908
+Even with exponential backoff, if 5,000 clients fail at the same millisecond,
+
+11
+00:00:40,908 --> 00:00:44,462
+every client sleeps for 100 milliseconds and hits
+
+12
+00:00:44,462 --> 00:00:48,015
+the server together in synchronized waves at 100,
+
+13
+00:00:48,015 --> 00:00:49,900
+200, and 400 milliseconds.
+
+14
+00:00:50,800 --> 00:00:56,550
+In his AWS analysis, Marc Brooker showed that Full Jitter breaks synchronized waves.
+
+15
+00:00:56,800 --> 00:01:01,929
+By picking a uniform random wait between 0 and the exponential ceiling,
+
+16
+00:01:01,929 --> 00:01:07,925
+5,000 clients spread smoothly across 0 to 800 milliseconds with minimal contention.
+
+17
+00:01:08,825 --> 00:01:11,600
+Retry only genuine transient failures.
+
+18
+00:01:11,850 --> 00:01:16,084
+Retry network drops or timeouts on idempotent calls,
+
+19
+00:01:16,084 --> 00:01:21,132
+429 Too Many Requests while respecting the Retry-After header,
+
+20
+00:01:21,132 --> 00:01:27,075
+and 502, 503, or 504 errors from temporary upstream restarts or overload.
+
+21
+00:01:27,975 --> 00:01:36,250
+Never retry permanent client errors like 400, 401, 403, 404, or 422.
+
+22
+00:01:36,500 --> 00:01:39,200
+Those inputs are invalid or unauthorized,
+
+23
+00:01:39,200 --> 00:01:44,600
+so sending the exact same request again only wastes server load and clutters logs.
+
+24
+00:01:45,500 --> 00:01:48,882
+You might think adding 3 retries at Browser, Gateway,
+
+25
+00:01:48,882 --> 00:01:52,200
+Order, and Inventory makes checkout extra resilient.
+
+26
+00:01:52,450 --> 00:01:55,859
+Actually, layered retries multiply exponentially,
+
+27
+00:01:55,859 --> 00:01:59,825
+creating 81 times traffic amplification during an outage.
+
+28
+00:02:00,075 --> 00:02:03,725
+Retry at one edge layer with a tight 10 percent budget.
+
+29
+00:02:04,625 --> 00:02:08,725
+Build a reusable retry helper with 4 maximum attempts.
+
+30
+00:02:08,975 --> 00:02:16,525
+Only retry socket errors or statuses 429, 502, 503, and 504.
+
+31
+00:02:16,775 --> 00:02:20,776
+Stop immediately on permanent client errors or exhausted attempts,
+
+32
+00:02:20,776 --> 00:02:23,625
+double the ceiling, and sleep with Full Jitter.
+
+33
+00:02:24,525 --> 00:02:28,768
+With a 100-millisecond base and 5,000-millisecond cap,
+
+34
+00:02:28,768 --> 00:02:32,539
+attempt 0 sleeps between 0 and 100 milliseconds,
+
+35
+00:02:32,539 --> 00:02:36,075
+attempt 1 up to 200, and attempt 2 up to 400.
+
+36
+00:02:36,325 --> 00:02:40,375
+If attempt 3 fails, it throws cleanly without looping forever.
+
+37
+00:02:41,275 --> 00:02:43,300
+Avoid two common mistakes.
+
+38
+00:02:43,550 --> 00:02:46,617
+First, retrying without a cap on attempts or delay
+
+39
+00:02:46,617 --> 00:02:49,500
+lets infinite loops pin worker threads forever.
+
+40
+00:02:49,750 --> 00:02:53,400
+Second, retrying 400 Bad Request or 404 Not
+
+41
+00:02:53,400 --> 00:02:57,050
+Found repeats the exact same error 4 times.
+
+42
+00:02:57,950 --> 00:03:02,300
+Third, never retry a POST orders call without an idempotency key.
+
+43
+00:03:02,550 --> 00:03:06,104
+Even with smooth exponential backoff and Full Jitter,
+
+44
+00:03:06,104 --> 00:03:09,524
+retrying a non-idempotent checkout over flaky Wi-Fi
+
+45
+00:03:09,524 --> 00:03:12,675
+turns one order into duplicate customer orders.
+
+46
+00:03:13,575 --> 00:03:16,731
+You now know how exponential backoff, Full Jitter,
+
+47
+00:03:16,731 --> 00:03:19,950
+and bounded transient retries prevent retry storms.
+
+48
+00:03:20,200 --> 00:03:25,150
+Retries are now smooth, but still unsafe for non-idempotent POST checkouts.
+
+49
+00:03:25,400 --> 00:03:31,100
+Next, lesson 13.3 adds idempotency keys so clients never double-charge.

@@ -1,0 +1,211 @@
+1
+00:00:00,300 --> 00:00:04,891
+BookShelf is launching a limited-edition hardcover with 10,000 copies,
+
+2
+00:00:04,891 --> 00:00:07,580
+surging to 500 requests per second in the
+
+3
+00:00:07,580 --> 00:00:10,401
+first 2 minutes amid flaky mobile networks,
+
+4
+00:00:10,401 --> 00:00:11,975
+bots, and double-clicks.
+
+5
+00:00:12,225 --> 00:00:14,783
+Keep the synchronous path tiny and ACID,
+
+6
+00:00:14,783 --> 00:00:19,450
+guard it with idempotency and rate limits, and offload the rest to Kafka.
+
+7
+00:00:20,350 --> 00:00:23,300
+Four non-functional rules shape this design.
+
+8
+00:00:23,550 --> 00:00:27,425
+Prevent overselling and double charges with C-P behavior.
+
+9
+00:00:27,675 --> 00:00:31,400
+Show shoppers their new order immediately with Read-Your-Writes.
+
+10
+00:00:31,650 --> 00:00:34,928
+Isolate email or analytics outages from checkout,
+
+11
+00:00:34,928 --> 00:00:38,875
+and block bots at 10 attempts per minute across 6 gateways.
+
+12
+00:00:39,775 --> 00:00:44,446
+Protect the front door across all 6 Envoy gateways with a shared Redis
+
+13
+00:00:44,446 --> 00:00:48,850
+Lua Sliding Window Counter at 10 requests per minute per user I-D.
+
+14
+00:00:49,100 --> 00:00:51,594
+Atomic execution prevents race leaks,
+
+15
+00:00:51,594 --> 00:00:55,100
+and failing closed blocks automated checkout floods.
+
+16
+00:00:56,000 --> 00:01:01,303
+Clients attach a generated Idempotency-Key and retry 502,
+
+17
+00:01:01,303 --> 00:01:05,025
+503, 504, or timeouts using Full Jitter.
+
+18
+00:01:05,275 --> 00:01:09,531
+The server stores the key alongside orders in PostgreSQL,
+
+19
+00:01:09,531 --> 00:01:11,771
+replaying cached 201 receipts,
+
+20
+00:01:11,771 --> 00:01:16,550
+returning 409 on double-clicks, and rejecting mismatched bodies.
+
+21
+00:01:17,450 --> 00:01:20,712
+Use PostgreSQL semi-synchronous replication
+
+22
+00:01:20,712 --> 00:01:24,125
+to one standby in a second availability zone.
+
+23
+00:01:24,375 --> 00:01:27,969
+Paid orders survive a primary crash with zero data loss
+
+24
+00:01:27,969 --> 00:01:31,367
+and only about 1 millisecond of synchronous latency,
+
+25
+00:01:31,367 --> 00:01:33,850
+avoiding slow cross-ocean round trips.
+
+26
+00:01:34,750 --> 00:01:38,676
+When the shopper reloads the orders page right after checkout,
+
+27
+00:01:38,676 --> 00:01:40,575
+return the commit L-S-N token.
+
+28
+00:01:40,825 --> 00:01:44,617
+Routing that read to the leader or a caught-up replica guarantees
+
+29
+00:01:44,617 --> 00:01:48,175
+Read-Your-Writes without pushing every read onto the primary.
+
+30
+00:01:49,075 --> 00:01:53,325
+Keep Warehouse, Email, and Analytics off the synchronous checkout path.
+
+31
+00:01:53,575 --> 00:01:58,605
+Publish to a Kafka topic named orders-placed with 12 partitions keyed by
+
+32
+00:01:58,605 --> 00:02:03,775
+order I-D so downstream outages never slow down or fail customer checkout.
+
+33
+00:02:04,675 --> 00:02:08,030
+Consumers commit offsets manually and record every
+
+34
+00:02:08,030 --> 00:02:11,250
+event in a processed-events deduplication table.
+
+35
+00:02:11,500 --> 00:02:14,679
+Even when Kafka redelivers a message after a crash,
+
+36
+00:02:14,679 --> 00:02:18,419
+Warehouse guarantees it never ships two boxes for one order,
+
+37
+00:02:18,419 --> 00:02:20,850
+achieving effectively-once fulfillment.
+
+38
+00:02:21,750 --> 00:02:26,075
+Putting Chapters 8 through 13 together gives one clean pipeline.
+
+39
+00:02:26,325 --> 00:02:30,536
+Mobile and web apps hit 6 Envoy gateways backed by Redis Lua,
+
+40
+00:02:30,536 --> 00:02:33,919
+flow into Order Service and semi-sync PostgreSQL,
+
+41
+00:02:33,919 --> 00:02:36,750
+and fan out asynchronously through Kafka.
+
+42
+00:02:37,650 --> 00:02:39,974
+Inside one PostgreSQL transaction,
+
+43
+00:02:39,974 --> 00:02:45,100
+first claim the idempotency key in-progress to block concurrent duplicates.
+
+44
+00:02:45,350 --> 00:02:49,725
+Second, decrement stock only where stock count meets the order quantity.
+
+45
+00:02:49,975 --> 00:02:54,825
+Third, insert the confirmed order and save the cached 201 response.
+
+46
+00:02:55,725 --> 00:02:58,385
+Notice one subtle gap left in this flow:
+
+47
+00:02:58,385 --> 00:03:02,775
+publishing to Kafka happens separately from PostgreSQL committing.
+
+48
+00:03:03,025 --> 00:03:06,688
+Chapter 14 closes that gap by writing the order-placed
+
+49
+00:03:06,688 --> 00:03:10,825
+event into an outbox table inside the exact same transaction.
+
+50
+00:03:11,725 --> 00:03:15,650
+You have finished Track 2: Distributed data and communication!
+
+51
+00:03:15,900 --> 00:03:20,878
+Next, Track 3, starting with Chapter 14, solves multi-service transactions,
+
+52
+00:03:20,878 --> 00:03:23,599
+the transactional outbox, Raft consensus,
+
+53
+00:03:23,599 --> 00:03:27,250
+and distributed locks, beginning with Two-Phase Commit.

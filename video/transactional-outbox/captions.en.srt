@@ -1,0 +1,203 @@
+1
+00:00:00,300 --> 00:00:02,254
+In a BookShelf checkout saga,
+
+2
+00:00:02,254 --> 00:00:05,488
+the Orders service inserts a row into PostgreSQL
+
+3
+00:00:05,488 --> 00:00:08,925
+and then publishes an order created event to Kafka.
+
+4
+00:00:09,175 --> 00:00:13,700
+Those are two separate networked systems, creating a classic dual write.
+
+5
+00:00:14,600 --> 00:00:16,800
+Either order breaks on crashes.
+
+6
+00:00:17,050 --> 00:00:21,165
+Database first means PostgreSQL commits order 8842,
+
+7
+00:00:21,165 --> 00:00:24,150
+then a crash drops the Kafka publish.
+
+8
+00:00:24,400 --> 00:00:27,693
+Kafka first means Kafka accepts order created,
+
+9
+00:00:27,693 --> 00:00:31,200
+then PostgreSQL rolls back on a constraint error.
+
+10
+00:00:32,100 --> 00:00:36,100
+The transactional outbox removes dual writes without 2-P-C.
+
+11
+00:00:36,350 --> 00:00:40,530
+Write both the business state change and an outgoing event record
+
+12
+00:00:40,530 --> 00:00:44,389
+to an outbox events table inside one local ACID transaction,
+
+13
+00:00:44,389 --> 00:00:46,575
+then let a separate relay publish.
+
+14
+00:00:47,475 --> 00:00:49,650
+Trace the full outbox pipeline.
+
+15
+00:00:49,900 --> 00:00:55,400
+Orders Service commits orders and outbox events atomically to PostgreSQL.
+
+16
+00:00:55,650 --> 00:01:01,234
+Debezium C-D-C tails the Write-Ahead Log, publishes to the order events Kafka topic,
+
+17
+00:01:01,234 --> 00:01:04,625
+and the Inventory consumer tracks processed events.
+
+18
+00:01:05,525 --> 00:01:08,525
+Two relay options forward committed rows.
+
+19
+00:01:08,775 --> 00:01:15,500
+A polling publisher runs S-Q-L every 100 to 500 milliseconds, adding database load.
+
+20
+00:01:15,750 --> 00:01:18,928
+Transaction log tailing with Debezium reads the
+
+21
+00:01:18,928 --> 00:01:22,850
+Write-Ahead Log in tens of milliseconds with minimal load.
+
+22
+00:01:23,750 --> 00:01:27,575
+You might think the outbox delivers every message exactly once.
+
+23
+00:01:27,825 --> 00:01:31,250
+Actually, it guarantees at-least-once publication.
+
+24
+00:01:31,500 --> 00:01:36,622
+If the relay publishes event 901 and crashes before saving its offset,
+
+25
+00:01:36,622 --> 00:01:40,500
+it replays that event, so consumers must deduplicate.
+
+26
+00:01:41,400 --> 00:01:45,896
+Step 1 defines an outbox events table with a U-U-I-D primary key,
+
+27
+00:01:45,896 --> 00:01:49,700
+aggregate type, aggregate I-D, event type, and payload.
+
+28
+00:01:49,950 --> 00:01:53,537
+Inserting order 8842 and its event in one commit
+
+29
+00:01:53,537 --> 00:01:56,825
+keeps all order events partitioned together.
+
+30
+00:01:57,725 --> 00:02:01,291
+Step 2 configures Debezium's PostgreSQL connector
+
+31
+00:02:01,291 --> 00:02:04,275
+with the built-in Event Router transform.
+
+32
+00:02:04,525 --> 00:02:07,702
+It reads committed inserts from the Write-Ahead Log,
+
+33
+00:02:07,702 --> 00:02:12,100
+routes them by aggregate type, and keys each Kafka message by order I-D.
+
+34
+00:02:13,000 --> 00:02:16,525
+Step 3 makes the Inventory consumer idempotent.
+
+35
+00:02:16,775 --> 00:02:20,758
+It inserts the event I-D into processed events using conflict
+
+36
+00:02:20,758 --> 00:02:25,395
+handling inside the same local transaction that decrements stock count,
+
+37
+00:02:25,395 --> 00:02:28,725
+so crashes never drop or double-apply reservations.
+
+38
+00:02:29,625 --> 00:02:31,975
+Avoid two common outbox traps.
+
+39
+00:02:32,225 --> 00:02:35,762
+Never call Kafka inside an open database transaction,
+
+40
+00:02:35,762 --> 00:02:39,900
+because a 5-second stall holds locks and exhausts connections.
+
+41
+00:02:40,150 --> 00:02:45,475
+And clean up outbox events with same-transaction deletes or daily partition drops.
+
+42
+00:02:46,375 --> 00:02:49,873
+Also monitor replication slot lag and disk space,
+
+43
+00:02:49,873 --> 00:02:53,727
+because a stopped Debezium connector forces PostgreSQL
+
+44
+00:02:53,727 --> 00:02:57,225
+to retain Write-Ahead Log files until disk fills.
+
+45
+00:02:57,475 --> 00:03:00,375
+Never skip processed events deduplication,
+
+46
+00:03:00,375 --> 00:03:03,275
+or relay restarts cause double deductions.
+
+47
+00:03:04,175 --> 00:03:06,896
+You now know how the transactional outbox
+
+48
+00:03:06,896 --> 00:03:10,215
+eliminates dual writes using one ACID transaction,
+
+49
+00:03:10,215 --> 00:03:13,600
+a polling or C-D-C relay, and idempotent consumers.
+
+50
+00:03:13,850 --> 00:03:17,419
+Next, lesson 14.4 explores consensus and Raft
+
+51
+00:03:17,419 --> 00:03:21,225
+for electing leaders across unreliable networks.

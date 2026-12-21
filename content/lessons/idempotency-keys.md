@@ -6,6 +6,8 @@ kind: task
 summary: "Make non-idempotent HTTP POST checkouts safely retryable with client-generated Idempotency-Key headers and stored responses."
 goal: "Design and implement an idempotency-key store that deduplicates retried POST requests and handles in-flight races and payload mismatches."
 requires: [retries-and-jitter]
+youtube: wN9ddvad8QA
+youtubeLength: "3:02"
 aliases: []
 tags: [idempotency, api-design, retries, payments, reliability]
 related: [rest-and-http, timeouts-and-network-uncertainty, retries-and-jitter, workshop-reliable-checkout]

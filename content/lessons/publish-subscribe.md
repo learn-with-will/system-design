@@ -6,6 +6,8 @@ kind: concept
 summary: "Broadcast domain events to named topics so multiple downstream services subscribe, scale, and evolve without coupling to the publisher."
 goal: "Design decoupled publish-subscribe event flows, name immutable domain events clearly, and decide when synchronous calls still fit better."
 requires: [queues-and-event-logs]
+youtube: nUXFG-A0eCM
+youtubeLength: "3:23"
 aliases: [publish-subscribe-pattern]
 tags: [pub-sub, event-driven, messaging, decoupling, architecture]
 related: [queues-and-event-logs, partitioned-logs, transactional-outbox]

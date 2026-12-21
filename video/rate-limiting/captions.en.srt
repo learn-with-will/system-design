@@ -1,0 +1,179 @@
+1
+00:00:00,300 --> 00:00:05,247
+A bot scrapes all 500,000 BookShelf book pages at 3,000 requests per
+
+2
+00:00:05,247 --> 00:00:10,775
+second while another script tries 10,000 passwords per minute against login.
+
+3
+00:00:11,025 --> 00:00:16,250
+Without a front-door cap, database pools dry up and real customers cannot buy books.
+
+4
+00:00:17,150 --> 00:00:21,550
+Rate limiting caps requests a client may send within a time window.
+
+5
+00:00:21,800 --> 00:00:25,801
+Sending 100 requests in one second against a 60
+
+6
+00:00:25,801 --> 00:00:29,973
+requests per minute limit lets 1 through 60 pass,
+
+7
+00:00:29,973 --> 00:00:34,400
+while 61 through 100 get HTTP 429 Too Many Requests.
+
+8
+00:00:35,300 --> 00:00:37,525
+A rate limiter does four jobs.
+
+9
+00:00:37,775 --> 00:00:41,658
+First, it protects backend capacity so runaway scripts
+
+10
+00:00:41,658 --> 00:00:45,325
+or surges never saturate C-P-Us and database pools.
+
+11
+00:00:45,575 --> 00:00:51,325
+Second, it slows down login credential stuffing, review spam, and catalog scrapers.
+
+12
+00:00:52,225 --> 00:00:54,843
+Third, fair sharing keeps one noisy neighbor
+
+13
+00:00:54,843 --> 00:00:57,700
+partner client from slowing every other partner.
+
+14
+00:00:57,950 --> 00:01:00,219
+Fourth, it enforces product tiers,
+
+15
+00:01:00,219 --> 00:01:03,622
+giving BookShelf's free publisher A-P-I 60 requests
+
+16
+00:01:03,622 --> 00:01:07,225
+per minute and its Pro tier 6,000 requests per minute.
+
+17
+00:01:08,125 --> 00:01:12,080
+Return standard HTTP 429 with clear headers so
+
+18
+00:01:12,080 --> 00:01:15,950
+well-behaved clients pause and retry cleanly.
+
+19
+00:01:16,200 --> 00:01:20,458
+Retry-After from RFC 9110 gives wait seconds, like 30,
+
+20
+00:01:20,458 --> 00:01:26,450
+while X Rate Limit headers expose the 60 quota, 0 remaining, and reset time.
+
+21
+00:01:27,350 --> 00:01:31,820
+User ID or A-P-I key fits authenticated endpoints and tiers,
+
+22
+00:01:31,820 --> 00:01:34,725
+though it misses unauthenticated login.
+
+23
+00:01:34,975 --> 00:01:40,128
+Client IP address covers unauthenticated login and anonymous scrapers,
+
+24
+00:01:40,128 --> 00:01:45,650
+but shared office, university, or carrier NAT addresses complicate IP caps.
+
+25
+00:01:46,550 --> 00:01:52,025
+Use a route or global cap on expensive endpoints such as PDF export and search.
+
+26
+00:01:52,275 --> 00:01:57,600
+Always pair it with a per-user cap too, so one user cannot hog the entire route.
+
+27
+00:01:58,500 --> 00:02:02,825
+You might think rate limiting strictly by client IP works everywhere.
+
+28
+00:02:03,075 --> 00:02:05,994
+Actually, hundreds of campus students or
+
+29
+00:02:05,994 --> 00:02:09,496
+mobile shoppers share one public IP through NAT,
+
+30
+00:02:09,496 --> 00:02:12,560
+so prefer user ID or A-P-I key and reserve
+
+31
+00:02:12,560 --> 00:02:15,625
+loose IP limits for unauthenticated abuse.
+
+32
+00:02:16,525 --> 00:02:18,575
+Avoid three common mistakes.
+
+33
+00:02:18,825 --> 00:02:25,075
+First, never return HTTP 500 or 403 when a client exceeds quota.
+
+34
+00:02:25,325 --> 00:02:28,931
+Always return 429 Too Many Requests so monitors
+
+35
+00:02:28,931 --> 00:02:33,150
+distinguish throttling from outages or banned accounts.
+
+36
+00:02:34,050 --> 00:02:38,875
+Second, never let the rate limiter add 50 milliseconds to every request.
+
+37
+00:02:39,125 --> 00:02:42,049
+Because it sits on the hot path of every call,
+
+38
+00:02:42,049 --> 00:02:45,100
+it must decide in roughly 1 millisecond or less.
+
+39
+00:02:46,000 --> 00:02:50,575
+Third, never forget tighter limits on expensive or sensitive endpoints.
+
+40
+00:02:50,825 --> 00:02:54,988
+Allowing 600 requests per minute on reading book 42 is fine,
+
+41
+00:02:54,988 --> 00:03:00,400
+while allowing 600 per minute on posting to login invites brute-force attacks.
+
+42
+00:03:01,300 --> 00:03:06,671
+Now you know what rate limiting protects: capacity, abuse prevention,
+
+43
+00:03:06,671 --> 00:03:10,875
+fairness, and A-P-I tiers with HTTP 429 and safe keys.
+
+44
+00:03:11,125 --> 00:03:15,094
+Next, lesson 12.2 compares the five classic algorithms
+
+45
+00:03:15,094 --> 00:03:18,475
+that count requests and handle traffic bursts.

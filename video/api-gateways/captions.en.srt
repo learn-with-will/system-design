@@ -1,0 +1,199 @@
+1
+00:00:00,300 --> 00:00:03,814
+As BookShelf splits into Catalog, Checkout, Reviews,
+
+2
+00:00:03,814 --> 00:00:07,800
+and Shipping, exposing every service directly causes chaos.
+
+3
+00:00:08,050 --> 00:00:12,318
+Clients track dozens of hostnames that break on refactors,
+
+4
+00:00:12,318 --> 00:00:18,500
+and every team duplicates J-W-T auth, rate limiting, CORS, and TLS across languages.
+
+5
+00:00:19,400 --> 00:00:24,929
+An A-P-I gateway is a specialized Layer 7 reverse proxy like Envoy,
+
+6
+00:00:24,929 --> 00:00:27,900
+Kong, AWS A-P-I Gateway, or Traefik.
+
+7
+00:00:28,150 --> 00:00:31,334
+It gives clients one public front door and handles
+
+8
+00:00:31,334 --> 00:00:34,900
+cross-cutting concerns once instead of duplicating them.
+
+9
+00:00:35,800 --> 00:00:38,625
+Gateways handle 5 cross-cutting jobs.
+
+10
+00:00:38,875 --> 00:00:43,701
+First, path routing maps public URLs like orders to internal clusters,
+
+11
+00:00:43,701 --> 00:00:45,425
+hiding backend refactors.
+
+12
+00:00:45,675 --> 00:00:51,850
+Second, perimeter auth validates J-W-T signatures or A-P-I keys once at the edge.
+
+13
+00:00:52,750 --> 00:00:55,970
+Third, the gateway runs your distributed Redis
+
+14
+00:00:55,970 --> 00:00:59,050
+rate limiter from lesson 12.3 across routes.
+
+15
+00:00:59,300 --> 00:01:05,425
+Fourth, it translates public REST JSON into fast internal G-RPC and Protobuf.
+
+16
+00:01:05,675 --> 00:01:09,975
+Fifth, it aggregates multiple internal calls into one payload.
+
+17
+00:01:10,875 --> 00:01:14,275
+Watch a BookShelf checkout call enter the Envoy gateway.
+
+18
+00:01:14,525 --> 00:01:19,775
+The web app sends JSON and a Bearer J-W-T over HTTPS.
+
+19
+00:01:20,025 --> 00:01:25,052
+Envoy verifies the J-W-T and checks Redis rate limits,
+
+20
+00:01:25,052 --> 00:01:29,800
+rejecting invalid tokens with 401 or bots with 429.
+
+21
+00:01:30,700 --> 00:01:35,550
+Valid requests pass inward as compact G-RPC over HTTP 2.
+
+22
+00:01:35,800 --> 00:01:41,550
+Order Service calls Inventory Service over private networks to reserve stock,
+
+23
+00:01:41,550 --> 00:01:47,450
+then Envoy translates the Protobuf response back into a 201 Created JSON reply.
+
+24
+00:01:48,350 --> 00:01:51,497
+An Envoy route file declares prefix matching,
+
+25
+00:01:51,497 --> 00:01:54,643
+the target order cluster, a 3-second timeout,
+
+26
+00:01:54,643 --> 00:01:56,951
+2 retries on 5-X-X server errors,
+
+27
+00:01:56,951 --> 00:02:02,125
+and J-W-T verification in one place without touching backend service code.
+
+28
+00:02:03,025 --> 00:02:06,673
+One shared gateway becomes a team bottleneck when mobile
+
+29
+00:02:06,673 --> 00:02:10,125
+wants compact payloads and desktop wants rich tables.
+
+30
+00:02:10,375 --> 00:02:13,899
+The Backend for Frontend pattern deploys separate
+
+31
+00:02:13,899 --> 00:02:17,352
+Web and Mobile B-F-F gateways behind shared TLS,
+
+32
+00:02:17,352 --> 00:02:19,150
+W-A-F, and coarse limits.
+
+33
+00:02:20,050 --> 00:02:22,558
+You might think putting pricing, discounts,
+
+34
+00:02:22,558 --> 00:02:26,700
+and order workflows inside the gateway saves deploying another service.
+
+35
+00:02:26,950 --> 00:02:32,225
+Actually, that creates an untestable monolithic bottleneck every team fights over.
+
+36
+00:02:32,475 --> 00:02:35,950
+Stick to routing, auth, rate limiting, and telemetry.
+
+37
+00:02:36,850 --> 00:02:38,650
+Avoid three mistakes.
+
+38
+00:02:38,900 --> 00:02:41,510
+First, keep discounts, inventory checks,
+
+39
+00:02:41,510 --> 00:02:45,750
+and checkout workflows inside domain services, never the gateway.
+
+40
+00:02:46,000 --> 00:02:49,225
+Second, never deploy one un-replicated gateway;
+
+41
+00:02:49,225 --> 00:02:52,725
+run statelessly across multiple availability zones.
+
+42
+00:02:53,625 --> 00:02:57,532
+Third, never let gateway rules retry non-idempotent
+
+43
+00:02:57,532 --> 00:03:00,750
+POST order calls blindly on a 504 timeout.
+
+44
+00:03:01,000 --> 00:03:02,777
+Without idempotency keys,
+
+45
+00:03:02,777 --> 00:03:07,325
+automatic retries cause double charges, which Chapter 13 solves.
+
+46
+00:03:08,225 --> 00:03:10,275
+You have finished Chapter 12.
+
+47
+00:03:10,525 --> 00:03:13,318
+Next, Chapter 13 tackles what happens when
+
+48
+00:03:13,318 --> 00:03:16,310
+networks drop responses mid-flight: timeouts,
+
+49
+00:03:16,310 --> 00:03:19,235
+retries with exponential backoff and jitter,
+
+50
+00:03:19,235 --> 00:03:23,225
+idempotency keys, and a hands-on Reliable Checkout Workshop.

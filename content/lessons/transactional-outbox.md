@@ -6,6 +6,8 @@ kind: task
 summary: "Eliminate the dual-write problem by writing domain rows and outbox events in one local transaction, then relaying them with CDC."
 goal: "Implement the transactional outbox table and a Debezium CDC relay to publish reliable domain events without dual writes."
 requires: [saga-pattern, delivery-semantics]
+youtube: FcZ6X6JlZvU
+youtubeLength: "3:21"
 aliases: [transactional-outbox-pattern]
 tags: [outbox, cdc, debezium, kafka, distributed-transactions]
 related: [publish-subscribe, idempotency-keys]

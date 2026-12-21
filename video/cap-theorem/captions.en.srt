@@ -1,0 +1,203 @@
+1
+00:00:00,300 --> 00:00:03,548
+Conjectured by Eric Brewer in 2000 and proved
+
+2
+00:00:03,548 --> 00:00:06,434
+by Seth Gilbert and Nancy Lynch in 2002,
+
+3
+00:00:06,434 --> 00:00:11,775
+the CAP theorem is the most cited and misunderstood rule in system design.
+
+4
+00:00:12,025 --> 00:00:15,197
+When a network partition splits your cluster in two,
+
+5
+00:00:15,197 --> 00:00:18,125
+choose between linearizability and availability.
+
+6
+00:00:19,025 --> 00:00:22,325
+Every word in the proof has a narrow, formal meaning.
+
+7
+00:00:22,575 --> 00:00:26,223
+Consistency means linearizability from lesson 10.1:
+
+8
+00:00:26,223 --> 00:00:30,800
+every read receives the most recent completed write or an error.
+
+9
+00:00:31,050 --> 00:00:33,650
+It does not mean ACID data constraints.
+
+10
+00:00:34,550 --> 00:00:38,029
+Availability means every non-failing node must return
+
+11
+00:00:38,029 --> 00:00:41,377
+a non-error response for every request it receives,
+
+12
+00:00:41,377 --> 00:00:43,675
+even when cut off from other nodes.
+
+13
+00:00:43,925 --> 00:00:49,975
+Returning 503 Service Unavailable or timing out violates CAP availability.
+
+14
+00:00:50,875 --> 00:00:55,016
+Partition tolerance means the cluster keeps operating even when
+
+15
+00:00:55,016 --> 00:00:59,025
+the network drops or delays arbitrary messages between nodes.
+
+16
+00:00:59,275 --> 00:01:02,850
+Real distributed networks cannot opt out of partitions.
+
+17
+00:01:03,750 --> 00:01:07,502
+Suppose BookShelf runs nodes in U-S East and E-U West,
+
+18
+00:01:07,502 --> 00:01:09,725
+and a fiber cut severs the link.
+
+19
+00:01:09,975 --> 00:01:12,372
+A U-S shopper buys the last copy,
+
+20
+00:01:12,372 --> 00:01:16,150
+updating stock from 1 to 0, while sync packets drop.
+
+21
+00:01:17,050 --> 00:01:22,700
+The E-U West node is still alive and healthy, yet completely isolated from U-S East.
+
+22
+00:01:22,950 --> 00:01:26,613
+When a London reader immediately asks for the stock count,
+
+23
+00:01:26,613 --> 00:01:28,950
+E-U West faces an inescapable choice.
+
+24
+00:01:29,850 --> 00:01:34,530
+To choose C-P, E-U West refuses with 503 Service Unavailable,
+
+25
+00:01:34,530 --> 00:01:38,750
+keeping linearizability while sacrificing availability.
+
+26
+00:01:39,000 --> 00:01:42,859
+To choose A-P, it returns 200 OK with local stock 1,
+
+27
+00:01:42,859 --> 00:01:46,050
+staying available while serving stale data.
+
+28
+00:01:46,950 --> 00:01:51,850
+You might think CAP means pick any 2 of 3: C-A, C-P, or A-P.
+
+29
+00:01:52,100 --> 00:01:56,150
+Actually, cables get cut, switches reboot, and servers freeze.
+
+30
+00:01:56,400 --> 00:01:58,755
+As Eric Brewer clarified in 2012,
+
+31
+00:01:58,755 --> 00:02:03,250
+C-A is not a meaningful runtime choice for a networked cluster.
+
+32
+00:02:04,150 --> 00:02:07,625
+CAP does not apply 100 percent of the time.
+
+33
+00:02:07,875 --> 00:02:10,750
+It only forces a trade-off while partitioned.
+
+34
+00:02:11,000 --> 00:02:14,407
+When there is no partition and the network is healthy,
+
+35
+00:02:14,407 --> 00:02:17,750
+a system can offer both consistency and availability.
+
+36
+00:02:18,650 --> 00:02:21,400
+A whole company does not pick one letter.
+
+37
+00:02:21,650 --> 00:02:25,639
+On BookShelf, checkout and inventory use C-P and fail closed,
+
+38
+00:02:25,639 --> 00:02:29,825
+while reviews and catalog use A-P and serve slightly stale data.
+
+39
+00:02:30,725 --> 00:02:34,538
+Notice also that CAP treats availability as binary,
+
+40
+00:02:34,538 --> 00:02:38,575
+requiring 100 percent of non-failing nodes to respond.
+
+41
+00:02:38,825 --> 00:02:42,775
+Real engineering manages continuous SLOs like
+
+42
+00:02:42,775 --> 00:02:46,550
+99.95 percent alongside graceful fallbacks.
+
+43
+00:02:47,450 --> 00:02:49,450
+Avoid these common mistakes.
+
+44
+00:02:49,700 --> 00:02:52,219
+Never call a distributed database C-A,
+
+45
+00:02:52,219 --> 00:02:55,400
+because networked clusters eventually partition.
+
+46
+00:02:55,650 --> 00:02:59,650
+Never conflate CAP consistency with ACID consistency,
+
+47
+00:02:59,650 --> 00:03:03,725
+and never use CAP to explain everyday healthy latency.
+
+48
+00:03:04,625 --> 00:03:08,214
+CAP explains rare network splits: during a partition,
+
+49
+00:03:08,214 --> 00:03:13,225
+choose linearizability or availability, while healthy networks allow both.
+
+50
+00:03:13,475 --> 00:03:18,477
+Next, lesson 10.4 introduces P-A-C-E-L-C to capture the trade-off you
+
+51
+00:03:18,477 --> 00:03:23,625
+pay on every single request even when the network is perfectly healthy.

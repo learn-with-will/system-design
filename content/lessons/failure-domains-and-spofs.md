@@ -6,6 +6,8 @@ kind: concept
 summary: "Contain blast radius with nested failure domains, cell-based isolation, and redundant architecture that removes single points of failure."
 goal: "Map hardware, zone, region, and software failure domains and eliminate single points of failure across a distributed architecture."
 requires: [distributed-locks-and-leases]
+youtube: iXdk5Q5eR1A
+youtubeLength: "3:23"
 aliases: [partial-failure-and-blast-radius, failure-domains-and-blast-radius, single-points-of-failure]
 tags: [resilience, failure-domains, blast-radius, spof, high-availability]
 related: [availability-and-slos, circuit-breakers, disaster-recovery, reverse-proxies-and-health-checks]

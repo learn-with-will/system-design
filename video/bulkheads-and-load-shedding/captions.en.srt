@@ -1,0 +1,211 @@
+1
+00:00:00,300 --> 00:00:02,772
+A ship divides its hull into watertight
+
+2
+00:00:02,772 --> 00:00:05,625
+bulkheads so one leak never sinks the vessel.
+
+3
+00:00:05,875 --> 00:00:10,529
+Without bulkheads, slow review searches eat all 50 database connections,
+
+4
+00:00:10,529 --> 00:00:14,925
+starving Place Order while the Orders database sits completely idle.
+
+5
+00:00:15,825 --> 00:00:20,313
+BookShelf divides its 60 server slots into separate bulkheads:
+
+6
+00:00:20,313 --> 00:00:25,525
+40 for Tier 1 Checkout, 15 for Tier 2 Reviews, and 5 for internal Admin.
+
+7
+00:00:25,775 --> 00:00:31,000
+When the Reviews database stalls, its 15 slots fill up while Checkout stays fast.
+
+8
+00:00:31,900 --> 00:00:34,200
+Apply bulkheads at three levels.
+
+9
+00:00:34,450 --> 00:00:37,192
+In-process semaphores cap concurrent calls
+
+10
+00:00:37,192 --> 00:00:40,000
+in async runtimes like Node, Go, and Netty.
+
+11
+00:00:40,250 --> 00:00:44,400
+Dedicated thread or connection pools isolate blocking I-O.
+
+12
+00:00:44,650 --> 00:00:47,881
+Process or cell bulkheads separate containers,
+
+13
+00:00:47,881 --> 00:00:50,550
+autoscaling, and databases completely.
+
+14
+00:00:51,450 --> 00:00:57,275
+In Resilience4j, Checkout gets 40 concurrent calls with a 100-millisecond wait.
+
+15
+00:00:57,525 --> 00:01:01,425
+Reviews gets 15 concurrent calls with zero wait time.
+
+16
+00:01:01,675 --> 00:01:03,922
+Once 15 review calls are in flight,
+
+17
+00:01:03,922 --> 00:01:07,775
+the 16th fails straight into a fallback instead of queueing.
+
+18
+00:01:08,675 --> 00:01:13,675
+What if Checkout receives 3 times its capacity during a celebrity book drop?
+
+19
+00:01:13,925 --> 00:01:18,699
+Queues stretch to seconds, garbage collection burns 100 percent CPU,
+
+20
+00:01:18,699 --> 00:01:20,875
+and clients time out and retry.
+
+21
+00:01:21,125 --> 00:01:25,025
+Useful completed requests, or goodput, collapse to zero.
+
+22
+00:01:25,925 --> 00:01:27,920
+When demand exceeds capacity,
+
+23
+00:01:27,920 --> 00:01:31,360
+load shedding intentionally rejects lower-priority
+
+24
+00:01:31,360 --> 00:01:35,350
+requests cheaply at the edge with 503 Service Unavailable.
+
+25
+00:01:35,600 --> 00:01:38,722
+Dropping excess work keeps latency low and preserves
+
+26
+00:01:38,722 --> 00:01:42,025
+peak goodput for the high-priority requests you accept.
+
+27
+00:01:42,925 --> 00:01:46,525
+Google's S-R-E Book tags every request by priority.
+
+28
+00:01:46,775 --> 00:01:50,082
+Drop Sheddable analytics and recommendations first,
+
+29
+00:01:50,082 --> 00:01:53,000
+then Sheddable Plus reviews and autocomplete.
+
+30
+00:01:53,250 --> 00:01:56,175
+Keep Critical catalog and cart running,
+
+31
+00:01:56,175 --> 00:02:00,825
+and protect Critical Plus checkout above 99.9 percent success.
+
+32
+00:02:01,725 --> 00:02:05,091
+If a request has a 500-millisecond timeout and
+
+33
+00:02:05,091 --> 00:02:08,603
+already waited 550 milliseconds in a FIFO queue,
+
+34
+00:02:08,603 --> 00:02:10,725
+processing it is wasted work.
+
+35
+00:02:10,975 --> 00:02:13,817
+CoDel and LIFO queues serve fresh requests,
+
+36
+00:02:13,817 --> 00:02:18,575
+while graceful degradation drops costly features for static bestsellers.
+
+37
+00:02:19,475 --> 00:02:22,763
+Rate limiting triggers on per-client quotas,
+
+38
+00:02:22,763 --> 00:02:26,500
+returns 429 Too Many Requests, and prevents abuse.
+
+39
+00:02:26,750 --> 00:02:31,419
+Load shedding triggers on the server's own CPU, queue depth,
+
+40
+00:02:31,419 --> 00:02:36,400
+or p99 latency, returning 503 with Retry-After to stop collapse.
+
+41
+00:02:37,300 --> 00:02:41,775
+You might think strict per-user rate limits remove the need for load shedding.
+
+42
+00:02:42,025 --> 00:02:45,652
+Actually, 10,000 legitimate shoppers making 1 allowed
+
+43
+00:02:45,652 --> 00:02:49,484
+request per second still hit 10,000 requests per second,
+
+44
+00:02:49,484 --> 00:02:54,000
+overwhelming a 6,000-request backend without tripping user limits.
+
+45
+00:02:54,900 --> 00:02:58,534
+Never return 503 to health check or metrics probes,
+
+46
+00:02:58,534 --> 00:03:03,450
+or the load balancer ejects overloaded nodes and collapses the fleet.
+
+47
+00:03:03,700 --> 00:03:06,845
+Cap queues well below 100,000 requests,
+
+48
+00:03:06,845 --> 00:03:11,442
+avoid oversubscribing four 40-call bulkheads on 60 slots,
+
+49
+00:03:11,442 --> 00:03:13,700
+and back off on 503 retries.
+
+50
+00:03:14,600 --> 00:03:18,196
+You now know how bulkheads isolate pools and priority load
+
+51
+00:03:18,196 --> 00:03:22,350
+shedding with bounded queues preserves critical paths under spikes.
+
+52
+00:03:22,600 --> 00:03:26,218
+Next, lesson 15.4 prepares for catastrophic
+
+53
+00:03:26,218 --> 00:03:30,425
+outages using disaster recovery, R-T-O, and R-P-O.

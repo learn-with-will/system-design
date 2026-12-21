@@ -1,0 +1,227 @@
+1
+00:00:00,300 --> 00:00:04,254
+Suppose BookShelf Checkout calls Inventory, Email, Fraud,
+
+2
+00:00:04,254 --> 00:00:08,000
+and Analytics directly over H-T-T-P on every purchase.
+
+3
+00:00:08,250 --> 00:00:10,675
+If Email hangs, Checkout stalls.
+
+4
+00:00:10,925 --> 00:00:15,113
+Worse, adding a Loyalty Points service means editing Checkout code,
+
+5
+00:00:15,113 --> 00:00:17,550
+and latency sums every downstream call.
+
+6
+00:00:18,450 --> 00:00:20,750
+Publish-subscribe breaks that chain.
+
+7
+00:00:21,000 --> 00:00:25,500
+Order Service publishes an order placed event once to a named topic,
+
+8
+00:00:25,500 --> 00:00:29,669
+and the broker fans out copies to every independent subscriber:
+
+9
+00:00:29,669 --> 00:00:32,250
+Warehouse, Email, Fraud, and Analytics.
+
+10
+00:00:33,150 --> 00:00:35,925
+Pub-sub gives zero publisher coupling.
+
+11
+00:00:36,175 --> 00:00:40,171
+When BookShelf launches a Loyalty Points service six months later,
+
+12
+00:00:40,171 --> 00:00:43,925
+that new service simply subscribes to the orders placed topic.
+
+13
+00:00:44,175 --> 00:00:46,750
+Zero lines change in Order Service.
+
+14
+00:00:47,650 --> 00:00:50,200
+Pub-sub also isolates failures.
+
+15
+00:00:50,450 --> 00:00:53,453
+If the Email service goes down for twenty minutes,
+
+16
+00:00:53,453 --> 00:00:56,275
+Checkout keeps completing orders at full speed.
+
+17
+00:00:56,525 --> 00:00:59,500
+Undelivered events wait safely in the broker
+
+18
+00:00:59,500 --> 00:01:02,475
+until Email recovers and drains its backlog.
+
+19
+00:01:03,375 --> 00:01:06,250
+Brokers support two flexible routing modes.
+
+20
+00:01:06,500 --> 00:01:10,226
+Topic-based routing matches wildcards such as E-U orders,
+
+21
+00:01:10,226 --> 00:01:13,690
+while content-based filtering lets subscribers listen
+
+22
+00:01:13,690 --> 00:01:17,350
+only for events where total cents is above ten thousand.
+
+23
+00:01:18,250 --> 00:01:21,885
+Name domain events in the past tense, such as order placed,
+
+24
+00:01:21,885 --> 00:01:24,350
+payment captured, or book price changed.
+
+25
+00:01:24,600 --> 00:01:28,142
+An event records an immutable fact that already happened,
+
+26
+00:01:28,142 --> 00:01:31,000
+not a command telling another team what to do.
+
+27
+00:01:31,900 --> 00:01:35,339
+A clean payload pairs metadata with order details:
+
+28
+00:01:35,339 --> 00:01:39,947
+a unique event ID, the event type order placed, schema version one,
+
+29
+00:01:39,947 --> 00:01:43,111
+a timestamp, and the payload holding order ID,
+
+30
+00:01:43,111 --> 00:01:46,825
+user ID, total cents, and book forty-two quantity two.
+
+31
+00:01:47,725 --> 00:01:52,550
+That unique event ID lets consumers deduplicate retries later.
+
+32
+00:01:52,800 --> 00:01:55,634
+A Schema Registry using Avro, Protobuf,
+
+33
+00:01:55,634 --> 00:01:59,775
+or JSON Schema enforces versioned contracts so publishers
+
+34
+00:01:59,775 --> 00:02:04,425
+never silently break downstream subscribers by renaming a field.
+
+35
+00:02:05,325 --> 00:02:09,500
+You might think every service call should become asynchronous pub-sub.
+
+36
+00:02:09,750 --> 00:02:12,413
+Actually, keep synchronous request-response
+
+37
+00:02:12,413 --> 00:02:15,138
+when the user waits for an immediate answer,
+
+38
+00:02:15,138 --> 00:02:19,350
+like checking a login password or verifying a declined payment card.
+
+39
+00:02:19,600 --> 00:02:21,775
+Use pub-sub for side effects.
+
+40
+00:02:22,675 --> 00:02:25,000
+Avoid two common modeling mistakes.
+
+41
+00:02:25,250 --> 00:02:30,203
+Never rename or remove fields like total cents without backward-compatible,
+
+42
+00:02:30,203 --> 00:02:33,175
+additive versions, or hidden consumers crash.
+
+43
+00:02:33,425 --> 00:02:36,127
+And never publish commands like send email
+
+44
+00:02:36,127 --> 00:02:39,150
+into a shared topic instead of immutable facts.
+
+45
+00:02:40,050 --> 00:02:42,700
+Also guard against cyclic event loops.
+
+46
+00:02:42,950 --> 00:02:46,038
+Service A emits an event that triggers Service B,
+
+47
+00:02:46,038 --> 00:02:49,377
+which emits another event that re-triggers Service A,
+
+48
+00:02:49,377 --> 00:02:52,150
+trapping both services in an infinite storm.
+
+49
+00:02:53,050 --> 00:02:55,300
+Keep four design rules in mind.
+
+50
+00:02:55,550 --> 00:02:59,150
+Fan out immutable past-tense facts over named topics.
+
+51
+00:02:59,400 --> 00:03:01,975
+Let brokers buffer slow subscribers.
+
+52
+00:03:02,225 --> 00:03:05,500
+Version every schema with a unique event ID.
+
+53
+00:03:05,750 --> 00:03:09,075
+And save synchronous calls for immediate user replies.
+
+54
+00:03:09,975 --> 00:03:12,064
+Now that events fan out to topics,
+
+55
+00:03:12,064 --> 00:03:16,425
+how does one topic scale to hundreds of thousands of events per second?
+
+56
+00:03:16,675 --> 00:03:19,510
+Next, lesson eleven point three explains
+
+57
+00:03:19,510 --> 00:03:22,700
+Kafka's partitioned logs and consumer groups.

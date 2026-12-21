@@ -1,0 +1,195 @@
+1
+00:00:00,300 --> 00:00:03,115
+If BookShelf's primary loses network for 10
+
+2
+00:00:03,115 --> 00:00:05,996
+seconds and two replicas promote themselves,
+
+3
+00:00:05,996 --> 00:00:08,025
+split-brain corrupts inventory.
+
+4
+00:00:08,275 --> 00:00:11,457
+Distributed consensus gets independent machines
+
+5
+00:00:11,457 --> 00:00:14,300
+to agree on one leader or committed entry.
+
+6
+00:00:15,200 --> 00:00:19,101
+Consensus balances safety, never two leaders in one term,
+
+7
+00:00:19,101 --> 00:00:21,975
+with liveness, eventually making progress.
+
+8
+00:00:22,225 --> 00:00:25,461
+The 1985 F-L-P result proved deterministic
+
+9
+00:00:25,461 --> 00:00:29,083
+protocols cannot guarantee both asynchronously,
+
+10
+00:00:29,083 --> 00:00:33,475
+so Raft keeps safety always and uses randomized timeouts.
+
+11
+00:00:34,375 --> 00:00:37,575
+Any two majorities overlap in at least one node.
+
+12
+00:00:37,825 --> 00:00:41,334
+Tolerating f crashes takes two f plus one nodes
+
+13
+00:00:41,334 --> 00:00:44,917
+and a quorum of half of N rounded down plus one,
+
+14
+00:00:44,917 --> 00:00:48,725
+so E-T-C-D, ZooKeeper, and Consul run 3 or 5 nodes.
+
+15
+00:00:49,625 --> 00:00:52,735
+Designed by Ongaro and Ousterhout in 2014,
+
+16
+00:00:52,735 --> 00:00:57,400
+Raft splits consensus into leader election and log replication.
+
+17
+00:00:57,650 --> 00:01:00,642
+Every node is a Follower, Candidate, or Leader,
+
+18
+00:01:00,642 --> 00:01:05,925
+and logical election epochs count upward in monotonically increasing integer terms.
+
+19
+00:01:06,825 --> 00:01:09,044
+When leader heartbeats stop,
+
+20
+00:01:09,044 --> 00:01:15,225
+a randomized timeout between 150 and 300 milliseconds expires on Node 1 first.
+
+21
+00:01:15,475 --> 00:01:18,996
+It becomes a Term 4 Candidate, votes for itself,
+
+22
+00:01:18,996 --> 00:01:23,250
+broadcasts Request Vote for log 41, and wins 2 of 3 votes.
+
+23
+00:01:24,150 --> 00:01:27,113
+When BookShelf sets primary to replica 2,
+
+24
+00:01:27,113 --> 00:01:32,100
+Leader Node 1 appends index 42 and sends Append Entries to followers.
+
+25
+00:01:32,350 --> 00:01:35,231
+Once Node 2 flushes its Write-Ahead Log,
+
+26
+00:01:35,231 --> 00:01:39,625
+a majority holds index 42, so the leader commits and replies.
+
+27
+00:01:40,525 --> 00:01:44,550
+Two invariants protect committed data across leader changes.
+
+28
+00:01:44,800 --> 00:01:49,850
+Log Matching guarantees identical prefixes for matching index and term.
+
+29
+00:01:50,100 --> 00:01:54,489
+Leader Completeness ensures voters reject candidates with staler logs,
+
+30
+00:01:54,489 --> 00:01:58,000
+so every new leader already holds all committed entries.
+
+31
+00:01:58,900 --> 00:02:03,275
+You might think adding nodes to one Raft group increases write throughput.
+
+32
+00:02:03,525 --> 00:02:06,644
+Actually, one leader still handles every write and
+
+33
+00:02:06,644 --> 00:02:09,700
+waits on a larger majority flush, slowing writes.
+
+34
+00:02:09,950 --> 00:02:14,100
+CockroachDB and T-I-K-V scale using Multi-Raft shards.
+
+35
+00:02:15,000 --> 00:02:19,625
+Raft and Multi-Paxos share the same quorums and message complexity.
+
+36
+00:02:19,875 --> 00:02:26,150
+Paxos allows out-of-order log slots and powers Chubby, Spanner, and Cassandra L-W-T.
+
+37
+00:02:26,400 --> 00:02:31,147
+Raft enforces strict leader-to-follower ordering and powers E-T-C-D,
+
+38
+00:02:31,147 --> 00:02:33,800
+CockroachDB, Consul, and Kafka K-Raft.
+
+39
+00:02:34,700 --> 00:02:37,051
+Never deploy 2 or 4 voting nodes,
+
+40
+00:02:37,051 --> 00:02:41,325
+because a 2-node cluster has quorum 2 and dies on one crash.
+
+41
+00:02:41,575 --> 00:02:46,205
+And reserve consensus for critical metadata like leases and shard maps,
+
+42
+00:02:46,205 --> 00:02:47,575
+not hot clickstreams.
+
+43
+00:02:48,475 --> 00:02:50,881
+Never disable Write-Ahead Log fsync,
+
+44
+00:02:50,881 --> 00:02:55,025
+or a rebooting node can vote twice in Term 4 and break safety.
+
+45
+00:02:55,275 --> 00:02:56,620
+Keep clusters regional,
+
+46
+00:02:56,620 --> 00:03:01,475
+because cross-continent round-trip times slow writes and trigger spurious timeouts.
+
+47
+00:03:02,375 --> 00:03:06,414
+You now know how consensus prevents split-brain with odd quorums,
+
+48
+00:03:06,414 --> 00:03:10,825
+how Raft elects leaders and replicates logs, and how Multi-Raft scales.
+
+49
+00:03:11,075 --> 00:03:17,700
+Next, lesson 14.5 builds distributed locks, leases, and fencing tokens on consensus.

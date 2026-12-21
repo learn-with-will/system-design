@@ -6,6 +6,8 @@ kind: concept
 summary: "Understand the three states of every remote call (Success, Failure, Unknown), set explicit timeouts, and propagate deadlines across hops."
 goal: "Explain the Two Generals Problem, configure connection and read timeouts, and prevent wasted work with deadline propagation."
 requires: [api-gateways]
+youtube: Z9d6-FDHk58
+youtubeLength: "3:27"
 aliases: [the-two-generals-and-network-uncertainty, timeout-strategies]
 tags: [timeouts, two-generals, deadline-propagation, reliability, networking]
 related: [retries-and-jitter, idempotency-keys, circuit-breakers]

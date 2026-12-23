@@ -1,0 +1,195 @@
+1
+00:00:00,300 --> 00:00:03,667
+In a BookShelf R-F-C or 45-minute interview,
+
+2
+00:00:03,667 --> 00:00:07,340
+engineers often draw Kafka and Kubernetes before
+
+3
+00:00:07,340 --> 00:00:11,625
+knowing if traffic is 50 or 500,000 requests per second.
+
+4
+00:00:11,875 --> 00:00:15,975
+A four-step process anchors every choice to real requirements.
+
+5
+00:00:16,875 --> 00:00:22,147
+Spend 5 to 10 minutes on Scope and Math, 10 to 15 on High-Level Design,
+
+6
+00:00:22,147 --> 00:00:26,750
+15 to 20 on Deep Dive, and 5 to 10 on Validate and Trade-offs.
+
+7
+00:00:27,000 --> 00:00:31,550
+Each step feeds constraints, bottlenecks, and critiques straight into the next.
+
+8
+00:00:32,450 --> 00:00:37,228
+Step 1 captures 3 to 5 functional requirements, P-99 latency,
+
+9
+00:00:37,228 --> 00:00:41,850
+S-L-O, consistency, and Q-P-S, storage, and bandwidth math.
+
+10
+00:00:42,100 --> 00:00:47,275
+Step 2 defines A-P-Is, data models, and justified read and write paths.
+
+11
+00:00:48,175 --> 00:00:50,975
+Do not stay shallow across 15 boxes.
+
+12
+00:00:51,225 --> 00:00:55,288
+Deep-dive the 2 to 3 hardest bottlenecks—hot partitions,
+
+13
+00:00:55,288 --> 00:00:57,900
+idempotency, failover, or stampedes.
+
+14
+00:00:58,150 --> 00:01:00,835
+Then stress-test single points of failure,
+
+15
+00:01:00,835 --> 00:01:03,775
+cascades, observability, and ten times growth.
+
+16
+00:01:04,675 --> 00:01:11,303
+Read-heavy workloads like 100 to 1 URL shorteners hit database C-P-U—fix with C-D-N,
+
+17
+00:01:11,303 --> 00:01:13,275
+Redis, and read replicas.
+
+18
+00:01:13,525 --> 00:01:19,400
+Write-heavy logs at 10 to 1 hit disk I-O—use Kafka, L-S-M stores, and batching.
+
+19
+00:01:19,650 --> 00:01:23,675
+Balanced checkout paths need ACID, idempotency, and sagas.
+
+20
+00:01:24,575 --> 00:01:28,950
+When reads and writes need completely different shapes, apply C-Q-R-S.
+
+21
+00:01:29,200 --> 00:01:32,635
+Normalized PostgreSQL handles strict order writes
+
+22
+00:01:32,635 --> 00:01:36,000
+and emits events through a transactional outbox.
+
+23
+00:01:36,250 --> 00:01:39,833
+Elasticsearch or OpenSearch updates asynchronously from
+
+24
+00:01:39,833 --> 00:01:43,350
+those events purely for fast faceted full-text search.
+
+25
+00:01:44,250 --> 00:01:47,754
+For Followed Authors, push fan-out gives instant reads,
+
+26
+00:01:47,754 --> 00:01:51,450
+but a 5 million follower celebrity triggers a write storm.
+
+27
+00:01:51,700 --> 00:01:55,425
+Pull keeps writes cheap, but slows at 500 authors.
+
+28
+00:01:55,675 --> 00:01:59,325
+Go hybrid: push under 10,000, pull celebrities.
+
+29
+00:02:00,225 --> 00:02:03,700
+You might think C-Q-R-S with separate write and read
+
+30
+00:02:03,700 --> 00:02:07,175
+databases is a clean default for every microservice.
+
+31
+00:02:07,425 --> 00:02:12,750
+Actually, it introduces eventual consistency and extra pipelines to rebuild.
+
+32
+00:02:13,000 --> 00:02:18,000
+Keep one well-indexed database until read and write shapes genuinely fight.
+
+33
+00:02:18,900 --> 00:02:23,500
+Stress-test every arrow: what saturates at five times holiday traffic?
+
+34
+00:02:23,750 --> 00:02:26,075
+Which single zone breaks everything?
+
+35
+00:02:26,325 --> 00:02:28,175
+What happens on crashes?
+
+36
+00:02:28,425 --> 00:02:32,625
+If Recommendations stalls 5 seconds, do circuit breakers trip?
+
+37
+00:02:32,875 --> 00:02:34,925
+How do you debug at 2 A-M?
+
+38
+00:02:35,825 --> 00:02:40,475
+Every strong R-F-C closes by naming what you chose not to build yet.
+
+39
+00:02:40,725 --> 00:02:46,265
+For example, keeping Catalog and Reviews in one modular monolith until the team
+
+40
+00:02:46,265 --> 00:02:49,210
+exceeds 25 engineers trades shared deploys
+
+41
+00:02:49,210 --> 00:02:52,225
+for faster iteration and zero network hops.
+
+42
+00:02:53,125 --> 00:02:58,175
+Never draw Redis, Kafka, and Cassandra in minute 2 before asking questions.
+
+43
+00:02:58,425 --> 00:03:01,294
+Do not ignore your own math—50 gigabytes
+
+44
+00:03:01,294 --> 00:03:04,450
+over 5 years never needs 20 Postgres shards.
+
+45
+00:03:04,700 --> 00:03:09,475
+Focus deep dives on hard constraints, and never claim zero downsides.
+
+46
+00:03:10,375 --> 00:03:13,568
+Scope and size first, separate read and write paths,
+
+47
+00:03:13,568 --> 00:03:17,375
+deep-dive real bottlenecks, and stress-test failures honestly.
+
+48
+00:03:17,625 --> 00:03:22,778
+Now put the entire course to work in two standalone capstone workshops,
+
+49
+00:03:22,778 --> 00:03:26,625
+starting with lesson 18.4: Workshop, U-R-L shortener.

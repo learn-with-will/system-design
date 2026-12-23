@@ -6,6 +6,8 @@ kind: concept
 summary: "Define RTO and RPO targets, compare the four disaster recovery tiers, and protect data with point-in-time recovery and immutable backups."
 goal: "Set realistic RTO and RPO objectives, choose the right disaster recovery topology for cost vs downtime, and design verifiable backups."
 requires: [failure-domains-and-spofs, single-leader-replication]
+youtube: yqJI3yIpBPg
+youtubeLength: "3:25"
 aliases: [disaster-recovery-rto-and-rpo]
 tags: [disaster-recovery, rto, rpo, backups, pitr, multi-region]
 related: [failure-domains-and-spofs, sync-vs-async-replication, chaos-engineering]

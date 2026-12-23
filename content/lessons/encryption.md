@@ -6,6 +6,8 @@ kind: concept
 summary: "Protect data on the wire with TLS 1.3 and mTLS, encrypt storage at rest using envelope encryption with KMS, and hash passwords with Argon2id."
 goal: "Trace envelope encryption with DEKs and KEKs, distinguish mTLS from standard TLS, and apply field-level encryption and Argon2id hashing correctly."
 requires: [defense-in-depth, tls-and-https]
+youtube: i71bKeIj9_0
+youtubeLength: "3:40"
 aliases: [encryption-in-transit-and-at-rest]
 tags: [encryption, tls, mtls, kms, envelope-encryption, security]
 related: [tls-and-https, secret-management, defense-in-depth]

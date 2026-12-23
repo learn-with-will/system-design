@@ -1,0 +1,199 @@
+1
+00:00:00,300 --> 00:00:02,091
+After connecting Prometheus,
+
+2
+00:00:02,091 --> 00:00:07,015
+teams often build dashboards with 80 random graphs—garbage collection counts,
+
+3
+00:00:07,015 --> 00:00:11,875
+kernel interrupts, context switches—yet miss whether shoppers can check out.
+
+4
+00:00:12,125 --> 00:00:15,772
+Instead of guessing, S-R-Es use two crisp checklists:
+
+5
+00:00:15,772 --> 00:00:19,075
+R-E-D for services and U-S-E for infrastructure.
+
+6
+00:00:19,975 --> 00:00:25,700
+Created by Tom Wilkie, R-E-D targets request-driven A-P-Is and microservices.
+
+7
+00:00:25,950 --> 00:00:30,572
+Track Rate in requests per second, Errors in failed requests per second,
+
+8
+00:00:30,572 --> 00:00:33,075
+and Duration as a latency distribution.
+
+9
+00:00:33,975 --> 00:00:39,195
+Created by Brendan Gregg, U-S-E targets underlying resources like C-P-U,
+
+10
+00:00:39,195 --> 00:00:42,675
+disk, memory, database pools, and network cards.
+
+11
+00:00:42,925 --> 00:00:47,756
+Track Utilization as percent busy, Saturation as queue length or wait time,
+
+12
+00:00:47,756 --> 00:00:50,525
+and Errors for hardware or dropped packets.
+
+13
+00:00:51,425 --> 00:00:56,600
+Google's Four Golden Signals combine Latency, Traffic, Errors, and Saturation.
+
+14
+00:00:56,850 --> 00:01:03,625
+Put R-E-D on top to spot user impact, like checkout p99 jumping to 1.8 seconds.
+
+15
+00:01:03,875 --> 00:01:06,702
+Put U-S-E underneath to find the cause,
+
+16
+00:01:06,702 --> 00:01:11,050
+like a Postgres pool at 100 percent with 95 waiting queries.
+
+17
+00:01:11,950 --> 00:01:16,750
+Record durations in histogram buckets—0.05, 0.1,
+
+18
+00:01:16,750 --> 00:01:21,350
+0.3, and 1.0 seconds—across 20 BookShelf pods.
+
+19
+00:01:21,600 --> 00:01:23,597
+Never average per-server p99;
+
+20
+00:01:23,597 --> 00:01:28,625
+compute the true fleet-wide percentile centrally with histogram quantile.
+
+21
+00:01:29,525 --> 00:01:35,025
+Every unique label combination creates a new time series in Prometheus memory.
+
+22
+00:01:35,275 --> 00:01:38,381
+Keep safe, low-cardinality labels like service,
+
+23
+00:01:38,381 --> 00:01:41,950
+method, route, and status class—just dozens of series.
+
+24
+00:01:42,200 --> 00:01:48,850
+Avoid high-cardinality labels like user I-D, order I-D, request I-D, or raw U-R-Ls.
+
+25
+00:01:49,750 --> 00:01:52,800
+You might think adding user I-D as a Prometheus
+
+26
+00:01:52,800 --> 00:01:55,850
+label builds cheap per-customer latency graphs.
+
+27
+00:01:56,100 --> 00:02:00,280
+Actually, one million shoppers times 10 histogram buckets creates
+
+28
+00:02:00,280 --> 00:02:04,075
+10 million active series in memory and crashes your server.
+
+29
+00:02:04,325 --> 00:02:07,225
+Keep IDs in structured logs and traces.
+
+30
+00:02:08,125 --> 00:02:10,750
+Here are two R-E-D alerts for Checkout.
+
+31
+00:02:11,000 --> 00:02:15,775
+Error rate pages above 1 percent 5-X-X errors for 5 minutes.
+
+32
+00:02:16,025 --> 00:02:20,596
+P99 latency sums histogram buckets across replicas first,
+
+33
+00:02:20,596 --> 00:02:24,125
+paging above 300 milliseconds for 5 minutes.
+
+34
+00:02:25,025 --> 00:02:28,550
+Pair those pages with a U-S-E saturation warning.
+
+35
+00:02:28,800 --> 00:02:32,171
+Orders D-B pool saturated fires when more than 10
+
+36
+00:02:32,171 --> 00:02:35,817
+clients wait for a Postgres connection for 2 minutes,
+
+37
+00:02:35,817 --> 00:02:39,600
+giving you early warning before 5-X-X timeouts cascade.
+
+38
+00:02:40,500 --> 00:02:42,525
+Avoid two common mistakes.
+
+39
+00:02:42,775 --> 00:02:46,868
+Label routes with templates like books slash I-S-B-N,
+
+40
+00:02:46,868 --> 00:02:49,725
+never raw paths like books slash 123.
+
+41
+00:02:49,975 --> 00:02:51,973
+And alert on error ratios:
+
+42
+00:02:51,973 --> 00:02:58,275
+10 errors per minute is 83 percent at 12 requests per minute, or noise at 500,000.
+
+43
+00:02:59,175 --> 00:03:02,245
+Measure saturation beside utilization:
+
+44
+00:03:02,245 --> 00:03:07,900
+85 percent C-P-U with no run-queue is healthy; a long queue hurts p99.
+
+45
+00:03:08,150 --> 00:03:11,665
+And add a zero-traffic alert—when traffic hits zero,
+
+46
+00:03:11,665 --> 00:03:14,775
+zero divided by zero stays silent in Prom-Q-L.
+
+47
+00:03:15,675 --> 00:03:21,006
+Now you know how R-E-D tracks service symptoms, U-S-E tracks resource saturation,
+
+48
+00:03:21,006 --> 00:03:24,625
+and low-cardinality histograms keep Prometheus healthy.
+
+49
+00:03:24,875 --> 00:03:27,235
+Metrics show what is slow; next,
+
+50
+00:03:27,235 --> 00:03:32,325
+lesson 16.3 uses distributed tracing to pinpoint where the time went.

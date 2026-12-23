@@ -6,6 +6,8 @@ kind: task
 summary: "Instrument request-driven services with RED metrics and infrastructure with USE metrics, and write PromQL SLO alerts without cardinality blowups."
 goal: "Apply the RED, USE, and Four Golden Signals frameworks and write PromQL queries for error rate, p99 latency, and resource saturation."
 requires: [observability-fundamentals, latency-and-throughput]
+youtube: PgoWIT7nFfc
+youtubeLength: "3:32"
 aliases: [service-level-metrics-red-and-use]
 tags: [metrics, red-method, use-method, prometheus, promql, golden-signals]
 related: [observability-fundamentals, distributed-tracing, availability-and-slos]

@@ -6,6 +6,8 @@ kind: build
 summary: "Architect a 1M QPS multi-region rate limiter with Envoy gateways, atomic two-bucket Sliding Window Counter Lua scripts, batching, and fail-open rules."
 goal: "Design a low-latency, high-throughput distributed rate limiter covering atomic Redis Lua execution, local token batching, and failure policies."
 requires: [system-design-process, distributed-rate-limiting, bulkheads-and-load-shedding]
+youtube: O3gwJJaD7Jk
+youtubeLength: "3:45"
 aliases: [end-to-end-architecture-rate-limiter]
 tags: [workshop, rate-limiter, redis, lua, envoy, distributed-systems]
 related: [rate-limiting, rate-limiting-algorithms, distributed-rate-limiting, api-gateways]

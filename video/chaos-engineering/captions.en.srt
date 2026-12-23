@@ -1,0 +1,215 @@
+1
+00:00:00,300 --> 00:00:05,625
+BookShelf has multi-zone replicas, circuit breakers, bulkheads, and Warm Standby.
+
+2
+00:00:05,875 --> 00:00:10,205
+Everything looks bulletproof until a real outage hits at two A-M:
+
+3
+00:00:10,205 --> 00:00:13,602
+a timeout typo fails, the fallback throws an error,
+
+4
+00:00:13,602 --> 00:00:16,000
+and nobody remembers D-N-S failover.
+
+5
+00:00:16,900 --> 00:00:19,492
+Pioneered by Netflix with Chaos Monkey,
+
+6
+00:00:19,492 --> 00:00:22,151
+chaos engineering terminates or disrupts
+
+7
+00:00:22,151 --> 00:00:25,075
+systems during business hours under control.
+
+8
+00:00:25,325 --> 00:00:28,013
+Instead of hoping resilience defenses work,
+
+9
+00:00:28,013 --> 00:00:33,200
+you prove experimentally that your system survives turbulent production conditions.
+
+10
+00:00:34,100 --> 00:00:37,900
+Chaos engineering is not randomly unplugging servers.
+
+11
+00:00:38,150 --> 00:00:41,369
+First, define measurable steady state:
+
+12
+00:00:41,369 --> 00:00:47,975
+checkout success at least 99.9 percent and p99 latency under 300 milliseconds.
+
+13
+00:00:48,225 --> 00:00:51,758
+Next, hypothesize that a 2-second Recommendations
+
+14
+00:00:51,758 --> 00:00:54,425
+stall opens the breaker in 5 seconds.
+
+15
+00:00:55,325 --> 00:01:00,416
+Third, inject a realistic fault with a tiny blast radius: start in staging,
+
+16
+00:01:00,416 --> 00:01:05,100
+then 1 percent of traffic or 1 non-critical pod during working hours.
+
+17
+00:01:05,350 --> 00:01:08,193
+Fourth, compare control versus experiment,
+
+18
+00:01:08,193 --> 00:01:11,375
+abort if needed, and prevent three A-M outages.
+
+19
+00:01:12,275 --> 00:01:16,525
+You might think chaos engineering must start in production immediately.
+
+20
+00:01:16,775 --> 00:01:19,900
+Actually, never break a system you cannot observe.
+
+21
+00:01:20,150 --> 00:01:24,083
+Build metrics, automated rollbacks, and kill switches first,
+
+22
+00:01:24,083 --> 00:01:29,000
+fix obvious bugs in staging, then graduate to small production experiments.
+
+23
+00:01:29,900 --> 00:01:32,345
+Tools like Chaos Mesh, LitmusChaos,
+
+24
+00:01:32,345 --> 00:01:36,745
+and A-W-S Fault Injection Service make experiments declarative,
+
+25
+00:01:36,745 --> 00:01:39,050
+time-bounded, and auto-reverting.
+
+26
+00:01:39,300 --> 00:01:43,666
+Here a network delay injects 2,000 milliseconds of latency and 200
+
+27
+00:01:43,666 --> 00:01:47,900
+milliseconds of jitter into BookShelf's Recommendations service.
+
+28
+00:01:48,800 --> 00:01:51,925
+Notice two built-in guardrails in that manifest.
+
+29
+00:01:52,175 --> 00:01:57,475
+Limiting the fault to 10 percent of Recommendations pods keeps blast radius small.
+
+30
+00:01:57,725 --> 00:02:01,375
+A 2-minute duration guarantees automatic cleanup even
+
+31
+00:02:01,375 --> 00:02:05,300
+if the operator loses laptop connectivity mid-experiment.
+
+32
+00:02:06,200 --> 00:02:11,775
+Tools test software; Game Days test humans, runbooks, and alert pipelines together.
+
+33
+00:02:12,025 --> 00:02:15,215
+Every quarter, BookShelf runs a 2-hour Game Day
+
+34
+00:02:15,215 --> 00:02:18,813
+simulating a database failover or payment black-hole,
+
+35
+00:02:18,813 --> 00:02:21,800
+timing detection and recovery against R-T-O.
+
+36
+00:02:22,700 --> 00:02:25,787
+Automated fault injection catches bad timeouts
+
+37
+00:02:25,787 --> 00:02:29,075
+and broken fallbacks using an auto-abort trigger.
+
+38
+00:02:29,325 --> 00:02:32,144
+Announced Game Days expose stale runbooks and
+
+39
+00:02:32,144 --> 00:02:35,150
+missing I-A-M permissions during business hours.
+
+40
+00:02:35,400 --> 00:02:40,600
+Blameless postmortems uncover systemic flaws and track concrete action items.
+
+41
+00:02:41,500 --> 00:02:44,433
+Never run chaos without real-time dashboards
+
+42
+00:02:44,433 --> 00:02:47,167
+and alerts on steady-state S-L-I metrics,
+
+43
+00:02:47,167 --> 00:02:49,700
+or you will miss hidden customer harm.
+
+44
+00:02:49,950 --> 00:02:51,647
+And never skip a one-click,
+
+45
+00:02:51,647 --> 00:02:56,675
+automated kill switch that halts injection immediately if checkout errors spike.
+
+46
+00:02:57,575 --> 00:03:00,175
+Pod crashes are the easiest failure.
+
+47
+00:03:00,425 --> 00:03:04,039
+Also test grey failures like latency, packet loss,
+
+48
+00:03:04,039 --> 00:03:08,375
+D-N-S timeouts, full disks, and expiring T-L-S certificates.
+
+49
+00:03:08,625 --> 00:03:11,522
+And announce collaborative Game Days instead of
+
+50
+00:03:11,522 --> 00:03:14,850
+springing secret surprise attacks on unprepared teams.
+
+51
+00:03:15,750 --> 00:03:19,050
+Chaos experiments only work if you can actually see
+
+52
+00:03:19,050 --> 00:03:22,350
+what your distributed system is doing in real time.
+
+53
+00:03:22,600 --> 00:03:25,777
+Next, Chapter 16 begins with lesson 16.1:
+
+54
+00:03:25,777 --> 00:03:29,575
+monitoring, observability, and the three pillars.

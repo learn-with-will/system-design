@@ -1,0 +1,207 @@
+1
+00:00:00,300 --> 00:00:03,904
+BookShelf grew from 4 engineers to 60 across Catalog,
+
+2
+00:00:03,904 --> 00:00:07,100
+Checkout, Search, Recommendations, and Payouts.
+
+3
+00:00:07,350 --> 00:00:12,425
+Deploys queue behind 15 pull requests, and a Reviews bug crashes Checkout.
+
+4
+00:00:12,675 --> 00:00:17,228
+Before rewriting into 25 microservices, learn modular monoliths,
+
+5
+00:00:17,228 --> 00:00:20,500
+true microservices, and distributed monoliths.
+
+6
+00:00:21,400 --> 00:00:25,986
+A modular monolith is one deployable app divided into encapsulated
+
+7
+00:00:25,986 --> 00:00:30,850
+domain modules with explicit interfaces and separate database schemas.
+
+8
+00:00:31,100 --> 00:00:33,403
+Modules use fast in-process calls,
+
+9
+00:00:33,403 --> 00:00:38,550
+and Shopify processes global commerce traffic on a massive modular monolith.
+
+10
+00:00:39,450 --> 00:00:43,553
+In-process calls run in nanoseconds with no serialization,
+
+11
+00:00:43,553 --> 00:00:46,100
+network partitions, or retry storms.
+
+12
+00:00:46,350 --> 00:00:51,071
+Checkout and Inventory commit in one local PostgreSQL transaction,
+
+13
+00:00:51,071 --> 00:00:54,075
+and renaming a contract across two modules
+
+14
+00:00:54,075 --> 00:00:57,150
+is one I-D-E refactor and one pull request.
+
+15
+00:00:58,050 --> 00:01:03,143
+True microservices are independently deployable business-capability services,
+
+16
+00:01:03,143 --> 00:01:06,319
+each owning a private database and communicating
+
+17
+00:01:06,319 --> 00:01:08,700
+via network A-P-Is or event streams.
+
+18
+00:01:08,950 --> 00:01:14,700
+They solve organizational scaling and asymmetric technical needs—not code quality.
+
+19
+00:01:15,600 --> 00:01:20,925
+Under 15 engineers, stay a modular monolith and enforce boundaries in C-I.
+
+20
+00:01:21,175 --> 00:01:25,469
+Above 30, split out a service with its own database for scaling,
+
+21
+00:01:25,469 --> 00:01:30,300
+like G-P-U recommendations, or compliance isolation like Payments P-C-I.
+
+22
+00:01:30,550 --> 00:01:32,750
+Otherwise, modularize first.
+
+23
+00:01:33,650 --> 00:01:37,850
+Separate repos and containers do not create microservices.
+
+24
+00:01:38,100 --> 00:01:42,524
+Splitting into 12 containers sharing one PostgreSQL database,
+
+25
+00:01:42,524 --> 00:01:44,410
+lock-step Tuesday deploys,
+
+26
+00:01:44,410 --> 00:01:47,239
+and six chained H-T-T-P calls creates a
+
+27
+00:01:47,239 --> 00:01:50,575
+distributed monolith—the worst of both worlds.
+
+28
+00:01:51,475 --> 00:01:56,525
+Monoliths offer atomic deploys, schema boundaries, and nanosecond calls.
+
+29
+00:01:56,775 --> 00:01:59,741
+Microservices offer independent deploys,
+
+30
+00:01:59,741 --> 00:02:03,300
+database per service, and isolated blast radius.
+
+31
+00:02:03,550 --> 00:02:06,559
+Distributed monoliths force ordered deploys,
+
+32
+00:02:06,559 --> 00:02:10,525
+shared tables, chatty R-P-C chains, and cascading outages.
+
+33
+00:02:11,425 --> 00:02:15,600
+You might think starting with microservices avoids a rewrite later.
+
+34
+00:02:15,850 --> 00:02:20,875
+Actually, Martin Fowler's Monolith First rule warns early boundaries are wrong.
+
+35
+00:02:21,125 --> 00:02:25,861
+Fixing one inside a monolith takes an afternoon; across five services,
+
+36
+00:02:25,861 --> 00:02:29,650
+five databases, and five event schemas, it takes months.
+
+37
+00:02:30,550 --> 00:02:33,340
+If Search reads orders line items directly,
+
+38
+00:02:33,340 --> 00:02:36,261
+Orders cannot alter a column without breaking
+
+39
+00:02:36,261 --> 00:02:39,700
+Search—use database per service or event projections.
+
+40
+00:02:39,950 --> 00:02:42,027
+Never split by technical layer;
+
+41
+00:02:42,027 --> 00:02:46,650
+split along business domains like Catalog, Checkout, and Fulfillment.
+
+42
+00:02:47,550 --> 00:02:53,283
+Microservices carry a heavy platform tax: automated C-I C-D, distributed tracing,
+
+43
+00:02:53,283 --> 00:02:58,875
+centralized logging, service discovery, contract testing, and per-team on-call.
+
+44
+00:02:59,125 --> 00:03:01,725
+Build that foundation before splitting.
+
+45
+00:03:02,625 --> 00:03:05,350
+A monolith is not a big ball of mud.
+
+46
+00:03:05,600 --> 00:03:09,584
+Modular monoliths enforce strict module imports with ArchUnit,
+
+47
+00:03:09,584 --> 00:03:13,825
+Packwerk, or E-S-Lint boundaries, keeping future extraction clean.
+
+48
+00:03:14,725 --> 00:03:16,692
+Start with a modular monolith,
+
+49
+00:03:16,692 --> 00:03:21,152
+extract microservices only with database per service for real needs,
+
+50
+00:03:21,152 --> 00:03:23,250
+and avoid distributed monoliths.
+
+51
+00:03:23,500 --> 00:03:27,418
+Everything depends on boundaries—next is lesson 18.2,
+
+52
+00:03:27,418 --> 00:03:30,375
+service boundaries and bounded contexts.

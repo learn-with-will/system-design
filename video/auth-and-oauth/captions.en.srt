@@ -1,0 +1,191 @@
+1
+00:00:00,300 --> 00:00:04,925
+BookShelf serves three groups: shoppers, publishers, and support agents.
+
+2
+00:00:05,175 --> 00:00:09,750
+It adds Google sign-in and reading-tracker apps without sharing passwords.
+
+3
+00:00:10,000 --> 00:00:13,350
+Safe identity separates who you are from what you may do.
+
+4
+00:00:14,250 --> 00:00:18,983
+Authentication proves who a caller is via passkey, M-F-A,
+
+5
+00:00:18,983 --> 00:00:23,550
+an O-I-D-C I-D token, or mutual T-L-S—failing with 401.
+
+6
+00:00:23,800 --> 00:00:28,975
+Authorization decides what they may do on a resource—failing with 403.
+
+7
+00:00:29,875 --> 00:00:32,450
+Three common models handle permissions.
+
+8
+00:00:32,700 --> 00:00:36,550
+Role-based access assigns capabilities to named roles.
+
+9
+00:00:36,800 --> 00:00:40,825
+Attribute-based policies inspect user, resource, and region.
+
+10
+00:00:41,075 --> 00:00:45,825
+Policy engines like O-P-A or Cedar evaluate centralized rules.
+
+11
+00:00:46,075 --> 00:00:48,975
+Most systems pair roles with ownership checks.
+
+12
+00:00:49,875 --> 00:00:51,730
+O-Auth 2.0, R-F-C 6749,
+
+13
+00:00:51,730 --> 00:00:58,100
+delegates A-P-I access through a scoped access token without sharing passwords.
+
+14
+00:00:58,350 --> 00:01:01,518
+OpenID Connect layers authentication on top,
+
+15
+00:01:01,518 --> 00:01:04,975
+adding a signed I-D token proving who logged in.
+
+16
+00:01:05,875 --> 00:01:10,675
+Authorization Code Flow with P-K-C-E stops stolen redirect codes.
+
+17
+00:01:10,925 --> 00:01:13,475
+The app creates a secret verifier,
+
+18
+00:01:13,475 --> 00:01:17,600
+sends its S-H-A 256 challenge to the identity provider,
+
+19
+00:01:17,600 --> 00:01:21,725
+and receives a one-time authorization code after login.
+
+20
+00:01:22,625 --> 00:01:27,100
+The app posts that code and original verifier directly over T-L-S.
+
+21
+00:01:27,350 --> 00:01:31,636
+The provider verifies the hash match and returns an I-D token,
+
+22
+00:01:31,636 --> 00:01:36,475
+15-minute access token, and refresh token for calling the shelf A-P-I.
+
+23
+00:01:37,375 --> 00:01:41,450
+You might think the Implicit Flow is simpler for single-page apps.
+
+24
+00:01:41,700 --> 00:01:47,694
+Actually, O-Auth 2.1 deprecated it—tokens in U-R-L fragments leak via history,
+
+25
+00:01:47,694 --> 00:01:50,000
+referrers, and open redirects.
+
+26
+00:01:50,250 --> 00:01:55,000
+Use Authorization Code with P-K-C-E or backend-for-frontend cookies.
+
+27
+00:01:55,900 --> 00:02:01,225
+When validating an incoming J-W-T access token, check all five claims.
+
+28
+00:02:01,475 --> 00:02:04,325
+Verify the cryptographic signature against
+
+29
+00:02:04,325 --> 00:02:07,175
+published keys and reject unsigned tokens.
+
+30
+00:02:07,425 --> 00:02:12,475
+Enforce a 5 to 15 minute expiration with rotating refresh tokens.
+
+31
+00:02:12,725 --> 00:02:17,325
+Match the exact issuer, your A-P-I audience, and the required scope.
+
+32
+00:02:18,225 --> 00:02:23,780
+Remember that a standard J-W-T is simply Base64URL-encoded text,
+
+33
+00:02:23,780 --> 00:02:25,950
+not encrypted ciphertext.
+
+34
+00:02:26,200 --> 00:02:29,531
+Anyone holding the token can decode its JSON
+
+35
+00:02:29,531 --> 00:02:32,861
+claims in one line—so never store passwords,
+
+36
+00:02:32,861 --> 00:02:37,100
+card numbers, or private secrets inside a J-W-T payload.
+
+37
+00:02:38,000 --> 00:02:41,206
+Never accept an O-Auth access token alone
+
+38
+00:02:41,206 --> 00:02:44,725
+as login proof—validate an O-I-D-C I-D token.
+
+39
+00:02:44,975 --> 00:02:49,732
+And avoid browser local storage, where X-S-S steals J-W-Ts;
+
+40
+00:02:49,732 --> 00:02:53,925
+use H-T-T-P-only cookies via a backend-for-frontend.
+
+41
+00:02:54,825 --> 00:02:58,182
+Forgetting to check audience lets an attacker replay a
+
+42
+00:02:58,182 --> 00:03:01,850
+valid token minted for another app straight into BookShelf.
+
+43
+00:03:02,100 --> 00:03:06,569
+And 30-day access tokens cannot be revoked immediately without a
+
+44
+00:03:06,569 --> 00:03:11,875
+blocklist—keep them to 5 to 15 minutes paired with revocable refresh tokens.
+
+45
+00:03:12,775 --> 00:03:17,051
+Now you know how authentication, authorization, O-Auth 2.0,
+
+46
+00:03:17,051 --> 00:03:20,675
+O-I-D-C, and P-K-C-E protect user identity safely.
+
+47
+00:03:20,925 --> 00:03:24,579
+Next, lesson 17.3 covers encryption in transit,
+
+48
+00:03:24,579 --> 00:03:28,000
+encryption at rest, and envelope encryption.

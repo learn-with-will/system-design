@@ -1,0 +1,203 @@
+1
+00:00:00,300 --> 00:00:04,210
+An attacker who taps a fiber switch, steals an old drive,
+
+2
+00:00:04,210 --> 00:00:08,875
+or reads an S-3 backup sees every invoice and tax I-D in plain text.
+
+3
+00:00:09,125 --> 00:00:12,440
+Complete protection combines encryption in transit,
+
+4
+00:00:12,440 --> 00:00:16,925
+encryption at rest, and password hashing—never reversible encryption.
+
+5
+00:00:17,825 --> 00:00:20,152
+For external browser traffic,
+
+6
+00:00:20,152 --> 00:00:26,250
+enforce T-L-S 1.3 with H-S-T-S so browsers never downgrade to plain H-T-T-P.
+
+7
+00:00:26,500 --> 00:00:30,228
+You get fast one-round-trip handshakes and forward secrecy,
+
+8
+00:00:30,228 --> 00:00:34,525
+so a stolen server private key cannot decrypt past captured traffic.
+
+9
+00:00:35,425 --> 00:00:40,925
+Inside a Zero Trust cluster, do not drop back to plaintext behind the load balancer.
+
+10
+00:00:41,175 --> 00:00:45,108
+Service meshes like Istio or Linkerd run mutual T-L-S,
+
+11
+00:00:45,108 --> 00:00:49,042
+where both caller and callee present short-lived X.509
+
+12
+00:00:49,042 --> 00:00:52,975
+certificates to verify identity and encrypt every hop.
+
+13
+00:00:53,875 --> 00:01:00,775
+Databases, Kafka logs, and S-3 use fast authenticated A-E-S 256 G-C-M.
+
+14
+00:01:01,025 --> 00:01:03,869
+Rather than shipping a 500-megabyte backup
+
+15
+00:01:03,869 --> 00:01:06,983
+to your key management service on every write,
+
+16
+00:01:06,983 --> 00:01:10,233
+envelope encryption protects data locally with a
+
+17
+00:01:10,233 --> 00:01:13,550
+data key wrapped by a master key inside an H-S-M.
+
+18
+00:01:14,450 --> 00:01:17,782
+The app asks K-M-S for a fresh 256-bit data
+
+19
+00:01:17,782 --> 00:01:21,425
+key and gets both plaintext and wrapped copies.
+
+20
+00:01:21,675 --> 00:01:26,043
+It encrypts the invoice locally, zeroes the plaintext key from memory,
+
+21
+00:01:26,043 --> 00:01:29,225
+and uploads ciphertext with the wrapped key to S-3.
+
+22
+00:01:29,475 --> 00:01:32,025
+On read, K-M-S unwraps it.
+
+23
+00:01:32,925 --> 00:01:36,450
+Envelope encryption solves three problems at once.
+
+24
+00:01:36,700 --> 00:01:42,150
+Bulk encryption runs locally while K-M-S handles tiny 32-byte keys.
+
+25
+00:01:42,400 --> 00:01:45,250
+Every decrypt is I-A-M-checked and logged.
+
+26
+00:01:45,500 --> 00:01:51,975
+Master rotation re-wraps tiny keys, and S-3 Bucket Keys cut bills around 99 percent.
+
+27
+00:01:52,875 --> 00:01:56,444
+You might think turning on transparent disk encryption
+
+28
+00:01:56,444 --> 00:01:59,550
+protects customer data against S-Q-L injection.
+
+29
+00:01:59,800 --> 00:02:04,750
+Actually, the database decrypts pages automatically for any valid query.
+
+30
+00:02:05,000 --> 00:02:08,224
+For publisher tax I-Ds or bank routing numbers,
+
+31
+00:02:08,224 --> 00:02:13,025
+add application-layer field encryption so disk stores only ciphertext.
+
+32
+00:02:13,925 --> 00:02:16,301
+Never encrypt user passwords,
+
+33
+00:02:16,301 --> 00:02:19,825
+and never use fast hashes like S-H-A 256 or
+
+34
+00:02:19,825 --> 00:02:24,250
+M-D-5—modern graphics cards crack billions per second.
+
+35
+00:02:24,500 --> 00:02:27,690
+Hash passwords with memory-hard Argon 2 I-D,
+
+36
+00:02:27,690 --> 00:02:31,025
+or bcrypt, plus a unique random salt per user.
+
+37
+00:02:31,925 --> 00:02:35,103
+Pick the primitive that fits the job:
+
+38
+00:02:35,103 --> 00:02:39,139
+T-L-S 1.3 and mutual T-L-S for network traffic,
+
+39
+00:02:39,139 --> 00:02:44,120
+A-E-S 256 G-C-M with K-M-S envelopes for files and fields,
+
+40
+00:02:44,120 --> 00:02:50,475
+Argon 2 I-D for passwords, and H-M-A-C S-H-A 256 for webhook authenticity.
+
+41
+00:02:51,375 --> 00:02:55,297
+Never invent custom crypto or reuse an A-E-S G-C-M
+
+42
+00:02:55,297 --> 00:02:59,375
+nonce—reuse breaks confidentiality and authenticity.
+
+43
+00:02:59,625 --> 00:03:01,295
+Use libsodium or Tink,
+
+44
+00:03:01,295 --> 00:03:06,000
+and never log plaintext data keys or tax I-Ds into CloudWatch.
+
+45
+00:03:06,900 --> 00:03:10,387
+Avoid E-C-B mode or unauthenticated C-B-C,
+
+46
+00:03:10,387 --> 00:03:15,452
+which invite padding-oracle and tampering attacks—always pick
+
+47
+00:03:15,452 --> 00:03:20,350
+authenticated encryption like A-E-S 256 G-C-M or ChaCha 20.
+
+48
+00:03:20,600 --> 00:03:25,200
+And keep S-H-A 256 for checksums, never passwords.
+
+49
+00:03:26,100 --> 00:03:30,768
+Now you know how T-L-S 1.3, mutual T-L-S, K-M-S envelopes,
+
+50
+00:03:30,768 --> 00:03:34,550
+field encryption, and Argon 2 I-D protect data.
+
+51
+00:03:34,800 --> 00:03:39,900
+Next, lesson 17.4 covers secret management and key rotation.

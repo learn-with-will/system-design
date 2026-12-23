@@ -1,0 +1,207 @@
+1
+00:00:00,300 --> 00:00:03,037
+A developer commits a dot env file with the
+
+2
+00:00:03,037 --> 00:00:05,775
+Stripe key and Postgres password to GitHub.
+
+3
+00:00:06,025 --> 00:00:10,747
+Deleting it two minutes later is too late—bots scrape commits in seconds,
+
+4
+00:00:10,747 --> 00:00:12,300
+and laptops keep copies.
+
+5
+00:00:12,550 --> 00:00:17,160
+Secret management replaces static passwords with centralized stores,
+
+6
+00:00:17,160 --> 00:00:19,600
+dynamic leases, and keyless O-I-D-C.
+
+7
+00:00:20,500 --> 00:00:26,225
+Stop baking static database passwords into Kubernetes manifests or Docker images.
+
+8
+00:00:26,475 --> 00:00:29,514
+Instead, workloads prove identity using a
+
+9
+00:00:29,514 --> 00:00:33,441
+Kubernetes service account J-W-T or cloud I-A-M role,
+
+10
+00:00:33,441 --> 00:00:37,592
+then fetch short-lived credentials from HashiCorp Vault,
+
+11
+00:00:37,592 --> 00:00:41,075
+A-W-S Secrets Manager, or G-C-P Secret Manager.
+
+12
+00:00:41,975 --> 00:00:45,639
+First, the Checkout pod logs into Vault using its
+
+13
+00:00:45,639 --> 00:00:49,975
+Kubernetes service account J-W-T—zero hardcoded passwords.
+
+14
+00:00:50,225 --> 00:00:53,655
+Vault verifies that token against Kubernetes and issues a
+
+15
+00:00:53,655 --> 00:00:57,325
+short-lived Vault token scoped strictly to the checkout role.
+
+16
+00:00:58,225 --> 00:01:01,675
+Next, the pod asks Vault for database credentials.
+
+17
+00:01:01,925 --> 00:01:06,575
+Vault creates a brand-new ephemeral Postgres user with a 1-hour lease.
+
+18
+00:01:06,825 --> 00:01:11,600
+When that lease expires, Vault revokes the role—pinning any leak to one pod.
+
+19
+00:01:12,500 --> 00:01:17,350
+Replacing a webhook or H-M-A-C key naively breaks in-flight requests.
+
+20
+00:01:17,600 --> 00:01:21,388
+Use dual-key rotation: generate key V-2 beside V-1,
+
+21
+00:01:21,388 --> 00:01:25,101
+deploy verifiers accepting both tagged by key I-D,
+
+22
+00:01:25,101 --> 00:01:30,225
+switch issuers to V-2, then wait out the grace period and revoke V-1.
+
+23
+00:01:31,125 --> 00:01:34,795
+You might think committing Kubernetes Secret manifests
+
+24
+00:01:34,795 --> 00:01:38,125
+to Git is safe because Base64 encodes the values.
+
+25
+00:01:38,375 --> 00:01:42,800
+Actually, Base64 decodes to plaintext in one millisecond.
+
+26
+00:01:43,050 --> 00:01:47,334
+Keep raw secrets out of Git using External Secrets Operator,
+
+27
+00:01:47,334 --> 00:01:50,975
+Vault Agent Injector, or K-M-S-encrypted manifests.
+
+28
+00:01:51,875 --> 00:01:54,588
+In Vault, enable the database engine and
+
+29
+00:01:54,588 --> 00:01:57,708
+register a checkout role granting only select,
+
+30
+00:01:57,708 --> 00:01:59,675
+insert, and update on orders.
+
+31
+00:01:59,925 --> 00:02:03,454
+Set a 1-hour default lease and a 24-hour maximum,
+
+32
+00:02:03,454 --> 00:02:06,550
+then fetch fresh credentials on every call.
+
+33
+00:02:07,450 --> 00:02:10,900
+Skip permanent A-W-S secret keys in GitHub.
+
+34
+00:02:11,150 --> 00:02:14,697
+Grant id-token write permission so GitHub issues
+
+35
+00:02:14,697 --> 00:02:17,874
+a signed O-I-D-C token for each deploy job,
+
+36
+00:02:17,874 --> 00:02:22,825
+exchanging it with A-W-S S-T-S for 15-minute temporary credentials.
+
+37
+00:02:23,725 --> 00:02:27,301
+The result is zero permanent Postgres passwords
+
+38
+00:02:27,301 --> 00:02:30,725
+on disk and zero static A-W-S keys in GitHub.
+
+39
+00:02:30,975 --> 00:02:34,997
+Automated pre-commit scanners like gitleaks or trufflehog block
+
+40
+00:02:34,997 --> 00:02:39,275
+accidental key commits before they ever leave a developer's laptop.
+
+41
+00:02:40,175 --> 00:02:45,081
+Never bake secrets into Docker E-N-V or A-R-G instructions—anyone
+
+42
+00:02:45,081 --> 00:02:48,931
+with registry access reads them via docker history;
+
+43
+00:02:48,931 --> 00:02:51,950
+inject at runtime via temp F-S or A-P-I.
+
+44
+00:02:52,200 --> 00:02:55,156
+And enable pre-commit and C-I secret scanning
+
+45
+00:02:55,156 --> 00:02:58,375
+so push protection catches leaks in milliseconds.
+
+46
+00:02:59,275 --> 00:03:04,271
+Rotating only during a 3 A-M emergency causes outages—automate
+
+47
+00:03:04,271 --> 00:03:09,025
+rotation every 30 to 90 days or hourly with dynamic leases.
+
+48
+00:03:09,275 --> 00:03:12,025
+And if a key leaks, revoke it immediately;
+
+49
+00:03:12,025 --> 00:03:16,150
+rewriting Git history never un-reads keys bots already scraped.
+
+50
+00:03:17,050 --> 00:03:22,244
+Now that BookShelf is scalable, distributed, resilient, observable, and secure,
+
+51
+00:03:22,244 --> 00:03:27,700
+Chapter 18 brings everything together in system architecture and end-to-end design.
+
+52
+00:03:27,950 --> 00:03:32,525
+Next is lesson 18.1: monoliths and microservices.

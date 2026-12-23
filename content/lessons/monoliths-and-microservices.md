@@ -6,6 +6,8 @@ kind: concept
 summary: "Compare modular monoliths, microservices, and the distributed monolith anti-pattern, and know when splitting services actually pays off."
 goal: "Distinguish a modular monolith from microservices and a distributed monolith, and decide when organizational or scaling needs justify extracting a service."
 requires: [secret-management]
+youtube: ox1V67o-PVs
+youtubeLength: "3:30"
 aliases: [the-modular-monolith, microservices-architecture, the-distributed-monolith]
 tags: [architecture, monolith, modular-monolith, microservices, distributed-monolith]
 related: [service-boundaries, system-design-process, api-gateways, rpc-and-grpc]

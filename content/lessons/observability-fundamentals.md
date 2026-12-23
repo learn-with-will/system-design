@@ -6,6 +6,8 @@ kind: concept
 summary: "Distinguish monitoring from observability, combine metrics, structured logs, and traces, and correlate telemetry with OpenTelemetry."
 goal: "Explain how observability handles unknown unknowns and correlate metrics, structured logs, and distributed traces using OpenTelemetry."
 requires: [chaos-engineering]
+youtube: qjGZ1yib7bA
+youtubeLength: "3:27"
 aliases: [monitoring-vs-observability, the-three-pillars-metrics-logs-traces]
 tags: [observability, monitoring, metrics, logs, traces, opentelemetry]
 related: [service-metrics, distributed-tracing, availability-and-slos]

@@ -1,0 +1,191 @@
+1
+00:00:00,300 --> 00:00:01,844
+At eleven fourteen A-M,
+
+2
+00:00:01,844 --> 00:00:06,075
+German shoppers cannot apply promo codes at BookShelf checkout.
+
+3
+00:00:06,325 --> 00:00:10,263
+Your dashboard looks fine: C-P-U is 32 percent,
+
+4
+00:00:10,263 --> 00:00:15,375
+database memory is healthy, and 5-X-X errors are 0.2 percent.
+
+5
+00:00:15,625 --> 00:00:18,725
+Every check is green, yet customers are stuck.
+
+6
+00:00:19,625 --> 00:00:23,950
+Monitoring flags anticipated failures that cross a threshold.
+
+7
+00:00:24,200 --> 00:00:28,683
+Observability infers internal state from external outputs,
+
+8
+00:00:28,683 --> 00:00:32,548
+letting you ask why E-U promo orders return 422 on
+
+9
+00:00:32,548 --> 00:00:36,800
+version 4.18.2 without shipping new logging code first.
+
+10
+00:00:37,700 --> 00:00:41,473
+Monitoring watches low-cardinality known unknowns:
+
+11
+00:00:41,473 --> 00:00:46,000
+disk over 85 percent, errors over 1 percent, or pod crashes.
+
+12
+00:00:46,250 --> 00:00:51,293
+Observability slices high-cardinality unknown unknowns by user I-D,
+
+13
+00:00:51,293 --> 00:00:53,100
+order I-D, or shard I-D.
+
+14
+00:00:53,350 --> 00:00:57,400
+Monitoring wakes you; observability explains why in minutes.
+
+15
+00:00:58,300 --> 00:01:00,875
+Observability rests on three pillars.
+
+16
+00:01:01,125 --> 00:01:06,425
+Metrics store aggregated numbers over time: counters, gauges, and histograms.
+
+17
+00:01:06,675 --> 00:01:09,821
+They use tiny storage and drive S-L-O alerts,
+
+18
+00:01:09,821 --> 00:01:14,575
+but stay low cardinality, so they cannot hold user I-D or order I-D.
+
+19
+00:01:15,475 --> 00:01:20,500
+Logs record timestamped discrete events, ideally as structured JSON.
+
+20
+00:01:20,750 --> 00:01:24,625
+They carry rich context, exact errors, and an audit trail.
+
+21
+00:01:24,875 --> 00:01:30,500
+The trade-off: ingesting, indexing, and storing logs gets expensive at high Q-P-S.
+
+22
+00:01:31,400 --> 00:01:35,650
+Traces stitch one request's end-to-end timeline across services.
+
+23
+00:01:35,900 --> 00:01:40,450
+They pinpoint which downstream call or database query added latency.
+
+24
+00:01:40,700 --> 00:01:44,975
+Because volume is high, production requires intelligent sampling.
+
+25
+00:01:45,875 --> 00:01:50,300
+You might think plain-text logs for user 42 are fine with grep.
+
+26
+00:01:50,550 --> 00:01:54,898
+Actually, across 80 containers at 5,000 requests per second,
+
+27
+00:01:54,898 --> 00:01:57,000
+plain text breaks dashboards.
+
+28
+00:01:57,250 --> 00:02:02,175
+Emit structured JSON and attach trace I-D to jump straight to its trace.
+
+29
+00:02:03,075 --> 00:02:07,043
+Instead of wiring three vendor S-D-Ks into every service,
+
+30
+00:02:07,043 --> 00:02:11,150
+standardize on OpenTelemetry for metrics, logs, and traces.
+
+31
+00:02:11,400 --> 00:02:15,577
+Services emit over O-T-L-P to an OpenTelemetry Collector,
+
+32
+00:02:15,577 --> 00:02:18,875
+which exports to Prometheus, Loki, and Tempo.
+
+33
+00:02:19,775 --> 00:02:22,750
+The Collector decouples app code from vendors.
+
+34
+00:02:23,000 --> 00:02:28,125
+Outside your app processes, it batches every 5 seconds on port 4317,
+
+35
+00:02:28,125 --> 00:02:33,400
+retries exports, redacts credit card numbers, and tail-samples traces.
+
+36
+00:02:34,300 --> 00:02:36,325
+Avoid two common mistakes.
+
+37
+00:02:36,575 --> 00:02:40,516
+Siloed pillars missing shared service, version, trace I-D,
+
+38
+00:02:40,516 --> 00:02:44,525
+and exemplars waste 30 minutes matching timestamps by hand.
+
+39
+00:02:44,775 --> 00:02:47,802
+And never log Authorization headers, passwords,
+
+40
+00:02:47,802 --> 00:02:50,700
+or credit card numbers; scrub them centrally.
+
+41
+00:02:51,600 --> 00:02:56,875
+Debug logs at 100 percent write 5 lines per request—100,000
+
+42
+00:02:56,875 --> 00:03:02,775
+lines per second at 20,000 requests per second—outpricing compute.
+
+43
+00:03:03,025 --> 00:03:05,425
+Emit one request summary instead.
+
+44
+00:03:05,675 --> 00:03:10,775
+And page on S-L-O burn, not C-P-U hitting 81 percent on pod 4.
+
+45
+00:03:11,675 --> 00:03:16,068
+Now you can tell monitoring from observability and combine metrics,
+
+46
+00:03:16,068 --> 00:03:19,150
+structured logs, and traces with OpenTelemetry.
+
+47
+00:03:19,400 --> 00:03:22,737
+Next, lesson 16.2 covers which metrics to
+
+48
+00:03:22,737 --> 00:03:26,400
+collect using the R-E-D and U-S-E frameworks.

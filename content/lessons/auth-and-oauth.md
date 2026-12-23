@@ -6,6 +6,8 @@ kind: concept
 summary: "Separate authentication from authorization, pick RBAC or ABAC models, and trace OAuth 2.0 Authorization Code with PKCE and OIDC."
 goal: "Distinguish AuthN from AuthZ, compare RBAC and ABAC, and trace the OAuth 2.0 Authorization Code + PKCE flow with OpenID Connect."
 requires: [defense-in-depth, stateless-services]
+youtube: 5OZH1gsAvBI
+youtubeLength: "3:28"
 aliases: [authentication-vs-authorization, oauth-2-and-openid-connect]
 tags: [authentication, authorization, oauth2, oidc, pkce, rbac]
 related: [defense-in-depth, stateless-services, encryption]

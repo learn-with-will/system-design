@@ -6,6 +6,8 @@ kind: build
 summary: "Design a global URL shortener handling 100,000 redirects/sec end to end: Base62 math, collision-free range IDs, 302 vs 301 caching, and sharding."
 goal: "Architect an end-to-end URL shortener from capacity estimation and Base62 key generation to edge caching, sharding, and click analytics."
 requires: [system-design-process, sharding-and-partitioning, caching-fundamentals]
+youtube: mnT3WBbJ-Co
+youtubeLength: "3:46"
 aliases: [end-to-end-architecture-url-shortener]
 tags: [workshop, url-shortener, base62, caching, sharding, end-to-end]
 related: [system-design-process, consistent-hashing, content-delivery-networks, workshop-rate-limiter]

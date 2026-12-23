@@ -6,6 +6,8 @@ kind: task
 summary: "Apply a repeatable four-step framework to scope requirements, separate read and write paths, and stress-test any architecture against real failures."
 goal: "Drive an end-to-end system design from requirements and capacity math through read/write path separation and structured failure validation."
 requires: [service-boundaries]
+youtube: ds3FIzYJNXQ
+youtubeLength: "3:27"
 aliases: [system-design-interview-framework, identifying-read-and-write-paths, validating-and-iterating-designs]
 tags: [system-design-process, cqrs, read-write-paths, architecture-review, interviews]
 related: [requirements-and-trade-offs, traffic-and-bandwidth-estimation, workshop-url-shortener, workshop-rate-limiter]

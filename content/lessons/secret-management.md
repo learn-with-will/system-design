@@ -6,6 +6,8 @@ kind: task
 summary: "Eliminate hardcoded credentials with centralized secret managers, dynamic short-lived database leases, dual-key rotation, and keyless OIDC CI/CD."
 goal: "Provision dynamic short-lived credentials with Vault, perform zero-downtime dual-key rotation, and configure keyless OIDC deploys in CI/CD."
 requires: [encryption]
+youtube: 9tlKchHgmj0
+youtubeLength: "3:33"
 aliases: [secret-management-and-key-rotation]
 tags: [secrets, vault, key-rotation, oidc, security, devops]
 related: [encryption, auth-and-oauth, defense-in-depth]

@@ -6,6 +6,8 @@ kind: concept
 summary: "Layer independent security controls with defense in depth and Zero Trust so one breached firewall or bug never exposes the whole platform."
 goal: "Design concentric defense-in-depth layers, apply least privilege and Kubernetes NetworkPolicies, and prevent IDOR at the data layer."
 requires: [distributed-tracing]
+youtube: wZtlU9okyWs
+youtubeLength: "3:23"
 aliases: []
 tags: [security, defense-in-depth, zero-trust, least-privilege, network-policy]
 related: [auth-and-oauth, encryption, secret-management, api-gateways]

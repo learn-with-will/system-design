@@ -1,0 +1,211 @@
+1
+00:00:00,300 --> 00:00:02,343
+Every team talks about a Book,
+
+2
+00:00:02,343 --> 00:00:07,450
+so an architect builds one shared Book service and a 95-column books table.
+
+3
+00:00:07,700 --> 00:00:11,417
+Teams fight over pull requests, migrations lock everyone,
+
+4
+00:00:11,417 --> 00:00:13,700
+and a bin typo breaks the homepage.
+
+5
+00:00:13,950 --> 00:00:18,150
+Forcing one model is the number 1 cause of tangled services.
+
+6
+00:00:19,050 --> 00:00:24,625
+In Domain-Driven Design, Eric Evans defined the bounded context in 2003.
+
+7
+00:00:24,875 --> 00:00:29,962
+It is an explicit boundary where a domain model and its vocabulary have one clear,
+
+8
+00:00:29,962 --> 00:00:34,800
+unambiguous meaning—because a Book does not mean the same thing to every team.
+
+9
+00:00:35,700 --> 00:00:38,916
+Split BookShelf into three bounded contexts
+
+10
+00:00:38,916 --> 00:00:42,656
+linked only by immutable identifiers like I-S-B-N,
+
+11
+00:00:42,656 --> 00:00:44,675
+order I-D, or customer I-D.
+
+12
+00:00:44,925 --> 00:00:48,150
+Catalog owns title and cover for Discovery.
+
+13
+00:00:48,400 --> 00:00:52,075
+Warehouse owns stock, aisle bin, and weight for Fulfillment.
+
+14
+00:00:52,325 --> 00:00:56,500
+Pricing and Orders owns price, currency, and tax for Commerce.
+
+15
+00:00:57,400 --> 00:01:02,025
+Each bounded context stores only what it needs in its own private schema.
+
+16
+00:01:02,275 --> 00:01:06,225
+When Catalog updates a synopsis, Warehouse does not care.
+
+17
+00:01:06,475 --> 00:01:10,825
+When Warehouse moves a pallet to Aisle 7, Checkout does not redeploy.
+
+18
+00:01:11,725 --> 00:01:15,451
+In 1967, Melvin Conway observed that organizations
+
+19
+00:01:15,451 --> 00:01:19,625
+design systems mirroring their communication structures.
+
+20
+00:01:19,875 --> 00:01:23,093
+If you silo Frontend, Backend, and D-B-A teams,
+
+21
+00:01:23,093 --> 00:01:26,380
+every feature stalls behind three handoff queues
+
+22
+00:01:26,380 --> 00:01:29,325
+and calcifies into rigid horizontal layers.
+
+23
+00:01:30,225 --> 00:01:33,425
+Modern teams apply the Inverse Conway Maneuver.
+
+24
+00:01:33,675 --> 00:01:37,556
+Organize small, cross-functional teams—Discovery, Checkout,
+
+25
+00:01:37,556 --> 00:01:42,028
+and Fulfillment—around your bounded contexts so each owns its A-P-I,
+
+26
+00:01:42,028 --> 00:01:45,975
+database, deployment pipeline, and on-call pager end to end.
+
+27
+00:01:46,875 --> 00:01:50,388
+When BookShelf acquires a legacy distributor whose
+
+28
+00:01:50,388 --> 00:01:53,972
+S-O-A-P A-P-I returns cryptic codes like 04 and 99,
+
+29
+00:01:53,972 --> 00:01:56,150
+do not leak them into Checkout.
+
+30
+00:01:56,400 --> 00:01:59,700
+Place a thin Anti-Corruption Layer at the boundary to
+
+31
+00:01:59,700 --> 00:02:03,125
+translate external payloads into clean BookShelf types.
+
+32
+00:02:04,025 --> 00:02:06,950
+Avoid risky 18-month big-bang rewrites.
+
+33
+00:02:07,200 --> 00:02:10,091
+Put an A-P-I Gateway in front of the monolith,
+
+34
+00:02:10,091 --> 00:02:12,731
+build new Checkout beside it, shadow-test,
+
+35
+00:02:12,731 --> 00:02:15,622
+and shift traffic from 1 percent to 10 percent
+
+36
+00:02:15,622 --> 00:02:18,450
+to 100 percent before deleting the old route.
+
+37
+00:02:19,350 --> 00:02:21,100
+Watch for these smells.
+
+38
+00:02:21,350 --> 00:02:24,550
+Services that always deploy together should merge.
+
+39
+00:02:24,800 --> 00:02:29,325
+Direct database queries need an A-P-I or transactional outbox.
+
+40
+00:02:29,575 --> 00:02:33,775
+Partner codes inside core logic need an Anti-Corruption Layer.
+
+41
+00:02:34,025 --> 00:02:38,625
+A 40-caller, 80-column entity service should split by capability.
+
+42
+00:02:39,525 --> 00:02:42,553
+You might think strict D-R-Y means sharing one
+
+43
+00:02:42,553 --> 00:02:45,450
+giant common models library across services.
+
+44
+00:02:45,700 --> 00:02:50,950
+Actually, changing one field forces 12 teams to recompile and redeploy.
+
+45
+00:02:51,200 --> 00:02:56,125
+Share logging and O-Tel helpers, but keep domain types separate per context.
+
+46
+00:02:57,025 --> 00:03:02,875
+Never wrap single tables as C-R-U-D services that force joins over H-T-T-P.
+
+47
+00:03:03,125 --> 00:03:05,913
+Search may keep a read-only copy via Kafka,
+
+48
+00:03:05,913 --> 00:03:08,700
+but Catalog remains the single write owner.
+
+49
+00:03:08,950 --> 00:03:14,025
+Respect org boundaries, and skip year-long big-bang freezes for Strangler Fig.
+
+50
+00:03:14,925 --> 00:03:20,417
+Align boundaries with D-D-D bounded contexts, organize autonomous teams around them,
+
+51
+00:03:20,417 --> 00:03:23,948
+isolate legacy payloads with an Anti-Corruption Layer,
+
+52
+00:03:23,948 --> 00:03:25,975
+and migrate with Strangler Fig.
+
+53
+00:03:26,225 --> 00:03:30,400
+Next is lesson 18.3: the system design process.

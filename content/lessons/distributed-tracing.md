@@ -6,6 +6,8 @@ kind: task
 summary: "Follow requests across microservices and message queues using W3C traceparent headers, parent-child spans, OpenTelemetry, and tail-based sampling."
 goal: "Propagate W3C traceparent context across HTTP and async boundaries, instrument custom spans, and choose between head-based and tail-based sampling."
 requires: [service-metrics]
+youtube: 0midKYL9YLo
+youtubeLength: "3:14"
 aliases: [distributed-tracing-and-correlation]
 tags: [distributed-tracing, opentelemetry, spans, traceparent, sampling]
 related: [observability-fundamentals, service-metrics, publish-subscribe]

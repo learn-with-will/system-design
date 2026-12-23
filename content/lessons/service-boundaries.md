@@ -6,6 +6,8 @@ kind: concept
 summary: "Draw clean service boundaries with Domain-Driven Design bounded contexts, align teams via Conway's Law, and isolate legacy models with ACLs."
 goal: "Apply DDD bounded contexts, Conway's Law, anti-corruption layers, and the Strangler Fig pattern to decompose a growing system safely."
 requires: [monoliths-and-microservices]
+youtube: bmFUAOmMtAM
+youtubeLength: "3:30"
 aliases: [bounded-contexts-and-service-boundaries]
 tags: [ddd, bounded-contexts, conways-law, architecture, service-boundaries]
 related: [monoliths-and-microservices, system-design-process, transactional-outbox]

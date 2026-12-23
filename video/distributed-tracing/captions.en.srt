@@ -1,0 +1,175 @@
+1
+00:00:00,300 --> 00:00:05,739
+Checkout p99 spiked from 120 to 940 milliseconds across six hops:
+
+2
+00:00:05,739 --> 00:00:10,425
+Gateway, Auth, Inventory, Postgres, Redis, and Payments.
+
+3
+00:00:10,675 --> 00:00:13,025
+Six separate logs hide the stall.
+
+4
+00:00:13,275 --> 00:00:17,975
+Distributed tracing stitches every hop into one timeline called a trace.
+
+5
+00:00:18,875 --> 00:00:23,500
+A trace shares one trace I-D across nested spans with parent links.
+
+6
+00:00:23,750 --> 00:00:27,575
+Inventory takes 18 milliseconds and Postgres 12.
+
+7
+00:00:27,825 --> 00:00:35,250
+The waterfall exposes the culprit immediately: Payments ate 860 of 940 milliseconds.
+
+8
+00:00:36,150 --> 00:00:41,125
+Every H-T-T-P request carries the W-3-C trace parent header.
+
+9
+00:00:41,375 --> 00:00:45,977
+Four fields encode the version, a shared 128-bit trace I-D,
+
+10
+00:00:45,977 --> 00:00:51,125
+a 64-bit parent span I-D, and trace flags where one means sampled.
+
+11
+00:00:52,025 --> 00:00:57,025
+On async queues like Kafka, producers inject trace parent into message headers.
+
+12
+00:00:57,275 --> 00:01:00,354
+When a consumer reads it 200 milliseconds later,
+
+13
+00:01:00,354 --> 00:01:04,075
+it extracts that header and starts a child or linked span.
+
+14
+00:01:04,975 --> 00:01:08,663
+At 50,000 requests per second across 15 services,
+
+15
+00:01:08,663 --> 00:01:11,825
+storing every trace costs terabytes daily.
+
+16
+00:01:12,075 --> 00:01:16,882
+Head-based sampling picks 1 percent randomly at the gateway—cheap,
+
+17
+00:01:16,882 --> 00:01:21,325
+but it drops 99 percent of rare 500 errors and slow outliers.
+
+18
+00:01:22,225 --> 00:01:26,600
+Tail-based sampling decides at the Collector after a trace finishes.
+
+19
+00:01:26,850 --> 00:01:32,079
+It keeps 100 percent of errors and slow traces over 500 milliseconds,
+
+20
+00:01:32,079 --> 00:01:35,035
+sampling just 1 percent of fast 200 O-K
+
+21
+00:01:35,035 --> 00:01:38,900
+traces—requiring stateful routing and extra memory.
+
+22
+00:01:39,800 --> 00:01:44,400
+You might think 1 percent random head sampling handles checkout debugging.
+
+23
+00:01:44,650 --> 00:01:48,939
+Actually, if 50 shoppers per hour hit a rare payment bug,
+
+24
+00:01:48,939 --> 00:01:52,400
+it drops nearly all of them—about 49.5 traces.
+
+25
+00:01:52,650 --> 00:01:58,050
+Tail sampling keeps every bad trace while cutting storage around 95 percent.
+
+26
+00:01:58,950 --> 00:02:02,700
+Auto-instrumentation handles H-T-T-P and S-Q-L.
+
+27
+00:02:02,950 --> 00:02:07,513
+Wrap payment charges in a manual span to add order I-D, total cents,
+
+28
+00:02:07,513 --> 00:02:12,075
+and provider, record exceptions, and always end the span in finally.
+
+29
+00:02:12,975 --> 00:02:17,816
+OpenTelemetry inherits trace parent, nests the payment span under Checkout,
+
+30
+00:02:17,816 --> 00:02:20,850
+and injects its span I-D into outgoing headers.
+
+31
+00:02:21,100 --> 00:02:23,976
+On failure, tail sampling keeps the trace,
+
+32
+00:02:23,976 --> 00:02:27,125
+stack trace, and order I-D in Jaeger or Tempo.
+
+33
+00:02:28,025 --> 00:02:30,050
+Avoid two common mistakes.
+
+34
+00:02:30,300 --> 00:02:35,450
+Forgetting to end a span inside finally leaks memory and drops error exports.
+
+35
+00:02:35,700 --> 00:02:39,686
+And if a gateway or Kafka producer strips trace parent headers,
+
+36
+00:02:39,686 --> 00:02:42,850
+one request fractures into disconnected fragments.
+
+37
+00:02:43,750 --> 00:02:46,519
+Round-robin Collectors scatter one trace
+
+38
+00:02:46,519 --> 00:02:49,635
+across 5 pods so none sees the whole picture;
+
+39
+00:02:49,635 --> 00:02:53,650
+put a load-balancing exporter keyed by trace I-D in front.
+
+40
+00:02:53,900 --> 00:02:58,390
+And never wrap 10,000 loop iterations in spans—trace network calls,
+
+41
+00:02:58,390 --> 00:03:00,200
+queries, and coarse stages.
+
+42
+00:03:01,100 --> 00:03:05,296
+Now you know how trace parent links spans across services and queues,
+
+43
+00:03:05,296 --> 00:03:07,850
+and why tail sampling keeps every failure.
+
+44
+00:03:08,100 --> 00:03:13,450
+Next, Chapter 17 opens with lesson 17.1: defense in depth.

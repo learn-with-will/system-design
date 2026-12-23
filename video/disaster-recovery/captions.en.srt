@@ -1,0 +1,195 @@
+1
+00:00:00,300 --> 00:00:04,750
+Multi-zone replication survives a single data center outage.
+
+2
+00:00:05,000 --> 00:00:08,970
+It does not protect you when an entire cloud region goes dark,
+
+3
+00:00:08,970 --> 00:00:12,811
+a bad migration drops the orders table across every replica,
+
+4
+00:00:12,811 --> 00:00:15,500
+or ransomware encrypts production storage.
+
+5
+00:00:16,400 --> 00:00:18,911
+Recovery Time Objective, or R-T-O,
+
+6
+00:00:18,911 --> 00:00:22,825
+is your maximum acceptable downtime after a disaster.
+
+7
+00:00:23,075 --> 00:00:28,900
+Recovery Point Objective, or R-P-O, measures maximum data loss backward in time.
+
+8
+00:00:29,150 --> 00:00:33,850
+Here a 5-minute R-P-O and 15-minute R-T-O bound recovery.
+
+9
+00:00:34,750 --> 00:00:40,325
+BookShelf gives Orders and Payments near-zero R-P-O and under 15 minutes R-T-O.
+
+10
+00:00:40,575 --> 00:00:46,625
+Search and Recommendations allow a 24-hour R-P-O and 1 to 4 hours R-T-O.
+
+11
+00:00:46,875 --> 00:00:50,575
+Buying near-zero everywhere costs 3 to 10 times more.
+
+12
+00:00:51,475 --> 00:00:56,439
+Backup and Restore keeps only cross-region backups with no running servers:
+
+13
+00:00:56,439 --> 00:00:58,425
+hours to recover, lowest cost.
+
+14
+00:00:58,675 --> 00:01:03,677
+Pilot Light continuously replicates the core database while app servers stay off,
+
+15
+00:01:03,677 --> 00:01:05,900
+cutting recovery to tens of minutes.
+
+16
+00:01:06,800 --> 00:01:10,541
+Warm Standby runs a scaled-down live stack in another
+
+17
+00:01:10,541 --> 00:01:14,000
+region for seconds of R-P-O and minutes of R-T-O.
+
+18
+00:01:14,250 --> 00:01:18,218
+Multi-Site Active-Active serves live traffic in 2 or more
+
+19
+00:01:18,218 --> 00:01:22,325
+regions simultaneously for near-zero loss and highest cost.
+
+20
+00:01:23,225 --> 00:01:27,075
+You might think cross-region replication replaces backups.
+
+21
+00:01:27,325 --> 00:01:31,775
+Actually, replication faithfully copies mistakes and malware too.
+
+22
+00:01:32,025 --> 00:01:36,925
+An accidental delete without a filter wipes every replica in milliseconds.
+
+23
+00:01:37,175 --> 00:01:41,250
+Only point-in-time backups protect against logical corruption.
+
+24
+00:01:42,150 --> 00:01:46,462
+BookShelf pairs a full nightly snapshot at two A-M U-T-C with
+
+25
+00:01:46,462 --> 00:01:50,775
+write-ahead logs archived every 60 seconds to another region.
+
+26
+00:01:51,025 --> 00:01:59,275
+If rows drop at 14:03:22, restore the snapshot and replay logs up to 14:03:20.
+
+27
+00:02:00,175 --> 00:02:04,402
+PostgreSQL configures this recovery cleanly with a restore
+
+28
+00:02:04,402 --> 00:02:08,775
+command pulling archived logs from cross-region S-3 storage.
+
+29
+00:02:09,025 --> 00:02:12,075
+Setting the recovery target time 2 seconds before
+
+30
+00:02:12,075 --> 00:02:15,250
+the bad drop promotes a clean standby right on cue.
+
+31
+00:02:16,150 --> 00:02:18,074
+Store backups in immutable,
+
+32
+00:02:18,074 --> 00:02:22,349
+write-once storage like A-W-S S-3 Object Lock in an isolated
+
+33
+00:02:22,349 --> 00:02:26,625
+account so compromised admin credentials cannot delete them.
+
+34
+00:02:26,875 --> 00:02:30,720
+Run automated weekly restore drills with row-count checks:
+
+35
+00:02:30,720 --> 00:02:32,775
+untested backups are just hope.
+
+36
+00:02:33,675 --> 00:02:37,684
+Never store backups in the same region or account as production,
+
+37
+00:02:37,684 --> 00:02:39,250
+or one outage wipes both.
+
+38
+00:02:39,500 --> 00:02:41,839
+Also check restore bandwidth math:
+
+39
+00:02:41,839 --> 00:02:47,068
+downloading a 4-terabyte backup at 1 gigabyte per second takes over an hour,
+
+40
+00:02:47,068 --> 00:02:48,925
+breaking a 15-minute R-T-O.
+
+41
+00:02:49,825 --> 00:02:52,298
+Active-Active failover is not free:
+
+42
+00:02:52,298 --> 00:02:55,902
+if Region A carries 60 percent of traffic and dies,
+
+43
+00:02:55,902 --> 00:03:00,000
+Region B absorbs 100 percent and crashes without headroom.
+
+44
+00:03:00,250 --> 00:03:03,058
+Also replicate secrets, D-N-S policies,
+
+45
+00:03:03,058 --> 00:03:06,875
+Kafka topics, and Terraform state outside one region.
+
+46
+00:03:07,775 --> 00:03:11,296
+You now know how R-T-O, R-P-O, four recovery tiers,
+
+47
+00:03:11,296 --> 00:03:16,475
+point-in-time recovery, and immutable backups survive catastrophic outages.
+
+48
+00:03:16,725 --> 00:03:20,577
+Next, lesson 15.5 uses chaos engineering and game
+
+49
+00:03:20,577 --> 00:03:24,900
+days to test these defenses before real outages strike.

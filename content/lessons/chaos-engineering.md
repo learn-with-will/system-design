@@ -6,6 +6,8 @@ kind: concept
 summary: "Verify resilience defenses before outages strike using controlled chaos experiments, blast-radius guardrails, and team game days."
 goal: "Design a hypothesis-driven chaos experiment with steady-state metrics and abort conditions, and run effective team game days."
 requires: [bulkheads-and-load-shedding, disaster-recovery]
+youtube: "-kwaYSHAiJw"
+youtubeLength: "3:30"
 aliases: [chaos-engineering-and-game-days]
 tags: [chaos-engineering, game-days, resilience, reliability, testing]
 related: [circuit-breakers, disaster-recovery, observability-fundamentals]
